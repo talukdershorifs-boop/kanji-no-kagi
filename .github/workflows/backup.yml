@@ -1,0 +1,32 @@
+name: Daily encrypted database backup
+# Downloads an ENCRYPTED copy of the whole database from the API every day
+# and keeps it in the "backups" branch. Only the owner's private key can open it.
+on:
+  schedule:
+    - cron: "7 18 * * *"   # every day 03:07 JST
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download encrypted backup
+        run: |
+          API=$(python3 -c "import json;print(json.load(open('data/server.json'))['api'])")
+          for i in 1 2 3 4 5; do
+            curl -sS --max-time 150 "$API/backup.enc" -o /tmp/b.json && python3 -c "import json,sys;d=json.load(open('/tmp/b.json'));sys.exit(0 if d.get('k') and d.get('d') else 1)" && break
+            echo "retry $i (server may be waking up)"; sleep 40
+          done
+          python3 -c "import json,sys;d=json.load(open('/tmp/b.json'));sys.exit(0 if d.get('k') else 1)"
+      - name: Save to backups branch
+        run: |
+          git config user.name "backup-bot"; git config user.email "backup-bot@users.noreply.github.com"
+          git fetch origin backups || true
+          if git show-ref --quiet refs/remotes/origin/backups; then git checkout -B backups origin/backups; else git checkout --orphan backups; git rm -rf . >/dev/null; fi
+          mkdir -p db; D=$(date -u +%Y-%m-%d)
+          cp /tmp/b.json "db/$D.enc.json"; cp /tmp/b.json db/latest.enc.json
+          ls db/20*.enc.json | sort | head -n -90 | xargs -r git rm -q --
+          printf "Encrypted daily backups. Open/restore: Admin panel → Backup → Restore (needs your private key file).\n" > README.md
+          git add -A; git commit -qm "backup $D" || echo "no change"; git push -q origin backups

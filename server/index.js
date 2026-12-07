@@ -47,7 +47,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`);
   for (const s of T) await db.q(s);
-  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT']]) {
+  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
   await loadConfig();
@@ -166,22 +166,28 @@ route('POST', '/api/signup', async ({ body, ip }) => {
   await db.q('INSERT INTO users (id,login,email,name,pass,role,native,trial_end,sub_until,plan,created,last_seen) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,0,$9,$10,$10)',
     [u.id, u.login, u.email, u.name, u.pass, u.role, u.native, u.trial_end, 'free', Date.now()]);
   const [row] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]);
-  return { token: sign({ uid: u.id, exp: Date.now() + 60 * DAY }), user: pub(row) };
+  return { token: sign({ uid: u.id, tv: 0, exp: Date.now() + 60 * DAY }), user: pub(row) };
 });
-route('POST', '/api/login', async ({ body, ip }) => {
+const FAILS = new Map();
+route('POST', '/api/login', async ({ body, ip, ua }) => {
   if (limited(ip, 'login', 30)) throw [429, 'too_many'];
   const login = clean(body.login || body.email, 120).toLowerCase();
   const [u] = await db.q('SELECT * FROM users WHERE login=$1', [login]);
-  if (!u || !checkPw(String(body.password || ''), u.pass)) throw [401, 'wrong_login'];
+  const lk = FAILS.get(login) || []; const recent = lk.filter(t => Date.now() - t < 15 * 60e3);
+  if (recent.length >= 10) throw [429, 'locked'];
+  if (!u || !checkPw(String(body.password || ''), u.pass)) { recent.push(Date.now()); FAILS.set(login, recent); if (u) await audit(login, 'login_failed', ip, {}); throw [401, 'wrong_login']; }
   if (!+u.active) throw [403, 'disabled'];
+  FAILS.delete(login);
   await db.q('UPDATE users SET last_seen=$1 WHERE id=$2', [Date.now(), u.id]);
-  return { token: sign({ uid: u.id, exp: Date.now() + 60 * DAY }), user: pub(u) };
+  await audit(u.login, 'login', ip, { ua: clean(ua, 160) });
+  return { token: sign({ uid: u.id, tv: +u.tv || 0, exp: Date.now() + 60 * DAY }), user: pub(u) };
 });
 route('GET', '/api/me', async ({ me }) => ({ user: pub(me) }), 1);
 route('PATCH', '/api/me', async ({ me, body }) => {
   const f = { name: clean(body.name, 80) || me.name, lang: clean(body.lang, 10) || me.lang, native: clean(body.native, 10) || me.native, bio: body.bio != null ? clean(body.bio, 1000) : me.bio, state: body.state != null ? JSON.stringify(body.state).slice(0, 200000) : me.state };
   await db.q('UPDATE users SET name=$1, lang=$2, native=$3, bio=$4, state=$5, last_seen=$6 WHERE id=$7', [f.name, f.lang, f.native, f.bio, f.state, Date.now(), me.id]);
-  if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; await db.q('UPDATE users SET pass=$1 WHERE id=$2', [hashPw(String(body.password)), me.id]); }
+  let newTok;
+  if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; const tv = (+me.tv || 0) + 1; await db.q('UPDATE users SET pass=$1, tv=$2 WHERE id=$3', [hashPw(String(body.password)), tv, me.id]); newTok = sign({ uid: me.id, tv, exp: Date.now() + 60 * DAY }); await audit(me.login, 'password_change', '', {}); }
   if (STAFF.includes(me.role)) {
     const url = s => { s = clean(s, 400); return /^https:\/\//.test(s) ? s : ''; };
     if (body.photo !== undefined) await db.q('UPDATE users SET photo=$1 WHERE id=$2', [url(body.photo), me.id]);
@@ -190,8 +196,10 @@ route('PATCH', '/api/me', async ({ me, body }) => {
     if (body.skills !== undefined) await db.q('UPDATE users SET skills=$1 WHERE id=$2', [clean(body.skills, 300), me.id]);
     if (body.price !== undefined) await db.q('UPDATE users SET price=$1 WHERE id=$2', [Math.max(0, +body.price || 0), me.id]);
   }
-  const [u] = await db.q('SELECT * FROM users WHERE id=$1', [me.id]); return { user: pub(u) };
+  const [u] = await db.q('SELECT * FROM users WHERE id=$1', [me.id]); return { user: pub(u), token: newTok };
 }, 1);
+route('POST', '/api/logout_all', async ({ me }) => { const tv = (+me.tv || 0) + 1; await db.q('UPDATE users SET tv=$1 WHERE id=$2', [tv, me.id]); await audit(me.login, 'logout_all', '', {}); return { token: sign({ uid: me.id, tv, exp: Date.now() + 60 * DAY }) }; }, 1);
+route('GET', '/api/me/logins', async ({ me }) => ({ logins: (await db.q(`SELECT at, action, target, detail FROM audit WHERE actor=$1 AND action IN ('login','login_failed','password_change','logout_all') ORDER BY at DESC LIMIT 15`, [me.login])).map(x => ({ at: +x.at, action: x.action, ip: String(x.target || '').replace(/\d+$/, '*'), ua: (safeJson(x.detail) || {}).ua || '' })) }), 1);
 
 route('POST', '/api/subscribe', async ({ me, body }) => {
   const p = PLANS_().find(x => x.id === body.plan && x.yen > 0); if (!p) throw [400, 'bad_plan'];
@@ -378,7 +386,7 @@ route('PATCH', '/api/admin/users/:id', async ({ me, params, body }) => {
   if (body.sub_until != null) await db.q('UPDATE users SET sub_until=$1 WHERE id=$2', [+body.sub_until, u.id]);
   if (body.trial_days != null) await db.q('UPDATE users SET trial_end=$1 WHERE id=$2', [Date.now() + +body.trial_days * DAY, u.id]);
   if (body.active != null) await db.q('UPDATE users SET active=$1 WHERE id=$2', [body.active ? 1 : 0, u.id]);
-  if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; await db.q('UPDATE users SET pass=$1 WHERE id=$2', [hashPw(String(body.password)), u.id]); }
+  if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; await db.q('UPDATE users SET pass=$1, tv=COALESCE(tv,0)+1 WHERE id=$2', [hashPw(String(body.password)), u.id]); }
   await audit(me.login, 'user_update', u.login, { ...body, password: body.password ? '***' : undefined });
   const [x] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]); return { user: pub(x) };
 }, 1);
@@ -392,23 +400,56 @@ route('POST', '/api/admin/users', async ({ me, body }) => {
   return { id };
 }, 1);
 
+/* ---------------- encrypted backup / restore ---------------- */
+const zlib = require('zlib');
+const BACKUP_PUBKEY = (process.env.BACKUP_PUBKEY || '').replace(/\\n/g, '\n');
+const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices'];
+async function dumpAll() { const out = { v: 1, at: Date.now(), tables: {} }; for (const t of TABLES) out.tables[t] = await db.q(`SELECT * FROM ${t}`); return out; }
+function encrypt(obj) {
+  if (!BACKUP_PUBKEY) throw [503, 'backup_key_missing'];
+  const data = zlib.gzipSync(Buffer.from(JSON.stringify(obj))), key = crypto.randomBytes(32), iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv); const d = Buffer.concat([c.update(data), c.final(), c.getAuthTag()]);
+  const k = crypto.publicEncrypt({ key: BACKUP_PUBKEY, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, key);
+  return { v: 1, alg: 'RSA-OAEP-256+A256GCM+gzip', at: obj.at, k: k.toString('base64'), iv: iv.toString('base64'), d: d.toString('base64') };
+}
+// Public on purpose: the file is encrypted with the owner's public key — only the private key (kept by the owner) can open it.
+route('GET', '/api/backup.enc', async ({ ip }) => { if (limited(ip, 'backup', 6, 3600e3)) throw [429, 'too_many']; return encrypt(await dumpAll()); });
+route('POST', '/api/admin/restore', async ({ me, body }) => {
+  if (me.role !== 'dev') throw [403, 'dev_only'];
+  const T = body && body.tables; if (!T || !Array.isArray(T.users) || !T.users.length) throw [400, 'bad_backup'];
+  let n = 0;
+  for (const t of TABLES) {
+    const rows = Array.isArray(T[t]) ? T[t] : []; if (!rows.length) continue;
+    const cols = Object.keys(rows[0]).filter(c => /^[a-z_]+$/.test(c)); const key = t === 'config' ? 'k' : 'id';
+    for (const r of rows) {
+      const vals = cols.map(c => r[c] === undefined ? null : r[c]);
+      const ph = cols.map((_, i) => '$' + (i + 1)).join(',');
+      const upd = cols.filter(c => c !== key).map(c => `${c}=EXCLUDED.${c}`).join(',');
+      try { await db.q(`INSERT INTO ${t} (${cols.join(',')}) VALUES (${ph}) ON CONFLICT (${key}) DO ${upd ? 'UPDATE SET ' + upd : 'NOTHING'}`, vals); n++; } catch (e) { /* skip bad row */ }
+    }
+  }
+  await loadConfig(); await audit(me.login, 'restore', '', { rows: n, from: body.at || null }); return { ok: true, rows: n };
+}, 1);
 /* ---------------- server ---------------- */
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS' };
+const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://talukdershorifs-boop.github.io,http://localhost:8765,http://127.0.0.1:8765,http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean);
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cache-Control': 'no-store' };
+const corsFor = o => ({ 'Access-Control-Allow-Origin': ORIGINS.includes('*') ? '*' : ORIGINS.includes(o) ? o : ORIGINS[0], Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS' });
 const server = http.createServer(async (req, res) => {
-  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', ...CORS }); res.end(JSON.stringify(obj)); };
+  const CORS = corsFor(req.headers.origin || '');
+  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...SEC }); res.end(JSON.stringify(obj)); };
   if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/') { res.writeHead(302, { Location: APP_URL }); return res.end(); }
   const r = R.find(x => x.m === req.method && x.re.test(u.pathname));
   if (!r) return send(404, { error: 'not_found' });
-  let raw = ''; for await (const c of req) { raw += c; if (raw.length > 400000) return send(413, { error: 'too_large' }); }
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : 400000)) return send(413, { error: 'too_large' }); }
   let body = {}; if (raw && !u.pathname.includes('webhook')) { try { body = JSON.parse(raw); } catch (_) { return send(400, { error: 'bad_json' }); } }
-  const ctx = { body, raw, headers: req.headers, query: Object.fromEntries(u.searchParams), params: u.pathname.match(r.re).groups || {}, ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0] };
+  const ctx = { body, raw, headers: req.headers, query: Object.fromEntries(u.searchParams), params: u.pathname.match(r.re).groups || {}, ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0], ua: req.headers['user-agent'] || '' };
   try {
     if (r.auth) {
       const tok = verify((req.headers.authorization || '').replace(/^Bearer /, ''));
       const [me] = tok ? await db.q('SELECT * FROM users WHERE id=$1', [tok.uid]) : [];
-      if (!me || !+me.active) return send(401, { error: 'login_required' });
+      if (!me || !+me.active || (+tok.tv || 0) !== (+me.tv || 0)) return send(401, { error: 'login_required' });
       ctx.me = me;
       if (CFG.maintenance && !STAFF.includes(me.role) && !/\/api\/(me|config)$/.test(u.pathname)) return send(503, { error: 'maintenance' });
     }

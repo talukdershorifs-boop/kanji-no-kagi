@@ -98,6 +98,14 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{border
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}@keyframes sp{to{transform:rotate(360deg)}}
 .timer{font-weight:900;color:var(--red)}.ctl{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:64px;z-index:5;background:var(--bg);padding:8px 0}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}.kgrid div{border:1.5px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--sf);cursor:pointer}.kgrid b{display:block;font-size:30px}
+/* content protection */
+body.prot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.prot input,body.prot textarea,body.prot [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body.prot img{-webkit-user-drag:none;pointer-events:auto}
+.wmk{position:fixed;inset:0;z-index:25;pointer-events:none;background-repeat:repeat;opacity:.11}
+html.dark .wmk{opacity:.09;filter:invert(1)}
+body.hid #view{filter:blur(18px)}
+@media print{body *{display:none!important}body:after{content:"Printing is disabled — Nihongo Global";display:block!important;font:20px sans-serif;padding:40px}}
 </style>
 </head>
 <body>
@@ -140,7 +148,7 @@ async function api(path,{method='GET',body}={}){
     if(!r.ok)throw Object.assign(new Error(j.error||'error'),{code:j.error});return j}
   finally{clearTimeout(slow)}}
 const ERR={bad_email:'email',short_password:'min8',wrong_login:'password',maintenance:'maint',full:'no_slots',past:'no_slots'};
-const errMsg=e=>{const c=e&&e.code;if(c==='exists')return t('have_acc')+' → '+t('login');if(c==='wrong_login')return '❌ '+t('email_or_id')+' / '+t('password');if(c==='signup_closed')return '🔒';if(ERR[c])return '⚠️ '+t(ERR[c]);return c&&c!=='error'&&c!=='bad_response'?'⚠️ '+c:t('net_err')};
+const errMsg=e=>{const c=e&&e.code;if(c==='exists')return t('have_acc')+' → '+t('login');if(c==='wrong_login')return '❌ '+t('email_or_id')+' / '+t('password');if(c==='signup_closed')return '🔒';if(c==='locked'||c==='too_many')return '🔒 15 min';if(ERR[c])return '⚠️ '+t(ERR[c]);return c&&c!=='error'&&c!=='bad_response'?'⚠️ '+c:t('net_err')};
 function setAuth(tok,user){TOKEN=tok;ME=user;ls.set('ng_token',tok);ls.set('ng_me',user);if(user.state&&Object.keys(user.state).length&&!Object.keys(S.book).length){S=Object.assign(S,user.state);ls.set('ng_state',S)}}
 function logout(expired){TOKEN=null;ME=null;ls.set('ng_token',null);ls.set('ng_me',null);location.hash='';render();if(expired)toast(t('login'))}
 const isStaff=()=>ME&&['teacher','admin','dev'].includes(ME.role),isAdmin=()=>ME&&['admin','dev'].includes(ME.role);
@@ -154,6 +162,22 @@ function langSheet(){const el=document.createElement('div');el.className='sheet'
   el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;ls.set('ng_lang',LANG);if(ME){ME.lang=LANG;ls.set('ng_me',ME);api('/me',{method:'PATCH',body:{lang:LANG}}).catch(()=>{})}el.remove();render()})};
  draw('');el.querySelector('#lq').oninput=e=>draw(e.target.value.toLowerCase());el.querySelector('#lx').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()}}
 const langBtn=()=>`<button class="langbtn" data-lang="1" aria-label="Language"><i>🌐</i>${esc(LN[LANG])} ▾</button>`;
+/* ============ content protection (deterrence: copy, right-click/long-press, print, drag, PrintScreen, watermark) ============ */
+const PROT=()=>!!ME&&!isStaff();
+const editable=t=>t&&t.closest&&t.closest('input,textarea,[contenteditable],select');
+['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(PROT()&&!editable(e.target)){e.preventDefault();if(ev==='copy'||ev==='cut')toast('🔒 '+t('security'))}},true));
+document.addEventListener('keydown',e=>{if(!PROT())return;const k=(e.key||'').toLowerCase();
+ if(k==='printscreen'){try{navigator.clipboard.writeText('')}catch(_){}document.body.classList.add('hid');setTimeout(()=>document.body.classList.remove('hid'),1500);toast('🔒')}
+ if((e.ctrlKey||e.metaKey)&&['c','x','s','p','u','a'].includes(k)&&!editable(e.target)){e.preventDefault();toast('🔒 '+t('security'))}
+ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c','s'].includes(k)){e.preventDefault()}},true);
+document.addEventListener('visibilitychange',()=>{if(PROT())document.body.classList.toggle('hid',document.hidden)});
+window.addEventListener('blur',()=>{if(PROT())document.body.classList.add('hid')});window.addEventListener('focus',()=>document.body.classList.remove('hid'));
+window.addEventListener('beforeprint',()=>{if(PROT())document.body.classList.add('hid')});
+function watermark(){let w=document.getElementById('wmk');if(!PROT()){if(w)w.remove();document.body.classList.remove('prot');return}document.body.classList.add('prot');
+ if(!w){w=document.createElement('div');w.id='wmk';w.className='wmk';document.body.appendChild(w)}
+ const txt=(ME.login||'')+' · '+new Date().toISOString().slice(0,10);const c=document.createElement('canvas');c.width=300;c.height=170;const x=c.getContext('2d');x.translate(150,85);x.rotate(-0.42);x.font='600 14px sans-serif';x.fillStyle='#0B1712';x.textAlign='center';x.fillText(txt,0,0);x.fillText('Nihongo Global',0,20);
+ w.style.backgroundImage='url('+c.toDataURL()+')'}
+document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()},true);
 /* ============ shell ============ */
 const root=document.getElementById('root');let view;
 function applyLang(){document.documentElement.lang=LANG==='zt'?'zh-TW':LANG;document.documentElement.dir=RTL.includes(LANG)?'rtl':'ltr'}
@@ -163,7 +187,7 @@ function shell(){
   const plan=ME.access==='full'?(ME.role==='student'?String(ME.plan||'').toUpperCase():ME.role.toUpperCase()):ME.access==='trial'?'TRIAL':'FREE';
   root.innerHTML=`<header class="top"><div class="in"><div class="logo">日</div><div><b>${esc(CFG.app_name||'Nihongo Global')}</b><small>${esc(t('tagline'))}</small></div><div class="sp"></div><a class="planpill" href="#plans">💎 ${esc(plan)}</a><button class="bell" data-bell="1" aria-label="Notifications">🔔<i id="bcnt" style="display:none"></i></button>${langBtn()}</div></header>
   <main class="wrap" id="view"></main><nav class="tab">${tabs.map(([h,i,j,k])=>`<a href="${h}"><i>${i}</i><span class="j">${j}</span><span>${esc(LANG==='ja'?'':t(k))}</span></a>`).join('')}</nav>`;
-  view=document.getElementById('view');pollNotices(true)}
+  view=document.getElementById('view');pollNotices(true);watermark()}
 function topBanners(){let h='';if(CFG.announce)h+=`<div class="banner b">📣 <span class="grow">${esc(CFG.announce)}</span></div>`;
  if(ME&&ME.access==='trial'){const ms=ME.trial_end-Date.now();h+=`<a class="banner y" href="#plans">⏳ <span class="grow">${esc(t('trial_left',{d:Math.max(0,Math.floor(ms/864e5)),h:Math.max(0,Math.floor(ms%864e5/36e5))}))}</span><span class="chip gold">${esc(t('upgrade'))} ›</span></a>`}
  if(ME&&ME.access==='expired')h+=`<a class="banner r" href="#plans">🔒 <span class="grow">${esc(t('trial_over'))}</span><span class="chip red">${esc(t('plans'))} ›</span></a>`;return h}
@@ -277,7 +301,7 @@ async function vLib(){const B=(await load('books')).filter(b=>(b.lang||'bn')===E
  B.map(b=>{const p=bookPct(b),nw=b.ch.reduce((s,c)=>s+c.w.length,0);return `<a class="card book" href="#book-${b.id}"><img src="books/${b.id}/1.webp" alt="" loading="lazy"><div class="grow"><b style="font-size:17px">${esc(b.t)}</b><div class="mut">${esc(bSub(b))}</div><div class="row" style="margin-top:6px"><span class="chip">${b.ch.length} ${esc(t('chapters'))}</span><span class="chip blue">${b.n} ${esc(t('pages'))}</span><span class="chip gold">${nw} ${esc(t('words'))}</span><span class="chip red">${b.lang==='id'?'ID':'BN'}</span></div><div class="bar2"><i style="width:${p}%"></i></div></div></a>`}).join('');
  view.querySelectorAll('[data-ed]').forEach(e=>e.onclick=()=>{S.ed=e.dataset.ed;saveS();vLib()})}
 async function vBook(id){const B=await load('books');const b=B.find(x=>x.id===id);if(!b)return vLib();const st=S.book[id]||{};
- view.innerHTML=`<a href="#library" class="mut" style="display:inline-block;margin-top:14px">‹ ${esc(t('library'))}</a><div class="card book"><img src="books/${id}/1.webp" alt=""><div class="grow"><b style="font-size:19px">${esc(b.t)}</b><div class="sub">${esc(bSub(b))}</div><div class="bar2"><i style="width:${bookPct(b)}%"></i></div><div class="row" style="margin-top:10px"><a href="books/${id}.pdf" target="_blank" rel="noopener"><button class="sm">⬇ ${esc(t('pdf'))}</button></a><span class="chip">${bookPct(b)}%</span></div></div></div>
+ view.innerHTML=`<a href="#library" class="mut" style="display:inline-block;margin-top:14px">‹ ${esc(t('library'))}</a><div class="card book"><img src="books/${id}/1.webp" alt=""><div class="grow"><b style="font-size:19px">${esc(b.t)}</b><div class="sub">${esc(bSub(b))}</div><div class="bar2"><i style="width:${bookPct(b)}%"></i></div><div class="row" style="margin-top:10px">${isStaff()?`<a href="books/${id}.pdf" target="_blank" rel="noopener"><button class="sm">⬇ ${esc(t('pdf'))}</button></a>`:''}<span class="chip">${bookPct(b)}%</span></div></div></div>
  <div class="card list">${b.ch.map((c,i)=>{const s=st[i]||{};return `<a href="#ch-${id}-${i}"><span class="num ${s.done?'ok':''}">${s.done?'✓':i||'★'}</span><span class="grow"><b>${esc(c.t)}</b><span class="mut">${cSub(b,c)?esc(cSub(b,c))+' · ':''}${c.z-c.a+1} ${esc(t('pages'))} · ${c.w.length} ${esc(t('words'))}${s.best!=null?` · ${esc(t('score'))} ${s.best}%`:''}</span></span><span>›</span></a>`}).join('')}</div>`}
 let CH={};
 async function vCh(id,ci){const B=await load('books');const b=B.find(x=>x.id===id);const c=b&&b.ch[ci];if(!c)return vLib();
@@ -503,7 +527,7 @@ async function vTeach(){if(!isStaff()){location.hash='#home';return}
 /* ============ admin / developer ============ */
 let AD={tab:'stats',q:''};
 async function vAdmin(){if(!isAdmin()){location.hash='#home';return}
- view.innerHTML=`<h1>${DD('管理パネル','admin')}</h1>`+seg([['stats','📊 '+A('সারাংশ','Overview')],['users','👥 '+A('ব্যবহারকারী','Users')],['new','➕ '+A('নতুন অ্যাকাউন্ট','New account')],['book','📅 '+A('সব বুকিং','Bookings')],['pay','💴 '+A('পেমেন্ট যাচাই','Payments')],['cfg','⚙️ '+A('সাইট সেটিংস','Site settings')],['audit','🧾 '+A('অডিট লগ','Audit log')]],AD.tab,'at')+`<div id="ab"><p class="mut">${esc(t('loading'))}</p></div>`;
+ view.innerHTML=`<h1>${DD('管理パネル','admin')}</h1>`+seg([['stats','📊 '+A('সারাংশ','Overview')],['users','👥 '+A('ব্যবহারকারী','Users')],['new','➕ '+A('নতুন অ্যাকাউন্ট','New account')],['book','📅 '+A('সব বুকিং','Bookings')],['pay','💴 '+A('পেমেন্ট যাচাই','Payments')],...(ME.role==='dev'?[['bk','🛡️ '+A('ব্যাকআপ','Backup')]]:[]),['cfg','⚙️ '+A('সাইট সেটিংস','Site settings')],['audit','🧾 '+A('অডিট লগ','Audit log')]],AD.tab,'at')+`<div id="ab"><p class="mut">${esc(t('loading'))}</p></div>`;
  view.querySelectorAll('[data-at]').forEach(e=>e.onclick=()=>{AD.tab=e.dataset.at;vAdmin()});const box=document.getElementById('ab');
  try{if(AD.tab==='stats'){const s=await api('/admin/stats');const K=[['users',A('মোট ব্যবহারকারী','Total users')],['students',A('শিক্ষার্থী','Students')],['teachers',A('শিক্ষক','Teachers')],['pending_teachers',A('শিক্ষক অনুমোদন বাকি','Teachers pending')],['trial',A('ট্রায়ালে','On trial')],['paid',A('পেইড','Paid')],['new7',A('৭ দিনে নতুন','New (7 days)')],['pending_payments',A('পেমেন্ট যাচাই বাকি','Payments to verify')],['bookings',A('মোট বুকিং','Bookings')],['upcoming',A('আসন্ন ক্লাস','Upcoming classes')]];
    box.innerHTML=`<div class="stat" style="margin-top:12px">${K.map(([k,l])=>`<div><b>${s[k]}</b><span>${esc(l)}</span></div>`).join('')}</div><div class="card"><button class="b-d" id="csv">⬇ CSV (${A('সব ব্যবহারকারী','all users')})</button></div>`;
@@ -539,6 +563,18 @@ async function vAdmin(){if(!isAdmin()){location.hash='#home';return}
    box.querySelectorAll('[data-ps]').forEach(x=>x.onclick=()=>{AD.ps=x.dataset.ps;vAdmin()});
    box.querySelectorAll('[data-pa]').forEach(x=>x.onclick=async()=>{if(!confirm('✓ ?'))return;try{await api('/admin/payments/'+x.dataset.pa+'/approve',{method:'POST'});toast('✓');vAdmin()}catch(e){toast(errMsg(e))}});
    box.querySelectorAll('[data-pr]').forEach(x=>x.onclick=async()=>{const v=await formSheet('✕',[{k:'reason',label:A('কারণ','Reason'),type:'area',rows:3}]);if(!v)return;try{await api('/admin/payments/'+x.dataset.pr+'/reject',{method:'POST',body:v});toast('✓');vAdmin()}catch(e){toast(errMsg(e))}})}
+  else if(AD.tab==='bk'){box.innerHTML=`<div class="card"><h2>🛡️ ${A('এনক্রিপ্টেড ব্যাকআপ','Encrypted backup')}</h2><p>${A('প্রতিদিন রাত ৩টায় (JST) পুরো ডাটাবেসের এনক্রিপ্টেড কপি GitHub-এর <b>backups</b> ব্রাঞ্চে জমা হয় (৯০ দিন)। আপনার প্রাইভেট কী ফাইল ছাড়া কেউ খুলতে পারবে না।','Every day at 03:00 JST an encrypted copy of the whole database is saved to the GitHub <b>backups</b> branch (90 days). Nobody can open it without your private key file.')}</p>
+   <div class="row"><button class="b-d" id="bknow">⬇ ${A('এখনই ব্যাকআপ নামান','Download backup now')}</button><a href="https://github.com/talukdershorifs-boop/kanji-no-kagi/tree/backups/db" target="_blank" rel="noopener"><button class="sm">📂 GitHub backups</button></a></div></div>
+   <div class="card"><h2>♻️ ${A('রিস্টোর (ফেরত আনা)','Restore')}</h2><p class="mut">${A('নতুন ডাটাবেসে সার্ভার চালুর পর: ব্যাকআপ ফাইল (.enc.json) + প্রাইভেট কী (.pem) বেছে নিন। ফাইল আপনার ফোনেই খোলা হয়, কী কোথাও পাঠানো হয় না।','After the server runs on a new database: pick the backup file (.enc.json) and your private key (.pem). Decryption happens on your device; the key is never uploaded.')}</p>
+   <label>📄 Backup (.enc.json)</label><input type="file" id="bkf" accept=".json,application/json"><label>🔑 Private key (.pem)</label><input type="file" id="bkk" accept=".pem,.txt"><button class="b-r w100" id="bkr" style="margin-top:12px">♻️ ${A('রিস্টোর করুন','Restore now')}</button><div id="bko" class="mut" style="margin-top:8px"></div></div>`;
+   document.getElementById('bknow').onclick=async()=>{try{const r=await fetch(API+'/backup.enc');const j=await r.json();if(!j.k)throw new Error(j.error||'error');const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/json'}));a2.download='nihongo-global-'+new Date().toISOString().slice(0,10)+'.enc.json';a2.click()}catch(e){toast('⚠️ '+e.message)}};
+   document.getElementById('bkr').onclick=async()=>{const o=document.getElementById('bko');try{const f=document.getElementById('bkf').files[0],k=document.getElementById('bkk').files[0];if(!f||!k)return toast('⚠️ 2 files');
+    const B=JSON.parse(await f.text()),pem=(await k.text()).replace(/-----[^-]+-----|\s/g,'');const der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
+    const pk=await crypto.subtle.importKey('pkcs8',der,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+    const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},pk,b64(B.k));const ak=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.iv)},ak,b64(B.d));const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const D2=JSON.parse(txt);
+    if(!confirm(A('রিস্টোর হবে: ','Restore: ')+D2.tables.users.length+' users, '+new Date(D2.at).toLocaleString()+' ?'))return;o.textContent='⏳';
+    const j=await api('/admin/restore',{method:'POST',body:D2});o.textContent='✅ '+j.rows+' rows';toast('✓')}catch(e){o.textContent='⚠️ '+(e.code||e.message||e)}}}
   else if(AD.tab==='audit'){const {audit}=await api('/admin/audit');box.innerHTML=`<div class="card" style="overflow-x:auto"><table class="tb"><tr><th>⏱</th><th>👤</th><th>⚙️</th><th>🎯</th></tr>${audit.map(a=>`<tr><td>${new Date(a.at).toLocaleString()}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}<div class="mut" style="font-size:12px;word-break:break-all">${esc(a.detail).slice(0,200)}</div></td></tr>`).join('')}</table></div>`}
   else{const {bookings}=await api('/bookings?all=1');box.innerHTML=bookings.length?bookings.map(b=>bookCard(b,"t")).join(""):`<div class="card">—</div>`;bindBook(box,vAdmin,bookings)}}
  catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`}}
@@ -549,10 +585,12 @@ async function vProfile(){const B=await load('books').catch(()=>[]);const s=S.st
  <div class="card"><h2>📚 ${esc(t('kaigo'))}</h2>${B.map(b=>`<div style="margin:10px 0">${esc(b.t)}<div class="bar2"><i style="width:${bookPct(b)}%"></i></div></div>`).join('')}</div>
  <div class="card"><h2>⚙️ ${esc(t('settings'))}</h2><div class="row sb"><b>🌐 ${esc(t('language'))}</b>${langBtn().replace('langbtn','langbtn b-d')}</div><div class="row sb" style="margin-top:10px"><b>🌙 ${esc(t('dark'))}</b><button id="dk">${ls.get('ng_dark',false)?'ON':'OFF'}</button></div>
  <label>${esc(t('name'))}</label><input id="pn" value="${esc(ME.name)}"><label>${esc(t('new_pw'))}</label><input id="pp" type="password" autocomplete="new-password"><button class="b-p w100" id="ps" style="margin-top:12px">✓ ${esc(t('save'))}</button></div>
- ${CFG.support?`<div class="card">☎️ ${esc(CFG.support)}</div>`:''}<button class="b-r w100" id="lo" style="margin-top:14px">⎋ ${esc(t('logout'))}</button><p class="mut" style="text-align:center;margin-top:16px">${esc(CFG.app_name||'Nihongo Global')} · v4</p>`;
+ <div class="card"><h2>🛡️ ${esc(t('security'))}</h2><div id="lgh" class="list"><p class="mut">${esc(t('loading'))}</p></div><button class="sm" id="loall" style="margin-top:10px">⎋ ${esc(t('logout_all'))}</button></div>${CFG.support?`<div class="card">☎️ ${esc(CFG.support)}</div>`:''}<button class="b-r w100" id="lo" style="margin-top:14px">⎋ ${esc(t('logout'))}</button><p class="mut" style="text-align:center;margin-top:16px">${esc(CFG.app_name||'Nihongo Global')} · v5</p>`;
  document.getElementById('dk').onclick=()=>{const v=!ls.get('ng_dark',false);ls.set('ng_dark',v);document.documentElement.classList.toggle('dark',v);vProfile()};
- document.getElementById('ps').onclick=async()=>{const body={name:document.getElementById('pn').value};const pp=document.getElementById('pp').value;if(pp)body.password=pp;try{const j=await api('/me',{method:'PATCH',body});ME=j.user;ls.set('ng_me',ME);toast('✓')}catch(e){toast(errMsg(e))}};
- document.getElementById('lo').onclick=()=>logout()}
+ document.getElementById('ps').onclick=async()=>{const body={name:document.getElementById('pn').value};const pp=document.getElementById('pp').value;if(pp)body.password=pp;try{const j=await api('/me',{method:'PATCH',body});ME=j.user;ls.set('ng_me',ME);if(j.token){TOKEN=j.token;ls.set('ng_token',j.token);document.getElementById('pp').value=''}toast('✓')}catch(e){toast(errMsg(e))}};
+ document.getElementById('lo').onclick=()=>logout();
+ document.getElementById('loall').onclick=async()=>{if(!confirm(t('logout_all')+' ?'))return;try{const j=await api('/logout_all',{method:'POST'});TOKEN=j.token;ls.set('ng_token',j.token);toast('✓ '+t('logout_all'))}catch(e){toast(errMsg(e))}};
+ api('/me/logins').then(({logins})=>{const L=document.getElementById('lgh');if(!L)return;const ic={login:'✅',login_failed:'⚠️',password_change:'🔑',logout_all:'⎋'};L.innerHTML=`<b>${esc(t('login_hist'))}</b>`+(logins.map(x=>`<div><span>${ic[x.action]||'•'}</span><span class="grow"><b>${new Date(x.at).toLocaleString()}</b><span class="mut">${esc(x.ip)} · ${esc((x.ua.match(/iPhone|iPad|Android|Windows|Macintosh|Linux/)||['?'])[0])}</span></span></div>`).join('')||'<p class="mut">—</p>')}).catch(()=>{})}
 /* ============ router ============ */
 const FREE=['profile','plans','classes','teach','admin','paid','home','learn','room'];
 let CFGT=Date.now();
