@@ -1,13 +1,12 @@
 {
-  "name": "漢字の鍵 — কাঞ্জির চাবি",
-  "short_name": "漢字の鍵",
-  "description": "কাঞ্জি শেখার অ্যাপ: ফ্ল্যাশকার্ড, লেখার বোর্ড, খেলা, কুইজ ও স্কোর",
+  "name": "Nihongo Global — 日本語",
+  "short_name": "Nihongo Global",
+  "description": "Learn Japanese in your own language: Kanji, JLPT, JFT-Basic, Kaigo books",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6f7",
-  "theme_color": "#1f5f6e",
-  "lang": "bn",
+  "background_color": "#f4f8f5",
+  "theme_color": "#153E35",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
