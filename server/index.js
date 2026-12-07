@@ -47,7 +47,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`);
   for (const s of T) await db.q(s);
-  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0']]) {
+  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
   await loadConfig();
@@ -83,9 +83,9 @@ function verify(tok) {
 }
 const STAFF = ['teacher', 'admin', 'dev'], ADMIN = ['admin', 'dev'];
 function pub(u) {
-  if (!u) return null; const now = Date.now();
+  if (!u) return null; const _p = { pts: +u.pts || 0, xpt: +u.xpt || 0 }; const now = Date.now();
   const access = STAFF.includes(u.role) || +u.sub_until > now ? 'full' : +u.trial_end > now ? 'trial' : 'expired';
-  return { id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, photo: u.photo, langs: u.langs, skills: u.skills, price: u.price == null ? null : +u.price, meet: u.meet, access, state: u.state ? safeJson(u.state) : null };
+  return { ..._p, id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, photo: u.photo, langs: u.langs, skills: u.skills, price: u.price == null ? null : +u.price, meet: u.meet, access, state: u.state ? safeJson(u.state) : null };
 }
 const safeJson = s => { try { return JSON.parse(s) } catch (_) { return null } };
 const clean = (s, n = 200) => String(s == null ? '' : s).trim().slice(0, n);
@@ -130,12 +130,14 @@ route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG
 route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { ...CFG, stripe: !!STRIPE, tutor_on: !!AIKEY }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const keys = ['tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
+  const keys = ['rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
   for (const k of keys) if (body[k] !== undefined) {
     let v = body[k];
     if (k === 'plans') { if (!Array.isArray(v)) throw [400, 'bad_plans']; v = v.map(p => ({ id: clean(p.id, 30), name: clean(p.name, 40), yen: Math.max(0, +p.yen || 0), days: Math.max(0, +p.days || 0), best: !!p.best })).filter(p => p.id); }
     if (k === 'trial_days') v = Math.min(60, Math.max(0, +v || 0));
     if (k === 'tutor_daily') v = Math.min(500, Math.max(0, +v || 0));
+    if (['xp_daily_cap', 'reward_max_days', 'ref_pts'].includes(k)) v = Math.min(100000, Math.max(0, +v || 0));
+    if (k === 'rewards_on') v = !!v;
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
@@ -163,9 +165,12 @@ route('POST', '/api/signup', async ({ body, ip }) => {
   if (pw.length < 8) throw [400, 'short_password'];
   if ((await db.q('SELECT id FROM users WHERE login=$1', [login])).length) throw [409, 'exists'];
   const role = body.as === 'teacher' ? 'teacher_pending' : 'student';
+  const refc = clean(body.ref, 12).toLowerCase().replace(/[^0-9a-f]/g, ''); let refBy = null;
+  if (refc.length >= 6) { const [r] = await db.q('SELECT id FROM users WHERE id LIKE $1 LIMIT 1', [refc + '%']); if (r) refBy = r.id; }
   const u = { id: uid(), login, email: login, name: clean(body.name, 80) || login.split('@')[0], pass: hashPw(pw), role, native: clean(body.native, 10), trial_end: Date.now() + (+CFG.trial_days) * DAY };
   await db.q('INSERT INTO users (id,login,email,name,pass,role,native,trial_end,sub_until,plan,created,last_seen) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,0,$9,$10,$10)',
     [u.id, u.login, u.email, u.name, u.pass, u.role, u.native, u.trial_end, 'free', Date.now()]);
+  if (refBy) await db.q('UPDATE users SET ref_by=$1 WHERE id=$2', [refBy, u.id]);
   const [row] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]);
   return { token: sign({ uid: u.id, tv: 0, exp: Date.now() + 60 * DAY }), user: pub(row) };
 });
@@ -187,6 +192,7 @@ route('GET', '/api/me', async ({ me }) => ({ user: pub(me) }), 1);
 route('PATCH', '/api/me', async ({ me, body }) => {
   const f = { name: clean(body.name, 80) || me.name, lang: clean(body.lang, 10) || me.lang, native: clean(body.native, 10) || me.native, bio: body.bio != null ? clean(body.bio, 1000) : me.bio, state: body.state != null ? JSON.stringify(body.state).slice(0, 200000) : me.state };
   await db.q('UPDATE users SET name=$1, lang=$2, native=$3, bio=$4, state=$5, last_seen=$6 WHERE id=$7', [f.name, f.lang, f.native, f.bio, f.state, Date.now(), me.id]);
+  if (body.state != null) await creditXP(me, safeJson(me.state) || {}, body.state);
   let newTok;
   if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; const tv = (+me.tv || 0) + 1; await db.q('UPDATE users SET pass=$1, tv=$2 WHERE id=$3', [hashPw(String(body.password)), tv, me.id]); newTok = sign({ uid: me.id, tv, exp: Date.now() + 60 * DAY }); await audit(me.login, 'password_change', '', {}); }
   if (STAFF.includes(me.role)) {
@@ -242,9 +248,9 @@ route('POST', '/api/stripe/webhook', async ({ raw, headers }) => {
 
 /* teachers & schedule */
 route('GET', '/api/leaderboard', async ({ me }) => {
-  const rows = await db.q(`SELECT id, name, state FROM users WHERE active=1 AND role IN ('student','teacher') AND state IS NOT NULL`);
+  const rows = await db.q(`SELECT id, name, state, xpt FROM users WHERE active=1 AND role IN ('student','teacher') AND state IS NOT NULL`);
   const wk = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
-  const L = rows.map(r => { const s = safeJson(r.state) || {}; const first = String(r.name || '').split(/\s+/)[0].slice(0, 16); return { id: r.id, name: first + (r.id === me.id ? ' (you)' : ''), xp: +s.xp || 0, wxp: s.wk >= wk ? (+s.wxp || 0) : 0, run: (s.st || {}).run || 0, me: r.id === me.id }; }).filter(x => x.xp > 0);
+  const L = rows.map(r => { const s = safeJson(r.state) || {}; const first = String(r.name || '').split(/\s+/)[0].slice(0, 16); return { id: r.id, name: first + (r.id === me.id ? ' (you)' : ''), xp: +r.xpt || 0, wxp: s.wk >= wk ? Math.min(+s.wxp || 0, 7 * RW().cap) : 0, run: (s.st || {}).run || 0, me: r.id === me.id }; }).filter(x => x.xp > 0);
   const top = (k) => L.slice().sort((a, b) => b[k] - a[k]).slice(0, 20).map(({ id, ...x }) => x);
   return { week: top('wxp'), total: top('xp') };
 }, 1);
@@ -408,10 +414,49 @@ route('POST', '/api/admin/users', async ({ me, body }) => {
   return { id };
 }, 1);
 
+/* ---------------- rewards: XP -> points -> free premium days ---------------- */
+const lvOf = xp => Math.floor(Math.sqrt((+xp || 0) / 120)) + 1;
+const jstDay = (d = Date.now()) => new Date(d + 9 * 3600e3).toISOString().slice(0, 10);
+const RW = () => ({ cap: CFG.xp_daily_cap == null ? 1500 : +CFG.xp_daily_cap, opts: Array.isArray(CFG.reward_opts) ? CFG.reward_opts : [{ days: 1, pts: 1000 }, { days: 3, pts: 2700 }, { days: 7, pts: 6000 }], maxDays: CFG.reward_max_days == null ? 10 : +CFG.reward_max_days, refPts: CFG.ref_pts == null ? 1000 : +CFG.ref_pts, on: CFG.rewards_on !== false });
+const discount = lv => lv >= 12 ? 0.6 : lv >= 8 ? 0.8 : lv >= 5 ? 0.9 : 1;
+async function creditXP(me, oldS, newS) {
+  const d = Math.max(0, Math.round((+newS.xp || 0) - (+oldS.xp || 0))); if (!d) return;
+  const day = jstDay(); const used = me.pday === day ? +me.pday_xp || 0 : 0; const add = Math.max(0, Math.min(d, RW().cap - used)); if (!add) return;
+  await db.q('UPDATE users SET xpt=COALESCE(xpt,0)+$1, pts=COALESCE(pts,0)+$1, pday=$2, pday_xp=$3 WHERE id=$4', [add, day, used + add, me.id]);
+  const [u] = await db.q('SELECT xpt, ref_by, ref_paid FROM users WHERE id=$1', [me.id]);
+  if (u && u.ref_by && !+u.ref_paid && +u.xpt >= 300) { await db.q('UPDATE users SET ref_paid=1, pts=COALESCE(pts,0)+$1 WHERE id=$2', [RW().refPts, me.id]); await db.q('UPDATE users SET pts=COALESCE(pts,0)+$1 WHERE id=$2', [RW().refPts, u.ref_by]); await notify(u.ref_by, '@ref_ok +' + RW().refPts, '#rewards'); }
+}
+route('GET', '/api/rewards', async ({ me }) => {
+  const lv = lvOf(me.xpt), R = RW();
+  const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM users WHERE ref_by=$1`, [me.id]);
+  const used = await db.q(`SELECT COALESCE(SUM(amount),0) AS d FROM payments WHERE user_id=$1 AND kind='reward' AND created>$2`, [me.id, Date.now() - 30 * DAY]);
+  return { on: R.on, pts: +me.pts || 0, xpt: +me.xpt || 0, level: lv, disc: discount(lv), today_xp: me.pday === jstDay() ? +me.pday_xp || 0 : 0, cap: R.cap, opts: R.opts.map(o => ({ days: +o.days, pts: Math.round(+o.pts * discount(lv)) })), max_days: R.maxDays, used_days: +used[0].d || 0,
+    bonus_done: me.bday === jstDay(), bstreak: +me.bstreak || 0, ref_code: String(me.id).slice(0, 8), ref_count: +n, ref_pts: R.refPts, ai_bonus: aiBonus(lv) };
+}, 1);
+route('POST', '/api/rewards/bonus', async ({ me }) => {
+  if (!RW().on) throw [403, 'off']; const day = jstDay(); if (me.bday === day) throw [409, 'already'];
+  const st = me.bday === jstDay(Date.now() - DAY) ? (+me.bstreak || 0) + 1 : 1;
+  const got = 50 + Math.min(st, 7) * 10 + (st % 7 === 0 ? 300 : 0);
+  await db.q('UPDATE users SET bday=$1, bstreak=$2, pts=COALESCE(pts,0)+$3 WHERE id=$4', [day, st, got, me.id]);
+  return { got, streak: st };
+}, 1);
+route('POST', '/api/rewards/redeem', async ({ me, body }) => {
+  const R = RW(); if (!R.on) throw [403, 'off']; const lv = lvOf(me.xpt);
+  const o = R.opts.find(x => +x.days === +body.days); if (!o) throw [400, 'bad_option'];
+  const cost = Math.round(+o.pts * discount(lv)); if ((+me.pts || 0) < cost) throw [400, 'not_enough'];
+  const [{ d }] = await db.q(`SELECT COALESCE(SUM(amount),0) AS d FROM payments WHERE user_id=$1 AND kind='reward' AND created>$2`, [me.id, Date.now() - 30 * DAY]);
+  if (+d + +o.days > R.maxDays) throw [400, 'monthly_limit'];
+  const base = Math.max(Date.now(), +me.sub_until || 0);
+  await db.q(`UPDATE users SET pts=pts-$1, sub_until=$2, plan=CASE WHEN plan IS NULL OR plan IN ('free','') THEN 'pro' ELSE plan END WHERE id=$3`, [cost, base + o.days * DAY, me.id]);
+  await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created,method) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [uid(), me.id, 'reward', 'days', +o.days, 'paid', Date.now(), 'points:' + cost]);
+  await audit(me.login, 'redeem', '', { days: o.days, cost });
+  const [u] = await db.q('SELECT * FROM users WHERE id=$1', [me.id]); return { user: pub(u), cost };
+}, 1);
+const aiBonus = lv => lv >= 12 ? 40 : lv >= 8 ? 20 : lv >= 5 ? 10 : lv >= 3 ? 5 : 0;
 /* ---------------- AI tutor (Anthropic API, optional) ---------------- */
 const AIKEY = process.env.ANTHROPIC_API_KEY || '', AIMODEL = process.env.TUTOR_MODEL || 'claude-haiku-5-5';
 const TUSE = new Map();
-const tLimit = me => STAFF.includes(me.role) ? 500 : (CFG.tutor_daily == null ? 30 : +CFG.tutor_daily);
+const tLimit = me => STAFF.includes(me.role) ? 500 : (CFG.tutor_daily == null ? 30 : +CFG.tutor_daily) + aiBonus(lvOf(me.xpt));
 const tKey = me => me.id + ':' + new Date().toISOString().slice(0, 10);
 route('GET', '/api/tutor/status', async ({ me }) => ({ on: !!AIKEY, limit: tLimit(me), left: Math.max(0, tLimit(me) - (TUSE.get(tKey(me)) || 0)) }), 1);
 route('POST', '/api/tutor', async ({ me, body }) => {
