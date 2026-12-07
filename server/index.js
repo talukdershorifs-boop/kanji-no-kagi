@@ -126,18 +126,19 @@ const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.repla
 
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
-route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
+route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
 route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { ...CFG, stripe: !!STRIPE, tutor_on: !!AIKEY }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const keys = ['rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
+  const keys = ['legal', 'strong_protect', 'rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
   for (const k of keys) if (body[k] !== undefined) {
     let v = body[k];
     if (k === 'plans') { if (!Array.isArray(v)) throw [400, 'bad_plans']; v = v.map(p => ({ id: clean(p.id, 30), name: clean(p.name, 40), yen: Math.max(0, +p.yen || 0), days: Math.max(0, +p.days || 0), best: !!p.best })).filter(p => p.id); }
     if (k === 'trial_days') v = Math.min(60, Math.max(0, +v || 0));
     if (k === 'tutor_daily') v = Math.min(500, Math.max(0, +v || 0));
     if (['xp_daily_cap', 'reward_max_days', 'ref_pts'].includes(k)) v = Math.min(100000, Math.max(0, +v || 0));
-    if (k === 'rewards_on') v = !!v;
+    if (k === 'rewards_on' || k === 'strong_protect') v = !!v;
+    if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120) } : {}; }
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
@@ -341,7 +342,7 @@ route('POST', '/api/bookings/:id/:act', async (ctx) => { const { me, params } = 
   const [b] = await db.q(BQ + ' WHERE b.id=$1', [params.id]); if (!b) throw [404, 'not_found'];
   const isT = b.teacher_id === me.id || ADMIN.includes(me.role), isS = b.student_id === me.id, now = Date.now();
   const set = (st, extra = {}) => db.q('UPDATE bookings SET status=$1, room=COALESCE($2,room), updated=$3 WHERE id=$4', [st, extra.room || null, now, b.id]);
-  const room = () => b.slot_meet || b.teacher_meet || ('https://meet.jit.si/NihongoGlobal-' + crypto.randomBytes(9).toString('base64url'));
+  const room = () => b.slot_meet || b.teacher_meet || ('https://meet.jit.si/Manabi-' + crypto.randomBytes(9).toString('base64url'));
   switch (params.act) {
     case 'approve': if (!isT || b.status !== 'requested') throw [400, 'bad_state']; await set(+b.price > 0 ? 'approved' : 'confirmed', +b.price > 0 ? {} : { room: room() }); break;
     case 'reject': if (!isT || !['requested', 'approved', 'payment_pending', 'paid', 'confirmed'].includes(b.status)) throw [400, 'bad_state']; await set('rejected'); if (ctx.body.reason) await db.q('UPDATE bookings SET reason=$1 WHERE id=$2', [clean(ctx.body.reason, 300), b.id]); break;
@@ -475,6 +476,22 @@ For role-play, play the other person and continue one line at a time. Never disc
   TUSE.set(k, used + 1);
   return { reply: (j.content || []).map(x => x.text || '').join('').trim(), left: Math.max(0, tLimit(me) - used - 1) };
 }, 1);
+/* ---------------- natural Japanese voice via VOICEVOX engine (optional, e.g. on the home server) ---------------- */
+const TTS_URL = (process.env.TTS_URL || '').replace(/\/$/, ''), TTS_SPK = +(process.env.TTS_SPEAKER || 2);
+const TTSC = new Map();
+route('GET', '/api/tts', async ({ query, ip }) => {
+  if (!TTS_URL) throw [404, 'tts_off'];
+  const t = String(query.t || '').slice(0, 200).trim(); if (!t) throw [400, 'empty'];
+  const rate = Math.min(1.5, Math.max(0.5, +query.r || 1)); const key = t + '|' + rate;
+  if (TTSC.has(key)) return { __raw: TTSC.get(key), type: 'audio/wav' };
+  if (limited(ip, 'tts', 300, 3600e3)) throw [429, 'too_many'];
+  const q = await (await fetch(`${TTS_URL}/audio_query?speaker=${TTS_SPK}&text=${encodeURIComponent(t)}`, { method: 'POST' })).json();
+  q.speedScale = rate; q.volumeScale = 1.2;
+  const r = await fetch(`${TTS_URL}/synthesis?speaker=${TTS_SPK}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) });
+  if (!r.ok) throw [502, 'tts_error'];
+  const buf = Buffer.from(await r.arrayBuffer()); if (TTSC.size > 400) TTSC.delete(TTSC.keys().next().value); TTSC.set(key, buf);
+  return { __raw: buf, type: 'audio/wav' };
+});
 /* ---------------- encrypted backup / restore ---------------- */
 const zlib = require('zlib');
 const BACKUP_PUBKEY = (process.env.BACKUP_PUBKEY || '').replace(/\\n/g, '\n');
@@ -528,7 +545,9 @@ const server = http.createServer(async (req, res) => {
       ctx.me = me;
       if (CFG.maintenance && !STAFF.includes(me.role) && !/\/api\/(me|config)$/.test(u.pathname)) return send(503, { error: 'maintenance' });
     }
-    send(200, await r.fn(ctx));
+    const out = await r.fn(ctx);
+    if (out && out.__raw) { res.writeHead(200, { 'Content-Type': out.type, 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', ...CORS }); return res.end(out.__raw); }
+    send(200, out);
   } catch (e) {
     if (Array.isArray(e)) return send(e[0], { error: e[1] });
     console.error(e); send(500, { error: 'server_error' });

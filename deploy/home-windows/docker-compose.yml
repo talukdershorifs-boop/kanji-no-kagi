@@ -27,7 +27,14 @@ services:
       APP_URL: ${APP_URL}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      BACKUP_PUBKEY: ${BACKUP_PUBKEY}
+      TTS_URL: http://voicevox:50021
+      TTS_SPEAKER: ${TTS_SPEAKER:-2}
     ports: [ "127.0.0.1:8787:8787" ]
+  # Natural Japanese voice (VOICEVOX, free incl. commercial use — credit "VOICEVOX:四国めたん" is shown in the app)
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-latest
+    restart: unless-stopped
   # Option B (own domain): Cloudflare Tunnel — enable with:  docker compose --profile cloudflare up -d
   tunnel:
     image: cloudflare/cloudflared:latest
