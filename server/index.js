@@ -62,7 +62,7 @@ async function initDb() {
 }
 
 /* ---------------- site config (editable by admin / developer) ---------------- */
-const CFG_DEFAULT = { app_name: 'Nihongo Global', announce: '', pay_info: '', signup_open: true, maintenance: false, trial_days: TRIAL_DAYS, plans: DEFAULT_PLANS, support: '', pay_methods: [
+const CFG_DEFAULT = { app_name: 'Manabi', announce: '', pay_info: '', signup_open: true, maintenance: false, trial_days: TRIAL_DAYS, plans: DEFAULT_PLANS, support: '', pay_methods: [
   { id: 'bank', name: '銀行振込 Bank transfer (Japan)', info: '', on: true }, { id: 'paypay', name: 'PayPay', info: '', on: false },
   { id: 'wise', name: 'Wise', info: '', on: false }, { id: 'bkash', name: 'bKash (Bangladesh)', info: '', on: false }, { id: 'paypal', name: 'PayPal', info: '', on: false }] };
 let CFG = { ...CFG_DEFAULT };
@@ -127,14 +127,15 @@ const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.repla
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
 route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
-route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { ...CFG, stripe: !!STRIPE }; }, 1);
+route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { ...CFG, stripe: !!STRIPE, tutor_on: !!AIKEY }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const keys = ['app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
+  const keys = ['tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
   for (const k of keys) if (body[k] !== undefined) {
     let v = body[k];
     if (k === 'plans') { if (!Array.isArray(v)) throw [400, 'bad_plans']; v = v.map(p => ({ id: clean(p.id, 30), name: clean(p.name, 40), yen: Math.max(0, +p.yen || 0), days: Math.max(0, +p.days || 0), best: !!p.best })).filter(p => p.id); }
     if (k === 'trial_days') v = Math.min(60, Math.max(0, +v || 0));
+    if (k === 'tutor_daily') v = Math.min(500, Math.max(0, +v || 0));
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
@@ -205,7 +206,7 @@ route('POST', '/api/subscribe', async ({ me, body }) => {
   const p = PLANS_().find(x => x.id === body.plan && x.yen > 0); if (!p) throw [400, 'bad_plan'];
   const ref = uid();
   await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [ref, me.id, 'plan', p.id, p.yen, 'pending', Date.now()]);
-  if (STRIPE) return { url: await stripeCheckout({ name: 'Nihongo Global ' + p.name, yen: p.yen, ref: p.id, user: me, kind: 'plan' }) };
+  if (STRIPE) return { url: await stripeCheckout({ name: 'Manabi ' + p.name, yen: p.yen, ref: p.id, user: me, kind: 'plan' }) };
   return { manual: true, ref, plan: p, methods: (CFG.pay_methods || []).filter(m => m.on) };
 }, 1);
 route('GET', '/api/payments/mine', async ({ me }) => ({ payments: (await db.q('SELECT * FROM payments WHERE user_id=$1 ORDER BY created DESC LIMIT 50', [me.id])).map(p => ({ ...p, amount: +p.amount, created: +p.created })) }), 1);
@@ -240,6 +241,13 @@ route('POST', '/api/stripe/webhook', async ({ raw, headers }) => {
 });
 
 /* teachers & schedule */
+route('GET', '/api/leaderboard', async ({ me }) => {
+  const rows = await db.q(`SELECT id, name, state FROM users WHERE active=1 AND role IN ('student','teacher') AND state IS NOT NULL`);
+  const wk = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+  const L = rows.map(r => { const s = safeJson(r.state) || {}; const first = String(r.name || '').split(/\s+/)[0].slice(0, 16); return { id: r.id, name: first + (r.id === me.id ? ' (you)' : ''), xp: +s.xp || 0, wxp: s.wk >= wk ? (+s.wxp || 0) : 0, run: (s.st || {}).run || 0, me: r.id === me.id }; }).filter(x => x.xp > 0);
+  const top = (k) => L.slice().sort((a, b) => b[k] - a[k]).slice(0, 20).map(({ id, ...x }) => x);
+  return { week: top('wxp'), total: top('xp') };
+}, 1);
 route('GET', '/api/teachers', async () => {
   const t = await db.q(`SELECT id,name,bio,native,photo,langs,skills,price FROM users WHERE role IN ('teacher','admin') AND active=1 ORDER BY name`);
   const rv = await db.q('SELECT teacher_id, AVG(rating) AS r, COUNT(*) AS c FROM reviews GROUP BY teacher_id');
@@ -400,6 +408,28 @@ route('POST', '/api/admin/users', async ({ me, body }) => {
   return { id };
 }, 1);
 
+/* ---------------- AI tutor (Anthropic API, optional) ---------------- */
+const AIKEY = process.env.ANTHROPIC_API_KEY || '', AIMODEL = process.env.TUTOR_MODEL || 'claude-haiku-5-5';
+const TUSE = new Map();
+const tLimit = me => STAFF.includes(me.role) ? 500 : (CFG.tutor_daily == null ? 30 : +CFG.tutor_daily);
+const tKey = me => me.id + ':' + new Date().toISOString().slice(0, 10);
+route('GET', '/api/tutor/status', async ({ me }) => ({ on: !!AIKEY, limit: tLimit(me), left: Math.max(0, tLimit(me) - (TUSE.get(tKey(me)) || 0)) }), 1);
+route('POST', '/api/tutor', async ({ me, body }) => {
+  if (!AIKEY) throw [503, 'tutor_off'];
+  const k = tKey(me), used = TUSE.get(k) || 0; if (used >= tLimit(me)) throw [429, 'daily_limit'];
+  const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-12).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: clean(m.content, 2000) })).filter(m => m.content);
+  while (msgs.length && msgs[0].role !== 'user') msgs.shift(); if (!msgs.length) throw [400, 'empty'];
+  const c = body.ctx || {};
+  const system = `You are "Manabi Sensei", a warm, encouraging, expert Japanese teacher inside the Manabi Japanese academy app (learners: caregivers / technical intern trainees, JLPT N5-N1, JFT-Basic).
+Reply in the learner's language: ${clean(c.lang, 30) || 'English'} (Japanese examples always in Japanese with readings in hiragana in parentheses after kanji words).
+Learner info: latest mock ${clean(c.level, 30) || 'unknown'}; frequent mistakes: ${clean(c.weak, 300) || 'none'}; XP ${+c.xp || 0}.
+Be concise and practical: short explanations, 2-4 natural examples, correct mistakes kindly (show ❌ → ✅ and why), adapt to the learner's level, use polite caregiving Japanese where relevant.
+For role-play, play the other person and continue one line at a time. Never discuss topics unrelated to learning Japanese, work life in Japan, or caregiving communication; politely steer back.`;
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': AIKEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: AIMODEL, max_tokens: 900, system, messages: msgs }) });
+  const j = await r.json(); if (!r.ok) { console.error('tutor', j); throw [502, 'tutor_error']; }
+  TUSE.set(k, used + 1);
+  return { reply: (j.content || []).map(x => x.text || '').join('').trim(), left: Math.max(0, tLimit(me) - used - 1) };
+}, 1);
 /* ---------------- encrypted backup / restore ---------------- */
 const zlib = require('zlib');
 const BACKUP_PUBKEY = (process.env.BACKUP_PUBKEY || '').replace(/\\n/g, '\n');

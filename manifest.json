@@ -1,14 +1,23 @@
 {
-  "name": "Nihongo Global — 日本語",
-  "short_name": "Nihongo Global",
-  "description": "Learn Japanese in your own language: Kanji, JLPT, JFT-Basic, Kaigo books",
+  "name": "Manabi — まなび日本語アカデミー",
+  "short_name": "Manabi",
+  "description": "Manabi: learn Japanese in your own language — kana, kanji, JLPT N5–N1, JFT, Kaigo, speaking, live classes",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f8f5",
-  "theme_color": "#153E35",
+  "background_color": "#F5F5FB",
+  "theme_color": "#1E1B4B",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

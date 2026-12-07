@@ -20,7 +20,7 @@
    PICTURE: the big flip card with the kanji, as the first thing on screen
    COLOUR and TYPE: deep teal ground, amber key accent, level colours; Noto Serif JP for kanji, Hind Siliguri for Bengali
    LAYOUT: top tab bar, one main card column, progress strip */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0f1d22);--card:light-dark(#ffffff,#18292f);--ink:light-dark(#14262c,#e8f1f3);--mute:light-dark(#5b6d73,#9fb3b9);--line:light-dark(#d5e0e3,#2a3f46);--teal:#0B4A33;--amber:#f2a71b;--red:#d64535;--green:#2e9e44;--N5:#2e9e44;--N4:#0b8a8a;--N3:#1f6fc5;--N2:#7b3fb5;--N1:#c62828}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0f1d22);--card:light-dark(#ffffff,#18292f);--ink:light-dark(#14262c,#e8f1f3);--mute:light-dark(#5b6d73,#9fb3b9);--line:light-dark(#d5e0e3,#2a3f46);--teal:#312E81;--amber:#f2a71b;--red:#d64535;--green:#2e9e44;--N5:#2e9e44;--N4:#0b8a8a;--N3:#1f6fc5;--N2:#7b3fb5;--N1:#c62828}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri','Noto Sans JP',sans-serif;overflow-x:clip}
@@ -158,7 +158,7 @@ canvas.bd.bad{border-color:#d64535!important;animation:shake .4s}canvas.bd.good{
 <header>
  <div class="top"><span class="logo">漢字の鍵</span><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"><option value="bn">বাংলা</option><option value="en">English</option><option value="id">Indonesia</option></select><span class="sub">কাঞ্জির চাবি — কার্ড • লেখা • খেলা • কুইজ • স্কোর</span>
   <div class="stats"><div><b id="sDue">0</b>আজ বাকি</div><div><b id="sLearn">0</b>শেখা</div><div><b id="sMaster">0</b>পাকা</div><div><b id="sStreak">0</b>দিন টানা</div><div><b id="sXp">0</b>XP</div></div></div>
- <nav id="nav"><a href="./" title="Nihongo Global">🏠</a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
+ <nav id="nav"><a href="./" title="Manabi">🏠</a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
 </header>
 <main id="view"></main>
 <div class="toast" id="toast"></div>
