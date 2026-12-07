@@ -1,19 +1,13 @@
-# 漢字の鍵 — কাঞ্জির চাবি
+# Nihongo Global
 
-কাঞ্জি শেখার অ্যাপ — **বাংলা / English / Bahasa Indonesia** (N5 → N1, ৫৮৪টি কাঞ্জি, ১২১টি পরিবার)।
+Learn Japanese in your own language — Kanji (13,108 with stroke order), JLPT N5–N1 (grammar, 8,100+ words, listening, conversation, mock tests), JFT-Basic, 3 Kaigo caregiver books chapter by chapter, and live classes with teachers.
 
-Kanji learning app in Bengali, English and Indonesian — flashcards, writing board, games, quizzes.
+- **Web app:** https://talukdershorifs-boop.github.io/kanji-no-kagi/ (GitHub Pages — `index.html`, `kanji.html`, `data/`, `books/`)
+- **API:** https://nihongo-global-api.onrender.com (Render, `server/`, Postgres) — accounts, 3-day trial, plans, teacher schedules, bookings, admin
+- **Deploy:** push to `main`. Pages updates the site; Render (blueprint `render.yaml`) redeploys the API when `server/**` changes.
 
-## ফিচার
-- 🃏 স্পেসড-রিপিটিশন ফ্ল্যাশকার্ড (১→২→৪→৭→১৫→৩০ দিন)
-- ✍️ লেখার বোর্ড: আঙুলে লেখা, স্ট্রোক গোনা, 教科書体 ছায়া
-- 🎮 ৯টি খেলা, ✏️ কুইজ, 🏆 মাস্টার টেস্ট
-- 📚 শব্দ-জাল, বিপরীত জোড়া, সাইনবোর্ড, পরিস্থিতি শব্দভান্ডার
-- 🔍 সার্চ, ⭐ বুকমার্ক, 📝 নিজের নোট, 📈 অগ্রগতি ও XP
-- 📱 PWA: আইফোন/অ্যান্ড্রয়েডে হোম স্ক্রিনে ইনস্টল, অফলাইনে চলে
+## Payments
+Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` on the Render service (webhook URL: `/api/stripe/webhook`, event `checkout.session.completed`). Until then, plans are activated by an admin in the Admin → Users screen.
 
-## চালানো
-GitHub Pages: Settings → Pages → Branch: `main` / root → Save।
-লোকালি: `index.html` ব্রাউজারে খুলুন।
-
-অগ্রগতি ব্রাউজারের localStorage-এ সেভ হয় (ডিভাইস অনুযায়ী আলাদা)।
+## Credits
+Vocabulary lists: [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT). Stroke order: [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0). Kanji data: [kanji-data](https://github.com/davidluzgouveia/kanji-data) (MIT).

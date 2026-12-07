@@ -5,6 +5,9 @@ services:
     plan: free
     region: singapore
     rootDir: server
+    buildFilter:
+      paths:
+        - server/**
     buildCommand: npm install --omit=dev
     startCommand: node index.js
     healthCheckPath: /api/health
