@@ -45,9 +45,11 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS audit (id TEXT PRIMARY KEY, at BIGINT, actor TEXT, action TEXT, target TEXT, detail TEXT)`,
     `CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, booking_id TEXT UNIQUE, student_id TEXT, teacher_id TEXT, rating INTEGER, comment TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
-    `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`);
+    `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`,
+    `CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT, owner_id TEXT UNIQUE, seats INTEGER DEFAULT 0, until BIGINT DEFAULT 0, code TEXT UNIQUE, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
   for (const s of T) await db.q(s);
-  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0']]) {
+  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
   await loadConfig();
@@ -85,7 +87,7 @@ const STAFF = ['teacher', 'admin', 'dev'], ADMIN = ['admin', 'dev'];
 function pub(u) {
   if (!u) return null; const _p = { pts: +u.pts || 0, xpt: +u.xpt || 0 }; const now = Date.now();
   const access = STAFF.includes(u.role) || +u.sub_until > now ? 'full' : +u.trial_end > now ? 'trial' : 'expired';
-  return { ..._p, id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, photo: u.photo, langs: u.langs, skills: u.skills, price: u.price == null ? null : +u.price, meet: u.meet, access, state: u.state ? safeJson(u.state) : null };
+  return { ..._p, id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, org_id: u.org_id || null, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, photo: u.photo, langs: u.langs, skills: u.skills, price: u.price == null ? null : +u.price, meet: u.meet, access, state: u.state ? safeJson(u.state) : null };
 }
 const safeJson = s => { try { return JSON.parse(s) } catch (_) { return null } };
 const clean = (s, n = 200) => String(s == null ? '' : s).trim().slice(0, n);
@@ -113,6 +115,11 @@ async function applyPayment(kind, ref, userId) {
     const p = PLANS_().find(x => x.id === ref); const [u] = await db.q('SELECT * FROM users WHERE id=$1', [userId]); if (!p || !u) return;
     const base = Math.max(Date.now(), +u.sub_until || 0);
     await db.q('UPDATE users SET sub_until=$1, plan=$2 WHERE id=$3', [base + p.days * DAY, p.id, userId]);
+  } else if (kind === 'org') {
+    const [oid, mode, a1, a2] = String(ref).split('|'); const [o] = await db.q('SELECT * FROM orgs WHERE id=$1', [oid]); if (!o) return;
+    if (mode === 'renew') { const base = Math.max(Date.now(), +o.until || 0); await db.q('UPDATE orgs SET seats=$1, until=$2 WHERE id=$3', [Math.max(+a1, 1), base + (+a2) * 30 * DAY, oid]); }
+    else if (mode === 'add') await db.q('UPDATE orgs SET seats=seats+$1 WHERE id=$2', [Math.max(+a1, 1), oid]);
+    await orgSync(oid);
   } else if (kind === 'booking') {
     await db.q(`UPDATE bookings SET status='paid', updated=$1 WHERE id=$2 AND status IN ('approved','payment_pending')`, [Date.now(), ref]);
   }
@@ -126,11 +133,12 @@ const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.repla
 
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
-route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
-route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const ak = CFG.ai_keys || {}; return { ...CFG, ai_keys: Object.fromEntries(['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS'].map(k => [k, process.env[k] ? 'env' : ak[k] ? (k === 'GEMINI_MODELS' ? ak[k] : 'set') : ''])), stripe: !!STRIPE, tutor_on: aiOn() }; }, 1);
+route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, theme: CFG.theme || 'ai', stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
+route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const ak = CFG.ai_keys || {}; return { ...CFG, ai_keys: Object.fromEntries(['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS'].map(k => [k, process.env[k] ? 'env' : ak[k] ? (k === 'GEMINI_MODELS' ? ak[k] : 'set') : ''])), alert: { tg_token: TG().token ? 'set' : '', tg_chat: (CFG.alert || {}).tg_chat || '' }, stripe: !!STRIPE, tutor_on: aiOn() }; }, 1);
+route('POST', '/api/admin/alert_test', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const t = TG(); if (!t.token || !t.chat) throw [400, 'not_set']; await alertOwner('✅ Manabi: test message — alerts are working.'); return { ok: true }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const keys = ['ai_keys', 'legal', 'strong_protect', 'rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
+  const keys = ['org', 'theme', 'alert', 'ai_keys', 'legal', 'strong_protect', 'rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
   for (const k of keys) if (body[k] !== undefined) {
     let v = body[k];
     if (k === 'plans') { if (!Array.isArray(v)) throw [400, 'bad_plans']; v = v.map(p => ({ id: clean(p.id, 30), name: clean(p.name, 40), yen: Math.max(0, +p.yen || 0), days: Math.max(0, +p.days || 0), best: !!p.best })).filter(p => p.id); }
@@ -138,12 +146,14 @@ route('PATCH', '/api/admin/config', async ({ me, body }) => {
     if (k === 'tutor_daily') v = Math.min(500, Math.max(0, +v || 0));
     if (['xp_daily_cap', 'reward_max_days', 'ref_pts'].includes(k)) v = Math.min(100000, Math.max(0, +v || 0));
     if (k === 'rewards_on' || k === 'strong_protect') v = !!v;
+    if (k === 'theme') v = ['ai', 'sakura', 'matcha', 'sora'].includes(v) ? v : 'ai';
+    if (k === 'alert') { const old = CFG.alert || {}; const nv = { ...old }; for (const kk of ['tg_token', 'tg_chat']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set') nv[kk] = x.slice(0, 200); } v = nv; }
     if (k === 'ai_keys') { const old = CFG.ai_keys || {}; const nv = { ...old }; for (const kk of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set' && x !== 'env') nv[kk] = x.slice(0, 300); } v = nv; }
     if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120) } : {}; }
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
-  await loadConfig(); await audit(me.login, 'config', '', { ...body, ai_keys: body.ai_keys ? '(updated)' : undefined }); return { ok: true };
+  await loadConfig(); await audit(me.login, 'config', '', { ...body, ai_keys: body.ai_keys ? '(updated)' : undefined, alert: body.alert ? '(updated)' : undefined }); return { ok: true };
 }, 1);
 route('GET', '/api/admin/audit', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { audit: (await db.q('SELECT * FROM audit ORDER BY at DESC LIMIT 300')).map(r => ({ ...r, at: +r.at })) }; }, 1);
 route('GET', '/api/admin/export', async ({ me }) => {
@@ -416,6 +426,85 @@ route('POST', '/api/admin/users', async ({ me, body }) => {
   return { id };
 }, 1);
 
+/* ---------------- organisations: group / school seat packages ---------------- */
+const ORGP = () => ({ seat: +((CFG.org || {}).seat_yen || 1480), min: +((CFG.org || {}).min || 5), tiers: (CFG.org || {}).tiers || [[10, 0.15], [30, 0.25], [50, 0.35], [100, 0.45]], months: (CFG.org || {}).months || [[1, 0], [3, 0.05], [6, 0.1], [12, 0.2]] });
+const tierDisc = n => ORGP().tiers.reduce((d, t) => n >= t[0] ? t[1] : d, 0);
+const monDisc = m => (ORGP().months.find(x => +x[0] === +m) || [m, 0])[1];
+const orgQuote = (seats, months) => { const P = ORGP(); seats = Math.max(P.min, Math.min(2000, Math.round(+seats) || 0)); months = ORGP().months.some(x => +x[0] === +months) ? +months : 1; const full = seats * P.seat * months, td = tierDisc(seats), md = monDisc(months); const total = Math.round(full * (1 - td) * (1 - md) / 10) * 10; return { seats, months, seat_yen: P.seat, full, tier_disc: td, month_disc: md, total, per_seat_month: Math.round(total / seats / months) }; };
+async function orgSync(oid) { const [o] = await db.q('SELECT * FROM orgs WHERE id=$1', [oid]); if (!o) return; await db.q(`UPDATE users SET sub_until=$1, plan='org' WHERE (org_id=$2 OR id=$3) AND (plan='org' OR plan IS NULL OR plan IN ('free','') OR COALESCE(sub_until,0)<$1)`, [+o.until, oid, o.owner_id]); }
+async function myOrg(me) { const [o] = await db.q('SELECT * FROM orgs WHERE owner_id=$1', [me.id]); return o; }
+route('GET', '/api/org/pricing', async () => ({ ...ORGP(), sample: [10, 30, 50, 100].map(n => orgQuote(n, 12)) }));
+route('POST', '/api/org/quote', async ({ body }) => orgQuote(body.seats, body.months));
+route('POST', '/api/org', async ({ me, body }) => {
+  if (await myOrg(me)) throw [409, 'exists']; const name = clean(body.name, 80); if (!name) throw [400, 'name'];
+  const id = uid(), code = crypto.randomBytes(5).toString('hex').toUpperCase();
+  await db.q('INSERT INTO orgs (id,name,owner_id,seats,until,code,created) VALUES ($1,$2,$3,0,0,$4,$5)', [id, name, me.id, code, Date.now()]); await audit(me.login, 'org_create', id, { name });
+  return { id, code };
+}, 1);
+route('GET', '/api/org', async ({ me }) => {
+  const o = await myOrg(me);
+  if (!o) { if (me.org_id) { const [m] = await db.q('SELECT name, until FROM orgs WHERE id=$1', [me.org_id]); return { member: m ? { name: m.name, until: +m.until } : null }; } return { org: null }; }
+  const mem = await db.q('SELECT id, name, login, last_seen, xpt, state FROM users WHERE org_id=$1 ORDER BY name', [o.id]);
+  return { org: { ...o, seats: +o.seats, until: +o.until, created: +o.created }, members: mem.map(u => { const s = safeJson(u.state) || {}; return { id: u.id, name: u.name, login: u.login, last_seen: +u.last_seen || 0, xp: +u.xpt || 0, streak: (s.st || {}).run || 0, quiz: (s.st || {}).quiz || 0, ok: (s.st || {}).ok || 0, life: Object.keys(s.life || {}).length, mock: (s.mock || []).slice(-1)[0] || null }; }) };
+}, 1);
+route('POST', '/api/org/buy', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [404, 'no_org'];
+  let ref, amount, label;
+  if (body.mode === 'add') { const add = Math.max(1, Math.min(1000, Math.round(+body.add) || 0)); const left = Math.max(0, +o.until - Date.now()); if (left < DAY) throw [400, 'expired']; const P = ORGP();
+    amount = Math.round(add * P.seat * (left / (30 * DAY)) * (1 - tierDisc(+o.seats + add)) / 10) * 10; ref = `${o.id}|add|${add}`; label = `+${add} seats`; }
+  else { const q = orgQuote(body.seats, body.months); amount = q.total; ref = `${o.id}|renew|${q.seats}|${q.months}`; label = `${q.seats} seats × ${q.months} months`; }
+  const id = uid(); await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [id, me.id, 'org', ref, amount, 'pending', Date.now()]);
+  const admins = await db.q(`SELECT id FROM users WHERE role IN ('admin','dev') AND active=1`); for (const a of admins) await notify(a.id, '@pay_sent ' + o.name + ' · ' + label + ' · ¥' + amount, '#admin');
+  return { pid: id, amount, label, methods: (CFG.pay_methods || []).filter(m => m.on) };
+}, 1);
+route('POST', '/api/org/seats', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [404, 'no_org']; const n = Math.max(1, Math.round(+body.seats) || 0);
+  if (n > +o.seats) throw [400, 'buy_more']; const [{ c }] = await db.q('SELECT COUNT(*) AS c FROM users WHERE org_id=$1', [o.id]); if (+c > n) throw [400, 'remove_members_first'];
+  await db.q('UPDATE orgs SET seats=$1 WHERE id=$2', [n, o.id]); return { ok: true };
+}, 1);
+route('POST', '/api/org/join', async ({ me, body }) => {
+  const code = clean(body.code, 20).toUpperCase(); const [o] = await db.q('SELECT * FROM orgs WHERE code=$1', [code]); if (!o) throw [404, 'bad_code'];
+  if (+o.until < Date.now()) throw [400, 'org_expired']; const [{ c }] = await db.q('SELECT COUNT(*) AS c FROM users WHERE org_id=$1', [o.id]); if (+c >= +o.seats && me.org_id !== o.id) throw [400, 'org_full'];
+  await db.q(`UPDATE users SET org_id=$1, sub_until=GREATEST(COALESCE(sub_until,0),$2), plan='org' WHERE id=$3`.replace('GREATEST(COALESCE(sub_until,0),$2)', db.kind === 'pg' ? 'GREATEST(COALESCE(sub_until,0),$2)' : 'MAX(COALESCE(sub_until,0),$2)'), [o.id, +o.until, me.id]);
+  await notify(o.owner_id, '@org_join ' + me.name, '#org'); const [u] = await db.q('SELECT * FROM users WHERE id=$1', [me.id]); return { user: pub(u), org: o.name };
+}, 1);
+route('POST', '/api/org/remove', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [404, 'no_org'];
+  await db.q(`UPDATE users SET org_id=NULL, sub_until=CASE WHEN plan='org' THEN $1 ELSE sub_until END, plan=CASE WHEN plan='org' THEN 'free' ELSE plan END WHERE id=$2 AND org_id=$3`, [Date.now(), clean(body.user_id, 40), o.id]);
+  await audit(me.login, 'org_remove', body.user_id, {}); return { ok: true };
+}, 1);
+/* ---------------- support reports (user -> admin) ---------------- */
+const TG = () => ({ token: process.env.TELEGRAM_BOT_TOKEN || (CFG.alert || {}).tg_token || '', chat: process.env.TELEGRAM_CHAT_ID || (CFG.alert || {}).tg_chat || '' });
+async function alertOwner(text) { const t = TG(); if (!t.token || !t.chat) return; try { await fetch(`https://api.telegram.org/bot${t.token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: t.chat, text: text.slice(0, 3800), disable_web_page_preview: true }) }); } catch (e) { console.error('tg', e.message); } }
+const RCAT = ['bug', 'pay', 'login', 'content', 'class', 'other', 'auto'];
+route('POST', '/api/reports', async ({ me, body, ip }) => {
+  if (limited(ip, 'report', 20, 3600e3)) throw [429, 'too_many'];
+  const cat = RCAT.includes(body.cat) ? body.cat : 'other';
+  if (cat === 'auto') { const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM reports WHERE cat='auto' AND subject=$1 AND created>$2`, [clean(body.subject, 120), Date.now() - DAY]); if (+n > 0) return { ok: true, dup: true }; }
+  const imgs = (Array.isArray(body.imgs) ? body.imgs : []).slice(0, 3).filter(x => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 400000);
+  const id = uid();
+  await db.q('INSERT INTO reports (id,user_id,cat,subject,body,imgs,page,ua,ver,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)', [id, me.id, cat, clean(body.subject, 120), clean(body.body, 4000), JSON.stringify(imgs), clean(body.page, 80), clean(body.ua, 200), clean(body.ver, 10), 'open', Date.now()]);
+  if (cat !== 'auto') { const admins = await db.q(`SELECT id FROM users WHERE role IN ('admin','dev') AND active=1`); for (const a of admins) await notify(a.id, '@report ' + me.name + ' — ' + clean(body.subject, 80), '#admin'); }
+  await alertOwner(`🛟 ${cat === 'auto' ? 'AUTO ERROR' : 'New report'} [${cat}]\n👤 ${me.name} (${me.login})\n📝 ${clean(body.subject, 120)}\n${clean(body.body, 800)}\n📷 ${imgs.length} image(s) · ${clean(body.page, 80)}`);
+  return { ok: true, id };
+}, 1);
+route('GET', '/api/reports/mine', async ({ me }) => ({ reports: (await db.q(`SELECT id, cat, subject, status, reply, created FROM reports WHERE user_id=$1 AND cat<>'auto' ORDER BY created DESC LIMIT 20`, [me.id])).map(r => ({ ...r, created: +r.created })) }), 1);
+route('GET', '/api/admin/reports', async ({ me, query }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const st = query.status === 'closed' ? 'closed' : 'open';
+  const rows = await db.q(`SELECT r.*, u.name, u.login FROM reports r LEFT JOIN users u ON u.id=r.user_id WHERE r.status=$1 ORDER BY r.created DESC LIMIT 100`, [st]);
+  const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM reports WHERE status='open'`);
+  return { open: +n, reports: rows.map(r => ({ ...r, imgs: safeJson(r.imgs) || [], created: +r.created })) };
+}, 1);
+route('POST', '/api/admin/reports/:id/:act', async ({ me, params, body }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const [r] = await db.q('SELECT * FROM reports WHERE id=$1', [params.id]); if (!r) throw [404, 'not_found'];
+  if (params.act === 'reply') { await db.q('UPDATE reports SET reply=$1, status=$2, updated=$3 WHERE id=$4', [clean(body.reply, 2000), body.close ? 'closed' : 'open', Date.now(), r.id]); if (r.user_id) await notify(r.user_id, '@report_reply ' + clean(body.reply, 120), '#profile'); }
+  else if (params.act === 'close') await db.q(`UPDATE reports SET status='closed', updated=$1 WHERE id=$2`, [Date.now(), r.id]);
+  else if (params.act === 'reopen') await db.q(`UPDATE reports SET status='open', updated=$1 WHERE id=$2`, [Date.now(), r.id]);
+  else throw [404, 'bad_action'];
+  return { ok: true };
+}, 1);
 /* ---------------- rewards: XP -> points -> free premium days ---------------- */
 const lvOf = xp => Math.floor(Math.sqrt((+xp || 0) / 120)) + 1;
 const jstDay = (d = Date.now()) => new Date(d + 9 * 3600e3).toISOString().slice(0, 10);
@@ -517,7 +606,7 @@ route('GET', '/api/tts', async ({ query, ip }) => {
 /* ---------------- encrypted backup / restore ---------------- */
 const zlib = require('zlib');
 const BACKUP_PUBKEY = (process.env.BACKUP_PUBKEY || '').replace(/\\n/g, '\n');
-const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices'];
+const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices', 'reports', 'orgs'];
 async function dumpAll() { const out = { v: 1, at: Date.now(), tables: {} }; for (const t of TABLES) out.tables[t] = await db.q(`SELECT * FROM ${t}`); return out; }
 function encrypt(obj) {
   if (!BACKUP_PUBKEY) throw [503, 'backup_key_missing'];
@@ -556,7 +645,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/') { res.writeHead(302, { Location: APP_URL }); return res.end(); }
   const r = R.find(x => x.m === req.method && x.re.test(u.pathname));
   if (!r) return send(404, { error: 'not_found' });
-  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : 400000)) return send(413, { error: 'too_large' }); }
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : u.pathname === '/api/reports' ? 1.6e6 : 400000)) return send(413, { error: 'too_large' }); }
   let body = {}; if (raw && !u.pathname.includes('webhook')) { try { body = JSON.parse(raw); } catch (_) { return send(400, { error: 'bad_json' }); } }
   const ctx = { body, raw, headers: req.headers, query: Object.fromEntries(u.searchParams), params: u.pathname.match(r.re).groups || {}, ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0], ua: req.headers['user-agent'] || '' };
   try {
@@ -573,6 +662,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     if (Array.isArray(e)) return send(e[0], { error: e[1] });
     console.error(e); send(500, { error: 'server_error' });
+    if (!global.__lastErrAlert || Date.now() - global.__lastErrAlert > 10 * 60e3) { global.__lastErrAlert = Date.now(); alertOwner('🔥 Server error: ' + req.method + ' ' + (req.url || '').split('?')[0] + '\n' + String(e && e.message || e).slice(0, 500)); }
   }
 });
-initDb().then(() => server.listen(PORT, () => console.log('Nihongo Global API on', PORT, db.kind))).catch(e => { console.error(e); process.exit(1); });
+initDb().then(() => server.listen(PORT, () => console.log('Manabi API on', PORT, db.kind))).catch(e => { console.error(e); process.exit(1); });
