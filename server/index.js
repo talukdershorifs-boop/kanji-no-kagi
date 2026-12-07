@@ -127,10 +127,10 @@ const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.repla
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
 route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
-route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { ...CFG, stripe: !!STRIPE, tutor_on: !!AIKEY }; }, 1);
+route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const ak = CFG.ai_keys || {}; return { ...CFG, ai_keys: Object.fromEntries(['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS'].map(k => [k, process.env[k] ? 'env' : ak[k] ? (k === 'GEMINI_MODELS' ? ak[k] : 'set') : ''])), stripe: !!STRIPE, tutor_on: aiOn() }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const keys = ['legal', 'strong_protect', 'rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
+  const keys = ['ai_keys', 'legal', 'strong_protect', 'rewards_on', 'xp_daily_cap', 'reward_max_days', 'ref_pts', 'tutor_daily', 'app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
   for (const k of keys) if (body[k] !== undefined) {
     let v = body[k];
     if (k === 'plans') { if (!Array.isArray(v)) throw [400, 'bad_plans']; v = v.map(p => ({ id: clean(p.id, 30), name: clean(p.name, 40), yen: Math.max(0, +p.yen || 0), days: Math.max(0, +p.days || 0), best: !!p.best })).filter(p => p.id); }
@@ -138,11 +138,12 @@ route('PATCH', '/api/admin/config', async ({ me, body }) => {
     if (k === 'tutor_daily') v = Math.min(500, Math.max(0, +v || 0));
     if (['xp_daily_cap', 'reward_max_days', 'ref_pts'].includes(k)) v = Math.min(100000, Math.max(0, +v || 0));
     if (k === 'rewards_on' || k === 'strong_protect') v = !!v;
+    if (k === 'ai_keys') { const old = CFG.ai_keys || {}; const nv = { ...old }; for (const kk of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set' && x !== 'env') nv[kk] = x.slice(0, 300); } v = nv; }
     if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120) } : {}; }
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
-  await loadConfig(); await audit(me.login, 'config', '', body); return { ok: true };
+  await loadConfig(); await audit(me.login, 'config', '', { ...body, ai_keys: body.ai_keys ? '(updated)' : undefined }); return { ok: true };
 }, 1);
 route('GET', '/api/admin/audit', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { audit: (await db.q('SELECT * FROM audit ORDER BY at DESC LIMIT 300')).map(r => ({ ...r, at: +r.at })) }; }, 1);
 route('GET', '/api/admin/export', async ({ me }) => {
@@ -455,13 +456,35 @@ route('POST', '/api/rewards/redeem', async ({ me, body }) => {
 }, 1);
 const aiBonus = lv => lv >= 12 ? 40 : lv >= 8 ? 20 : lv >= 5 ? 10 : lv >= 3 ? 5 : 0;
 /* ---------------- AI tutor (Anthropic API, optional) ---------------- */
-const AIKEY = process.env.ANTHROPIC_API_KEY || '', AIMODEL = process.env.TUTOR_MODEL || 'claude-haiku-5-5';
+const AIK = k => process.env[k] || ((CFG.ai_keys || {})[k]) || '';
+const AIPROV = () => [
+  { id: 'gemini', key: AIK('GEMINI_API_KEY'), url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', models: (process.env.GEMINI_MODELS || (CFG.ai_keys || {}).GEMINI_MODELS || 'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-2.0-flash').split(',') },
+  { id: 'openrouter', key: AIK('OPENROUTER_API_KEY'), url: 'https://openrouter.ai/api/v1/chat/completions', models: (process.env.OPENROUTER_MODEL || 'openrouter/free').split(',') },
+  { id: 'nvidia', key: AIK('NVIDIA_API_KEY'), url: 'https://integrate.api.nvidia.com/v1/chat/completions', models: (process.env.NVIDIA_TEXT_MODELS || 'meta/llama-3.3-70b-instruct,qwen/qwen2.5-72b-instruct').split(',') },
+  { id: 'groq', key: AIK('GROQ_API_KEY'), url: 'https://api.groq.com/openai/v1/chat/completions', models: (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').split(',') },
+  { id: 'claude', key: AIK('ANTHROPIC_API_KEY'), claude: true, models: (process.env.TUTOR_MODEL || 'claude-haiku-5-5').split(',') }].filter(p => p.key);
+const aiOn = () => AIPROV().length > 0;
+async function aiChat(system, msgs) {
+  let last = 'no_provider';
+  for (const p of AIPROV()) for (const model of p.models.map(x => x.trim()).filter(Boolean)) {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+      let r, j, text;
+      if (p.claude) { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'x-api-key': p.key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model, max_tokens: 900, system, messages: msgs }) }); j = await r.json(); text = (j.content || []).map(x => x.text || '').join(''); }
+      else { r = await fetch(p.url, { method: 'POST', signal: ctl.signal, headers: { authorization: 'Bearer ' + p.key, 'content-type': 'application/json', 'HTTP-Referer': process.env.APP_URL || 'https://manabi.app', 'X-Title': 'Manabi' }, body: JSON.stringify({ model, max_tokens: 900, temperature: 0.6, messages: [{ role: 'system', content: system }, ...msgs] }) }); j = await r.json(); text = (((j.choices || [])[0] || {}).message || {}).content || ''; }
+      clearTimeout(tm);
+      if (r.ok && text && text.trim()) return { text: text.replace(/<think>[\s\S]*?<\/think>/g, '').trim(), via: p.id + ':' + model };
+      last = p.id + ':' + r.status; console.error('ai', p.id, model, r.status, JSON.stringify(j).slice(0, 200));
+    } catch (e) { last = p.id + ':' + (e.name || 'err'); console.error('ai', p.id, model, e.message); }
+  }
+  throw [502, 'ai_busy'];
+}
 const TUSE = new Map();
 const tLimit = me => STAFF.includes(me.role) ? 500 : (CFG.tutor_daily == null ? 30 : +CFG.tutor_daily) + aiBonus(lvOf(me.xpt));
 const tKey = me => me.id + ':' + new Date().toISOString().slice(0, 10);
-route('GET', '/api/tutor/status', async ({ me }) => ({ on: !!AIKEY, limit: tLimit(me), left: Math.max(0, tLimit(me) - (TUSE.get(tKey(me)) || 0)) }), 1);
+route('GET', '/api/tutor/status', async ({ me }) => ({ on: aiOn(), limit: tLimit(me), left: Math.max(0, tLimit(me) - (TUSE.get(tKey(me)) || 0)) }), 1);
 route('POST', '/api/tutor', async ({ me, body }) => {
-  if (!AIKEY) throw [503, 'tutor_off'];
+  if (!aiOn()) throw [503, 'tutor_off'];
   const k = tKey(me), used = TUSE.get(k) || 0; if (used >= tLimit(me)) throw [429, 'daily_limit'];
   const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-12).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: clean(m.content, 2000) })).filter(m => m.content);
   while (msgs.length && msgs[0].role !== 'user') msgs.shift(); if (!msgs.length) throw [400, 'empty'];
@@ -471,10 +494,9 @@ Reply in the learner's language: ${clean(c.lang, 30) || 'English'} (Japanese exa
 Learner info: latest mock ${clean(c.level, 30) || 'unknown'}; frequent mistakes: ${clean(c.weak, 300) || 'none'}; XP ${+c.xp || 0}.
 Be concise and practical: short explanations, 2-4 natural examples, correct mistakes kindly (show ❌ → ✅ and why), adapt to the learner's level, use polite caregiving Japanese where relevant.
 For role-play, play the other person and continue one line at a time. Never discuss topics unrelated to learning Japanese, work life in Japan, or caregiving communication; politely steer back.`;
-  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': AIKEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: AIMODEL, max_tokens: 900, system, messages: msgs }) });
-  const j = await r.json(); if (!r.ok) { console.error('tutor', j); throw [502, 'tutor_error']; }
+  const out = await aiChat(system, msgs);
   TUSE.set(k, used + 1);
-  return { reply: (j.content || []).map(x => x.text || '').join('').trim(), left: Math.max(0, tLimit(me) - used - 1) };
+  return { reply: out.text, left: Math.max(0, tLimit(me) - used - 1) };
 }, 1);
 /* ---------------- natural Japanese voice via VOICEVOX engine (optional, e.g. on the home server) ---------------- */
 const TTS_URL = (process.env.TTS_URL || '').replace(/\/$/, ''), TTS_SPK = +(process.env.TTS_SPEAKER || 2);
