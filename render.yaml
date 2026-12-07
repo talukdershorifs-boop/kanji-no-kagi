@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: nihongo-global-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: node index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nihongo-global-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true
+      - key: DEV_LOGIN
+        value: developer
+      - key: DEV_PASSWORD
+        sync: false
+      - key: TRIAL_DAYS
+        value: "3"
+      - key: APP_URL
+        value: https://talukdershorifs-boop.github.io/kanji-no-kagi/
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+databases:
+  - name: nihongo-global-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    databaseName: nihongo_global_db
+    user: nihongo_global_db_user

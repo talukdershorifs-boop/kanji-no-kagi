@@ -1,0 +1,291 @@
+// Nihongo Global API — zero-framework Node server (Postgres in production, SQLite locally)
+'use strict';
+const http = require('http'), crypto = require('crypto');
+const PORT = process.env.PORT || 8787;
+const SECRET = process.env.APP_SECRET || 'dev-secret-change-me';
+const TRIAL_DAYS = +(process.env.TRIAL_DAYS || 3);
+const STRIPE = process.env.STRIPE_SECRET_KEY || '';
+const STRIPE_WH = process.env.STRIPE_WEBHOOK_SECRET || '';
+const APP_URL = process.env.APP_URL || 'https://talukdershorifs-boop.github.io/kanji-no-kagi/';
+const DAY = 864e5;
+const PLANS = [
+  { id: 'free', name: 'Free', yen: 0, days: 0 },
+  { id: 'basic', name: 'Basic', yen: 680, days: 30 },
+  { id: 'pro', name: 'Pro', yen: 1480, days: 30, best: true },
+  { id: 'ultimate', name: 'Ultimate', yen: 2980, days: 30 },
+  { id: 'pro_year', name: 'Pro (1 year)', yen: 14800, days: 365 },
+  { id: 'school', name: 'School', yen: 9800, days: 30 }
+];
+
+/* ---------------- database ---------------- */
+let db;
+async function initDb() {
+  if (process.env.DATABASE_URL) {
+    const { Pool } = require('pg');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? false : { rejectUnauthorized: false }, max: 5 });
+    db = { q: async (s, p = []) => (await pool.query(s, p)).rows, kind: 'pg' };
+  } else {
+    const { DatabaseSync } = require('node:sqlite');
+    const d = new DatabaseSync(process.env.SQLITE_FILE || ':memory:');
+    db = {
+      q: async (s, p = []) => {
+        const st = d.prepare(s.replace(/\$(\d+)/g, '?$1'));
+        const args = p.map(v => (typeof v === 'boolean' ? (v ? 1 : 0) : v));
+        return /^\s*(select|with)|returning/i.test(s) ? st.all(...args) : (st.run(...args), []);
+      }, kind: 'sqlite'
+    };
+  }
+  const T = [
+    `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, login TEXT UNIQUE NOT NULL, email TEXT, name TEXT, pass TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'student', lang TEXT, native TEXT, trial_end BIGINT, sub_until BIGINT DEFAULT 0, plan TEXT DEFAULT 'free', created BIGINT, state TEXT, bio TEXT, active INTEGER DEFAULT 1, last_seen BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS slots (id TEXT PRIMARY KEY, teacher_id TEXT NOT NULL, start BIGINT NOT NULL, dur INTEGER NOT NULL, price INTEGER DEFAULT 0, title TEXT, level TEXT, capacity INTEGER DEFAULT 1, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS bookings (id TEXT PRIMARY KEY, slot_id TEXT NOT NULL, student_id TEXT NOT NULL, teacher_id TEXT NOT NULL, status TEXT NOT NULL, note TEXT, room TEXT, created BIGINT, updated BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, user_id TEXT, kind TEXT, ref TEXT, amount INTEGER, status TEXT, created BIGINT)`
+  ];
+  for (const s of T) await db.q(s);
+  // developer / admin account from environment
+  const login = (process.env.DEV_LOGIN || 'developer').toLowerCase(), pw = process.env.DEV_PASSWORD;
+  if (pw) {
+    const ex = await db.q('SELECT id FROM users WHERE login=$1', [login]);
+    if (!ex.length) await db.q('INSERT INTO users (id,login,email,name,pass,role,trial_end,sub_until,plan,created) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+      [uid(), login, process.env.DEV_EMAIL || '', 'Developer', hashPw(pw), 'dev', Date.now(), Date.now() + 3650 * DAY, 'ultimate', Date.now()]);
+    else await db.q('UPDATE users SET pass=$1, role=$2 WHERE login=$3', [hashPw(pw), 'dev', login]);
+  }
+}
+
+/* ---------------- helpers ---------------- */
+const uid = () => crypto.randomUUID();
+function hashPw(p) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(p, salt, 64).toString('hex'); }
+function checkPw(p, h) { const [salt, k] = String(h).split(':'); if (!k) return false; const a = Buffer.from(k, 'hex'), b = crypto.scryptSync(p, salt, 64); return a.length === b.length && crypto.timingSafeEqual(a, b); }
+const b64 = s => Buffer.from(s).toString('base64url');
+function sign(obj) { const p = b64(JSON.stringify(obj)); return p + '.' + crypto.createHmac('sha256', SECRET).update(p).digest('base64url'); }
+function verify(tok) {
+  if (!tok) return null; const [p, s] = tok.split('.'); if (!p || !s) return null;
+  const e = crypto.createHmac('sha256', SECRET).update(p).digest('base64url');
+  if (s.length !== e.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(e))) return null;
+  try { const o = JSON.parse(Buffer.from(p, 'base64url').toString()); return o.exp > Date.now() ? o : null; } catch (_) { return null; }
+}
+const STAFF = ['teacher', 'admin', 'dev'], ADMIN = ['admin', 'dev'];
+function pub(u) {
+  if (!u) return null; const now = Date.now();
+  const access = STAFF.includes(u.role) || +u.sub_until > now ? 'full' : +u.trial_end > now ? 'trial' : 'expired';
+  return { id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, access, state: u.state ? safeJson(u.state) : null };
+}
+const safeJson = s => { try { return JSON.parse(s) } catch (_) { return null } };
+const clean = (s, n = 200) => String(s == null ? '' : s).trim().slice(0, n);
+const hits = new Map();
+function limited(ip, key, max = 20, win = 10 * 60e3) { const k = ip + key, now = Date.now(); const a = (hits.get(k) || []).filter(t => now - t < win); a.push(now); hits.set(k, a); return a.length > max; }
+
+/* ---------------- stripe (optional) ---------------- */
+async function stripeCheckout({ name, yen, ref, user, kind }) {
+  const body = new URLSearchParams({
+    mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'jpy',
+    'line_items[0][price_data][unit_amount]': String(yen), 'line_items[0][price_data][product_data][name]': name,
+    success_url: APP_URL + '#paid', cancel_url: APP_URL + '#plans', client_reference_id: ref, 'metadata[kind]': kind, 'metadata[ref]': ref, 'metadata[user]': user.id,
+    ...(user.email ? { customer_email: user.email } : {})
+  });
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', headers: { Authorization: 'Bearer ' + STRIPE, 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error && j.error.message || 'stripe error'); return j.url;
+}
+function stripeVerify(raw, sig) {
+  if (!STRIPE_WH || !sig) return false; const parts = Object.fromEntries(sig.split(',').map(x => x.split('=')));
+  const e = crypto.createHmac('sha256', STRIPE_WH).update(parts.t + '.' + raw).digest('hex');
+  return parts.v1 && parts.v1.length === e.length && crypto.timingSafeEqual(Buffer.from(parts.v1), Buffer.from(e)) && Math.abs(Date.now() / 1000 - +parts.t) < 600;
+}
+async function applyPayment(kind, ref, userId) {
+  if (kind === 'plan') {
+    const p = PLANS.find(x => x.id === ref); const [u] = await db.q('SELECT * FROM users WHERE id=$1', [userId]); if (!p || !u) return;
+    const base = Math.max(Date.now(), +u.sub_until || 0);
+    await db.q('UPDATE users SET sub_until=$1, plan=$2 WHERE id=$3', [base + p.days * DAY, p.id, userId]);
+  } else if (kind === 'booking') {
+    await db.q(`UPDATE bookings SET status='paid', updated=$1 WHERE id=$2 AND status IN ('approved','payment_pending')`, [Date.now(), ref]);
+  }
+}
+
+/* ---------------- routes ---------------- */
+const R = [];
+const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn, auth });
+
+route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
+route('GET', '/api/plans', async () => ({ plans: PLANS, trial_days: TRIAL_DAYS, stripe: !!STRIPE }));
+
+route('POST', '/api/signup', async ({ body, ip }) => {
+  if (limited(ip, 'signup', 10)) throw [429, 'too_many'];
+  const login = clean(body.email || body.login, 120).toLowerCase(), pw = String(body.password || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)) throw [400, 'bad_email'];
+  if (pw.length < 8) throw [400, 'short_password'];
+  if ((await db.q('SELECT id FROM users WHERE login=$1', [login])).length) throw [409, 'exists'];
+  const role = body.as === 'teacher' ? 'teacher_pending' : 'student';
+  const u = { id: uid(), login, email: login, name: clean(body.name, 80) || login.split('@')[0], pass: hashPw(pw), role, native: clean(body.native, 10), trial_end: Date.now() + TRIAL_DAYS * DAY };
+  await db.q('INSERT INTO users (id,login,email,name,pass,role,native,trial_end,sub_until,plan,created,last_seen) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,0,$9,$10,$10)',
+    [u.id, u.login, u.email, u.name, u.pass, u.role, u.native, u.trial_end, 'free', Date.now()]);
+  const [row] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]);
+  return { token: sign({ uid: u.id, exp: Date.now() + 60 * DAY }), user: pub(row) };
+});
+route('POST', '/api/login', async ({ body, ip }) => {
+  if (limited(ip, 'login', 30)) throw [429, 'too_many'];
+  const login = clean(body.login || body.email, 120).toLowerCase();
+  const [u] = await db.q('SELECT * FROM users WHERE login=$1', [login]);
+  if (!u || !checkPw(String(body.password || ''), u.pass)) throw [401, 'wrong_login'];
+  if (!+u.active) throw [403, 'disabled'];
+  await db.q('UPDATE users SET last_seen=$1 WHERE id=$2', [Date.now(), u.id]);
+  return { token: sign({ uid: u.id, exp: Date.now() + 60 * DAY }), user: pub(u) };
+});
+route('GET', '/api/me', async ({ me }) => ({ user: pub(me) }), 1);
+route('PATCH', '/api/me', async ({ me, body }) => {
+  const f = { name: clean(body.name, 80) || me.name, lang: clean(body.lang, 10) || me.lang, native: clean(body.native, 10) || me.native, bio: body.bio != null ? clean(body.bio, 1000) : me.bio, state: body.state != null ? JSON.stringify(body.state).slice(0, 200000) : me.state };
+  await db.q('UPDATE users SET name=$1, lang=$2, native=$3, bio=$4, state=$5, last_seen=$6 WHERE id=$7', [f.name, f.lang, f.native, f.bio, f.state, Date.now(), me.id]);
+  if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; await db.q('UPDATE users SET pass=$1 WHERE id=$2', [hashPw(String(body.password)), me.id]); }
+  const [u] = await db.q('SELECT * FROM users WHERE id=$1', [me.id]); return { user: pub(u) };
+}, 1);
+
+route('POST', '/api/subscribe', async ({ me, body }) => {
+  const p = PLANS.find(x => x.id === body.plan && x.yen > 0); if (!p) throw [400, 'bad_plan'];
+  const ref = uid();
+  await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [ref, me.id, 'plan', p.id, p.yen, 'pending', Date.now()]);
+  if (STRIPE) return { url: await stripeCheckout({ name: 'Nihongo Global ' + p.name, yen: p.yen, ref: p.id, user: me, kind: 'plan' }) };
+  return { manual: true, ref, plan: p };
+}, 1);
+route('POST', '/api/stripe/webhook', async ({ raw, headers }) => {
+  if (!stripeVerify(raw, headers['stripe-signature'])) throw [400, 'bad_signature'];
+  const ev = JSON.parse(raw);
+  if (ev.type === 'checkout.session.completed') { const m = ev.data.object.metadata || {}; await applyPayment(m.kind, m.ref, m.user); }
+  return { received: true };
+});
+
+/* teachers & schedule */
+route('GET', '/api/teachers', async () => {
+  const t = await db.q(`SELECT id,name,bio,native FROM users WHERE role IN ('teacher','admin') AND active=1 ORDER BY name`);
+  const s = await db.q('SELECT teacher_id, COUNT(*) AS n FROM slots WHERE start > $1 GROUP BY teacher_id', [Date.now()]);
+  const n = Object.fromEntries(s.map(x => [x.teacher_id, +x.n]));
+  return { teachers: t.map(x => ({ ...x, open: n[x.id] || 0 })) };
+});
+route('GET', '/api/slots', async ({ query }) => {
+  const from = +query.from || Date.now() - 2 * 3600e3, to = +query.to || from + 14 * DAY;
+  const p = [from, to]; let w = 'start BETWEEN $1 AND $2';
+  if (query.teacher) { p.push(query.teacher); w += ' AND teacher_id=$3'; }
+  const slots = await db.q(`SELECT s.*, u.name AS teacher FROM slots s JOIN users u ON u.id=s.teacher_id WHERE ${w} ORDER BY start`, p);
+  const b = await db.q(`SELECT slot_id, COUNT(*) AS n FROM bookings WHERE status NOT IN ('rejected','cancelled') GROUP BY slot_id`);
+  const n = Object.fromEntries(b.map(x => [x.slot_id, +x.n]));
+  return { slots: slots.map(s => ({ ...s, start: +s.start, booked: n[s.id] || 0 })) };
+});
+route('POST', '/api/slots', async ({ me, body }) => {
+  if (!STAFF.includes(me.role)) throw [403, 'teachers_only'];
+  const start = +body.start, dur = Math.min(240, Math.max(15, +body.dur || 50)), rep = Math.min(8, Math.max(1, +body.repeat || 1));
+  if (!start || start < Date.now() - 3600e3) throw [400, 'bad_time'];
+  const out = [];
+  for (let i = 0; i < rep; i++) { const id = uid(); await db.q('INSERT INTO slots (id,teacher_id,start,dur,price,title,level,capacity,created) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [id, me.id, start + i * 7 * DAY, dur, Math.max(0, +body.price || 0), clean(body.title, 120), clean(body.level, 10), Math.min(30, Math.max(1, +body.capacity || 1)), Date.now()]); out.push(id); }
+  return { ids: out };
+}, 1);
+route('DELETE', '/api/slots/:id', async ({ me, params }) => {
+  const [s] = await db.q('SELECT * FROM slots WHERE id=$1', [params.id]); if (!s) throw [404, 'not_found'];
+  if (s.teacher_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  await db.q(`UPDATE bookings SET status='cancelled', updated=$1 WHERE slot_id=$2 AND status NOT IN ('done','rejected')`, [Date.now(), s.id]);
+  await db.q('DELETE FROM slots WHERE id=$1', [s.id]); return { ok: true };
+}, 1);
+
+/* bookings: requested -> approved -> (paid) -> confirmed -> done */
+const BQ = `SELECT b.*, s.start, s.dur, s.price, s.title, s.level, st.name AS student, st.login AS student_login, t.name AS teacher FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users st ON st.id=b.student_id JOIN users t ON t.id=b.teacher_id`;
+route('POST', '/api/bookings', async ({ me, body }) => {
+  const [s] = await db.q('SELECT * FROM slots WHERE id=$1', [body.slot_id]); if (!s) throw [404, 'not_found'];
+  if (+s.start < Date.now()) throw [400, 'past'];
+  if ((await db.q(`SELECT id FROM bookings WHERE slot_id=$1 AND student_id=$2 AND status NOT IN ('rejected','cancelled')`, [s.id, me.id])).length) throw [409, 'already'];
+  const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM bookings WHERE slot_id=$1 AND status NOT IN ('rejected','cancelled')`, [s.id]);
+  if (+n >= +s.capacity) throw [409, 'full'];
+  const id = uid(); await db.q('INSERT INTO bookings (id,slot_id,student_id,teacher_id,status,note,created,updated) VALUES ($1,$2,$3,$4,$5,$6,$7,$7)', [id, s.id, me.id, s.teacher_id, 'requested', clean(body.note, 500), Date.now()]);
+  return { id };
+}, 1);
+route('GET', '/api/bookings', async ({ me, query }) => {
+  let rows;
+  if (query.all && ADMIN.includes(me.role)) rows = await db.q(BQ + ' ORDER BY s.start DESC');
+  else rows = await db.q(BQ + ' WHERE b.student_id=$1 OR b.teacher_id=$1 ORDER BY s.start', [me.id]);
+  return { bookings: rows.map(r => ({ ...r, start: +r.start, room: ['confirmed', 'done'].includes(r.status) ? r.room : null })) };
+}, 1);
+route('POST', '/api/bookings/:id/:act', async ({ me, params }) => {
+  const [b] = await db.q(BQ + ' WHERE b.id=$1', [params.id]); if (!b) throw [404, 'not_found'];
+  const isT = b.teacher_id === me.id || ADMIN.includes(me.role), isS = b.student_id === me.id, now = Date.now();
+  const set = (st, extra = {}) => db.q('UPDATE bookings SET status=$1, room=COALESCE($2,room), updated=$3 WHERE id=$4', [st, extra.room || null, now, b.id]);
+  const room = () => 'https://meet.jit.si/NihongoGlobal-' + crypto.randomBytes(9).toString('base64url');
+  switch (params.act) {
+    case 'approve': if (!isT || b.status !== 'requested') throw [400, 'bad_state']; await set(+b.price > 0 ? 'approved' : 'confirmed', +b.price > 0 ? {} : { room: room() }); break;
+    case 'reject': if (!isT || !['requested', 'approved', 'payment_pending'].includes(b.status)) throw [400, 'bad_state']; await set('rejected'); break;
+    case 'pay': {
+      if (!isS || b.status !== 'approved') throw [400, 'bad_state'];
+      if (STRIPE) return { url: await stripeCheckout({ name: 'Class: ' + (b.title || 'Japanese') + ' / ' + b.teacher, yen: +b.price, ref: b.id, user: me, kind: 'booking' }) };
+      await set('payment_pending'); return { manual: true };
+    }
+    case 'markpaid': if (!isT || !['approved', 'payment_pending'].includes(b.status)) throw [400, 'bad_state']; await set('paid'); break;
+    case 'confirm': if (!isT || b.status !== 'paid') throw [400, 'bad_state']; await set('confirmed', { room: room() }); break;
+    case 'done': if (!isT || b.status !== 'confirmed') throw [400, 'bad_state']; await set('done'); break;
+    case 'cancel': if (!isS || !['requested', 'approved', 'payment_pending'].includes(b.status)) throw [400, 'bad_state']; await set('cancelled'); break;
+    default: throw [404, 'bad_action'];
+  }
+  return { ok: true };
+}, 1);
+
+/* admin */
+route('GET', '/api/admin/stats', async ({ me }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const now = Date.now();
+  const one = async (s, p = []) => +((await db.q(s, p))[0] || {}).n || 0;
+  return {
+    users: await one('SELECT COUNT(*) AS n FROM users'), students: await one(`SELECT COUNT(*) AS n FROM users WHERE role='student'`),
+    teachers: await one(`SELECT COUNT(*) AS n FROM users WHERE role='teacher'`), pending_teachers: await one(`SELECT COUNT(*) AS n FROM users WHERE role='teacher_pending'`),
+    trial: await one('SELECT COUNT(*) AS n FROM users WHERE trial_end>$1 AND (sub_until IS NULL OR sub_until<$1)', [now]),
+    paid: await one('SELECT COUNT(*) AS n FROM users WHERE sub_until>$1', [now]), new7: await one('SELECT COUNT(*) AS n FROM users WHERE created>$1', [now - 7 * DAY]),
+    bookings: await one('SELECT COUNT(*) AS n FROM bookings'), upcoming: await one(`SELECT COUNT(*) AS n FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE s.start>$1 AND b.status='confirmed'`, [now]),
+    pending_payments: await one(`SELECT COUNT(*) AS n FROM payments WHERE status='pending'`)
+  };
+}, 1);
+route('GET', '/api/admin/users', async ({ me, query }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const q = '%' + clean(query.q, 60).toLowerCase() + '%';
+  const rows = await db.q('SELECT * FROM users WHERE LOWER(login) LIKE $1 OR LOWER(name) LIKE $1 ORDER BY created DESC LIMIT 300', [q]);
+  const pays = await db.q(`SELECT user_id, ref, amount, created FROM payments WHERE status='pending' ORDER BY created DESC`);
+  return { users: rows.map(u => ({ ...pub(u), state: undefined, created: +u.created, last_seen: +u.last_seen, active: +u.active, pending: pays.filter(p => p.user_id === u.id).map(p => ({ plan: p.ref, yen: +p.amount, at: +p.created })) })) };
+}, 1);
+route('PATCH', '/api/admin/users/:id', async ({ me, params, body }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const [u] = await db.q('SELECT * FROM users WHERE id=$1', [params.id]); if (!u) throw [404, 'not_found'];
+  if (body.role) { const ok = ['student', 'teacher', 'teacher_pending', 'admin'].concat(me.role === 'dev' ? ['dev'] : []); if (!ok.includes(body.role)) throw [400, 'bad_role']; if (u.role === 'dev' && me.role !== 'dev') throw [403, 'forbidden']; await db.q('UPDATE users SET role=$1 WHERE id=$2', [body.role, u.id]); }
+  if (body.grant_plan) { const p = PLANS.find(x => x.id === body.grant_plan); if (!p) throw [400, 'bad_plan']; await applyPayment('plan', p.id, u.id); await db.q(`UPDATE payments SET status='paid' WHERE user_id=$1 AND status='pending' AND ref=$2`, [u.id, p.id]); }
+  if (body.sub_until != null) await db.q('UPDATE users SET sub_until=$1 WHERE id=$2', [+body.sub_until, u.id]);
+  if (body.trial_days != null) await db.q('UPDATE users SET trial_end=$1 WHERE id=$2', [Date.now() + +body.trial_days * DAY, u.id]);
+  if (body.active != null) await db.q('UPDATE users SET active=$1 WHERE id=$2', [body.active ? 1 : 0, u.id]);
+  if (body.password) { if (String(body.password).length < 8) throw [400, 'short_password']; await db.q('UPDATE users SET pass=$1 WHERE id=$2', [hashPw(String(body.password)), u.id]); }
+  const [x] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]); return { user: pub(x) };
+}, 1);
+route('POST', '/api/admin/users', async ({ me, body }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const login = clean(body.login, 120).toLowerCase(), pw = String(body.password || '');
+  if (!login || pw.length < 8) throw [400, 'bad_input'];
+  if ((await db.q('SELECT id FROM users WHERE login=$1', [login])).length) throw [409, 'exists'];
+  const role = ['student', 'teacher', 'admin'].includes(body.role) ? body.role : 'student';
+  const id = uid(); await db.q('INSERT INTO users (id,login,email,name,pass,role,trial_end,sub_until,plan,created) VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8,$9)', [id, login, login.includes('@') ? login : '', clean(body.name, 80) || login, hashPw(pw), role, Date.now() + TRIAL_DAYS * DAY, 'free', Date.now()]);
+  return { id };
+}, 1);
+
+/* ---------------- server ---------------- */
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS' };
+const server = http.createServer(async (req, res) => {
+  const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', ...CORS }); res.end(JSON.stringify(obj)); };
+  if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
+  const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/') { res.writeHead(302, { Location: APP_URL }); return res.end(); }
+  const r = R.find(x => x.m === req.method && x.re.test(u.pathname));
+  if (!r) return send(404, { error: 'not_found' });
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > 400000) return send(413, { error: 'too_large' }); }
+  let body = {}; if (raw && !u.pathname.includes('webhook')) { try { body = JSON.parse(raw); } catch (_) { return send(400, { error: 'bad_json' }); } }
+  const ctx = { body, raw, headers: req.headers, query: Object.fromEntries(u.searchParams), params: u.pathname.match(r.re).groups || {}, ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0] };
+  try {
+    if (r.auth) {
+      const tok = verify((req.headers.authorization || '').replace(/^Bearer /, ''));
+      const [me] = tok ? await db.q('SELECT * FROM users WHERE id=$1', [tok.uid]) : [];
+      if (!me || !+me.active) return send(401, { error: 'login_required' });
+      ctx.me = me;
+    }
+    send(200, await r.fn(ctx));
+  } catch (e) {
+    if (Array.isArray(e)) return send(e[0], { error: e[1] });
+    console.error(e); send(500, { error: 'server_error' });
+  }
+});
+initDb().then(() => server.listen(PORT, () => console.log('Nihongo Global API on', PORT, db.kind))).catch(e => { console.error(e); process.exit(1); });
