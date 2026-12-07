@@ -43,9 +43,11 @@ async function initDb() {
   ];
   T.push(`CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)`,
     `CREATE TABLE IF NOT EXISTS audit (id TEXT PRIMARY KEY, at BIGINT, actor TEXT, action TEXT, target TEXT, detail TEXT)`,
-    `CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, booking_id TEXT UNIQUE, student_id TEXT, teacher_id TEXT, rating INTEGER, comment TEXT, created BIGINT)`);
+    `CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, booking_id TEXT UNIQUE, student_id TEXT, teacher_id TEXT, rating INTEGER, comment TEXT, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`);
   for (const s of T) await db.q(s);
-  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT']]) {
+  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
   await loadConfig();
@@ -60,7 +62,9 @@ async function initDb() {
 }
 
 /* ---------------- site config (editable by admin / developer) ---------------- */
-const CFG_DEFAULT = { app_name: 'Nihongo Global', announce: '', pay_info: '', signup_open: true, maintenance: false, trial_days: TRIAL_DAYS, plans: DEFAULT_PLANS, support: '' };
+const CFG_DEFAULT = { app_name: 'Nihongo Global', announce: '', pay_info: '', signup_open: true, maintenance: false, trial_days: TRIAL_DAYS, plans: DEFAULT_PLANS, support: '', pay_methods: [
+  { id: 'bank', name: '銀行振込 Bank transfer (Japan)', info: '', on: true }, { id: 'paypay', name: 'PayPay', info: '', on: false },
+  { id: 'wise', name: 'Wise', info: '', on: false }, { id: 'bkash', name: 'bKash (Bangladesh)', info: '', on: false }, { id: 'paypal', name: 'PayPal', info: '', on: false }] };
 let CFG = { ...CFG_DEFAULT };
 async function loadConfig() { const rows = await db.q('SELECT k, v FROM config'); CFG = { ...CFG_DEFAULT }; for (const r of rows) { try { CFG[r.k] = JSON.parse(r.v); } catch (_) {} } }
 const PLANS_ = () => (Array.isArray(CFG.plans) && CFG.plans.length ? CFG.plans : DEFAULT_PLANS);
@@ -114,20 +118,24 @@ async function applyPayment(kind, ref, userId) {
   }
 }
 
+async function notify(userId, body, link) { try { await db.q('INSERT INTO notices (id,user_id,body,link,created,seen) VALUES ($1,$2,$3,$4,$5,0)', [uid(), userId, clean(body, 300), clean(link, 120), Date.now()]); } catch (_) {} }
+const fmtD = ms => new Date(+ms + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ') + ' JST';
 /* ---------------- routes ---------------- */
 const R = [];
 const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn, auth });
 
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
-route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE }));
+route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, stripe: !!STRIPE, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
+route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; return { ...CFG, stripe: !!STRIPE }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const keys = ['app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support'];
+  const keys = ['app_name', 'announce', 'pay_info', 'signup_open', 'maintenance', 'trial_days', 'plans', 'support', 'pay_methods'];
   for (const k of keys) if (body[k] !== undefined) {
     let v = body[k];
     if (k === 'plans') { if (!Array.isArray(v)) throw [400, 'bad_plans']; v = v.map(p => ({ id: clean(p.id, 30), name: clean(p.name, 40), yen: Math.max(0, +p.yen || 0), days: Math.max(0, +p.days || 0), best: !!p.best })).filter(p => p.id); }
     if (k === 'trial_days') v = Math.min(60, Math.max(0, +v || 0));
+    if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
   await loadConfig(); await audit(me.login, 'config', '', body); return { ok: true };
@@ -190,8 +198,32 @@ route('POST', '/api/subscribe', async ({ me, body }) => {
   const ref = uid();
   await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [ref, me.id, 'plan', p.id, p.yen, 'pending', Date.now()]);
   if (STRIPE) return { url: await stripeCheckout({ name: 'Nihongo Global ' + p.name, yen: p.yen, ref: p.id, user: me, kind: 'plan' }) };
-  return { manual: true, ref, plan: p };
+  return { manual: true, ref, plan: p, methods: (CFG.pay_methods || []).filter(m => m.on) };
 }, 1);
+route('GET', '/api/payments/mine', async ({ me }) => ({ payments: (await db.q('SELECT * FROM payments WHERE user_id=$1 ORDER BY created DESC LIMIT 50', [me.id])).map(p => ({ ...p, amount: +p.amount, created: +p.created })) }), 1);
+route('POST', '/api/payments/:id/submit', async ({ me, params, body }) => {
+  const [p] = await db.q('SELECT * FROM payments WHERE id=$1', [params.id]); if (!p || p.user_id !== me.id) throw [404, 'not_found'];
+  if (!['pending', 'submitted'].includes(p.status)) throw [400, 'bad_state'];
+  await db.q(`UPDATE payments SET status='submitted', method=$1, txn=$2, note=$3, updated=$4 WHERE id=$5`, [clean(body.method, 20), clean(body.txn, 120), clean(body.note, 500), Date.now(), p.id]);
+  if (p.kind === 'booking') { const [b] = await db.q('SELECT teacher_id FROM bookings WHERE id=$1', [p.ref]); if (b) await notify(b.teacher_id, '@pay_sent ' + me.name + ' · ' + clean(body.method, 20) + ' ' + clean(body.txn, 60), '#teach'); }
+  return { ok: true };
+}, 1);
+route('GET', '/api/admin/payments', async ({ me, query }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const st = ['pending', 'submitted', 'paid', 'rejected'].includes(query.status) ? query.status : null;
+  const rows = await db.q(`SELECT p.*, u.name, u.login FROM payments p JOIN users u ON u.id=p.user_id ${st ? 'WHERE p.status=$1' : ''} ORDER BY p.created DESC LIMIT 300`, st ? [st] : []);
+  return { payments: rows.map(p => ({ ...p, amount: +p.amount, created: +p.created, updated: +p.updated || null })) };
+}, 1);
+route('POST', '/api/admin/payments/:id/:act', async ({ me, params, body }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const [p] = await db.q('SELECT * FROM payments WHERE id=$1', [params.id]); if (!p) throw [404, 'not_found'];
+  if (params.act === 'approve') { if (p.status === 'paid') throw [400, 'bad_state']; await applyPayment(p.kind, p.ref, p.user_id); await db.q(`UPDATE payments SET status='paid', updated=$1 WHERE id=$2`, [Date.now(), p.id]); await notify(p.user_id, '@pay_ok ¥' + p.amount, p.kind === 'plan' ? '#plans' : '#classes'); }
+  else if (params.act === 'reject') { await db.q(`UPDATE payments SET status='rejected', note=$1, updated=$2 WHERE id=$3`, [clean(body.reason, 300), Date.now(), p.id]); await notify(p.user_id, '@pay_rej ' + clean(body.reason, 200), '#plans'); }
+  else throw [404, 'bad_action'];
+  await audit(me.login, 'payment_' + params.act, p.id, { amount: p.amount, kind: p.kind }); return { ok: true };
+}, 1);
+route('GET', '/api/notices', async ({ me }) => { const n = await db.q('SELECT * FROM notices WHERE user_id=$1 ORDER BY created DESC LIMIT 50', [me.id]); return { notices: n.map(x => ({ ...x, created: +x.created, seen: +x.seen })), unread: n.filter(x => !+x.seen).length }; }, 1);
+route('POST', '/api/notices/read', async ({ me }) => { await db.q('UPDATE notices SET seen=1 WHERE user_id=$1', [me.id]); return { ok: true }; }, 1);
 route('POST', '/api/stripe/webhook', async ({ raw, headers }) => {
   if (!stripeVerify(raw, headers['stripe-signature'])) throw [400, 'bad_signature'];
   const ev = JSON.parse(raw);
@@ -218,6 +250,7 @@ route('GET', '/api/slots', async ({ query }) => {
   const n = Object.fromEntries(b.map(x => [x.slot_id, +x.n]));
   return { slots: slots.map(s => ({ ...s, start: +s.start, booked: n[s.id] || 0 })) };
 });
+const PLAT = ['jitsi', 'zoom', 'meet', 'teams', 'line', 'other'];
 route('POST', '/api/slots', async ({ me, body }) => {
   if (!STAFF.includes(me.role)) throw [403, 'teachers_only'];
   const starts = (Array.isArray(body.starts) ? body.starts : [body.start]).map(Number).filter(Boolean).slice(0, 60), dur = Math.min(240, Math.max(15, +body.dur || 50)), rep = Math.min(12, Math.max(1, +body.repeat || 1));
@@ -225,6 +258,7 @@ route('POST', '/api/slots', async ({ me, body }) => {
   const out = [];
   for (const start of starts) for (let i = 0; i < rep; i++) { const id = uid(); const meet = /^https:\/\//.test(clean(body.meet, 400)) ? clean(body.meet, 400) : null;
     await db.q('INSERT INTO slots (id,teacher_id,start,dur,price,title,level,capacity,created,meet) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', [id, me.id, start + i * 7 * DAY, dur, Math.max(0, +body.price || 0), clean(body.title, 120), clean(body.level, 10), Math.min(30, Math.max(1, +body.capacity || 1)), Date.now(), meet]); out.push(id); }
+  if (out.length) { const pl = PLAT.includes(body.platform) ? body.platform : 'jitsi'; for (const id of out) await db.q('UPDATE slots SET platform=$1, materials=$2, descr=$3 WHERE id=$4', [pl, clean(body.materials, 3000), clean(body.descr, 1000), id]); }
   return { ids: out };
 }, 1);
 route('PATCH', '/api/slots/:id', async ({ me, params, body }) => {
@@ -232,17 +266,22 @@ route('PATCH', '/api/slots/:id', async ({ me, params, body }) => {
   if (s.teacher_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden'];
   const f = { title: body.title != null ? clean(body.title, 120) : s.title, level: body.level != null ? clean(body.level, 10) : s.level, price: body.price != null ? Math.max(0, +body.price) : +s.price, capacity: body.capacity != null ? Math.min(30, Math.max(1, +body.capacity)) : +s.capacity, start: body.start ? +body.start : +s.start, dur: body.dur ? Math.min(240, Math.max(15, +body.dur)) : +s.dur, meet: body.meet != null ? (/^https:\/\//.test(clean(body.meet, 400)) ? clean(body.meet, 400) : null) : s.meet };
   await db.q('UPDATE slots SET title=$1, level=$2, price=$3, capacity=$4, start=$5, dur=$6, meet=$7 WHERE id=$8', [f.title, f.level, f.price, f.capacity, f.start, f.dur, f.meet, s.id]);
+  if (body.platform != null) await db.q('UPDATE slots SET platform=$1 WHERE id=$2', [PLAT.includes(body.platform) ? body.platform : 'jitsi', s.id]);
+  if (body.materials != null) await db.q('UPDATE slots SET materials=$1 WHERE id=$2', [clean(body.materials, 3000), s.id]);
+  if (body.descr != null) await db.q('UPDATE slots SET descr=$1 WHERE id=$2', [clean(body.descr, 1000), s.id]);
+  const bk = await db.q(`SELECT student_id FROM bookings WHERE slot_id=$1 AND status NOT IN ('rejected','cancelled','done')`, [s.id]); for (const x of bk) await notify(x.student_id, '@cls_upd ' + (f.title || '') + ' ' + fmtD(f.start), '#classes');
   return { ok: true };
 }, 1);
 route('DELETE', '/api/slots/:id', async ({ me, params }) => {
   const [s] = await db.q('SELECT * FROM slots WHERE id=$1', [params.id]); if (!s) throw [404, 'not_found'];
   if (s.teacher_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const bk = await db.q(`SELECT student_id FROM bookings WHERE slot_id=$1 AND status NOT IN ('done','rejected','cancelled')`, [s.id]); for (const x of bk) await notify(x.student_id, '@cls_cancel ' + (s.title || '') + ' ' + fmtD(s.start), '#classes');
   await db.q(`UPDATE bookings SET status='cancelled', updated=$1 WHERE slot_id=$2 AND status NOT IN ('done','rejected')`, [Date.now(), s.id]);
   await db.q('DELETE FROM slots WHERE id=$1', [s.id]); return { ok: true };
 }, 1);
 
 /* bookings: requested -> approved -> (paid) -> confirmed -> done */
-const BQ = `SELECT b.*, s.start, s.dur, s.price, s.title, s.level, s.meet AS slot_meet, t.meet AS teacher_meet, st.name AS student, st.login AS student_login, t.name AS teacher, rv.rating AS my_rating FROM bookings b LEFT JOIN reviews rv ON rv.booking_id=b.id JOIN slots s ON s.id=b.slot_id JOIN users st ON st.id=b.student_id JOIN users t ON t.id=b.teacher_id`;
+const BQ = `SELECT b.*, s.start, s.dur, s.price, s.title, s.level, s.meet AS slot_meet, t.meet AS teacher_meet, s.platform, s.materials, s.descr, st.name AS student, st.login AS student_login, t.name AS teacher, rv.rating AS my_rating FROM bookings b LEFT JOIN reviews rv ON rv.booking_id=b.id JOIN slots s ON s.id=b.slot_id JOIN users st ON st.id=b.student_id JOIN users t ON t.id=b.teacher_id`;
 route('POST', '/api/bookings', async ({ me, body }) => {
   const [s] = await db.q('SELECT * FROM slots WHERE id=$1', [body.slot_id]); if (!s) throw [404, 'not_found'];
   if (+s.start < Date.now()) throw [400, 'past'];
@@ -250,6 +289,7 @@ route('POST', '/api/bookings', async ({ me, body }) => {
   const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM bookings WHERE slot_id=$1 AND status NOT IN ('rejected','cancelled')`, [s.id]);
   if (+n >= +s.capacity) throw [409, 'full'];
   const id = uid(); await db.q('INSERT INTO bookings (id,slot_id,student_id,teacher_id,status,note,created,updated) VALUES ($1,$2,$3,$4,$5,$6,$7,$7)', [id, s.id, me.id, s.teacher_id, 'requested', clean(body.note, 500), Date.now()]);
+  await notify(s.teacher_id, '@new_req ' + me.name + ' — ' + (s.title || '') + ' ' + fmtD(s.start), '#teach');
   return { id };
 }, 1);
 route('GET', '/api/bookings', async ({ me, query }) => {
@@ -257,6 +297,23 @@ route('GET', '/api/bookings', async ({ me, query }) => {
   if (query.all && ADMIN.includes(me.role)) rows = await db.q(BQ + ' ORDER BY s.start DESC');
   else rows = await db.q(BQ + ' WHERE b.student_id=$1 OR b.teacher_id=$1 ORDER BY s.start', [me.id]);
   return { bookings: rows.map(r => { const o = { ...r, start: +r.start, price: +r.price, my_rating: r.my_rating == null ? null : +r.my_rating, room: ['confirmed', 'done'].includes(r.status) ? r.room : null }; delete o.slot_meet; delete o.teacher_meet; return o; }) };
+}, 1);
+async function bookingFor(me, id) { const [b] = await db.q(BQ + ' WHERE b.id=$1', [id]); if (!b) throw [404, 'not_found']; if (b.student_id !== me.id && b.teacher_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden']; return b; }
+route('POST', '/api/bookings/:id/join', async ({ me, params }) => {
+  const b = await bookingFor(me, params.id); const now = Date.now();
+  if (b.status !== 'confirmed' && b.status !== 'done') throw [400, 'bad_state'];
+  if (now < +b.start - 30 * 60e3 || now > +b.start + (+b.dur + 90) * 60e3) throw [400, 'not_now'];
+  if (b.student_id === me.id && !b.attended) { await db.q('UPDATE bookings SET attended=$1 WHERE id=$2', [now, b.id]); await notify(b.teacher_id, '@joined ' + b.student, '#teach'); }
+  if (b.teacher_id === me.id && !b.tjoined) await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]);
+  return { room: b.room };
+}, 1);
+route('GET', '/api/bookings/:id/messages', async ({ me, params }) => { await bookingFor(me, params.id); return { messages: (await db.q('SELECT m.id, m.body, m.created, m.user_id, u.name FROM messages m JOIN users u ON u.id=m.user_id WHERE m.booking_id=$1 ORDER BY m.created LIMIT 300', [params.id])).map(x => ({ ...x, created: +x.created })) }; }, 1);
+route('POST', '/api/bookings/:id/messages', async ({ me, params, body, ip }) => {
+  const b = await bookingFor(me, params.id); const t = clean(body.body, 2000); if (!t) throw [400, 'empty'];
+  if (limited(ip, 'msg', 60, 10 * 60e3)) throw [429, 'slow_down'];
+  await db.q('INSERT INTO messages (id,booking_id,user_id,body,created) VALUES ($1,$2,$3,$4,$5)', [uid(), b.id, me.id, t, Date.now()]);
+  const other = me.id === b.student_id ? b.teacher_id : b.student_id; await notify(other, '@msg ' + me.name + ': ' + t.slice(0, 80), '#room-' + b.id);
+  return { ok: true };
 }, 1);
 route('POST', '/api/bookings/:id/:act', async (ctx) => { const { me, params } = ctx;
   const [b] = await db.q(BQ + ' WHERE b.id=$1', [params.id]); if (!b) throw [404, 'not_found'];
@@ -276,14 +333,20 @@ route('POST', '/api/bookings/:id/:act', async (ctx) => { const { me, params } = 
     case 'pay': {
       if (!isS || b.status !== 'approved') throw [400, 'bad_state'];
       if (STRIPE) return { url: await stripeCheckout({ name: 'Class: ' + (b.title || 'Japanese') + ' / ' + b.teacher, yen: +b.price, ref: b.id, user: me, kind: 'booking' }) };
-      await set('payment_pending'); return { manual: true };
+      await set('payment_pending');
+      let [pp] = await db.q(`SELECT id FROM payments WHERE kind='booking' AND ref=$1 AND status IN ('pending','submitted')`, [b.id]);
+      if (!pp) { pp = { id: uid() }; await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [pp.id, me.id, 'booking', b.id, +b.price, 'pending', now]); }
+      return { manual: true, pid: pp.id, amount: +b.price, methods: (CFG.pay_methods || []).filter(m => m.on) };
     }
-    case 'markpaid': if (!isT || !['approved', 'payment_pending'].includes(b.status)) throw [400, 'bad_state']; await set('paid'); break;
+    case 'markpaid': if (!isT || !['approved', 'payment_pending'].includes(b.status)) throw [400, 'bad_state']; await set('paid'); await db.q(`UPDATE payments SET status='paid', updated=$1 WHERE kind='booking' AND ref=$2 AND status IN ('pending','submitted')`, [now, b.id]); break;
     case 'confirm': if (!isT || b.status !== 'paid') throw [400, 'bad_state']; await set('confirmed', { room: room() }); break;
     case 'done': if (!isT || b.status !== 'confirmed') throw [400, 'bad_state']; await set('done'); break;
     case 'cancel': if (!isS || !['requested', 'approved', 'payment_pending'].includes(b.status)) throw [400, 'bad_state']; await set('cancelled'); break;
     default: throw [404, 'bad_action'];
   }
+  const MSG = { approve: '@approve', reject: '@reject', markpaid: '@markpaid', confirm: '@confirm', done: '@done', note: '@note' };
+  if (MSG[params.act]) await notify(b.student_id, MSG[params.act] + ' ' + (b.title || '') + ' ' + fmtD(b.start), '#classes');
+  if (params.act === 'cancel') await notify(b.teacher_id, '@cancel ' + b.student + ' — ' + (b.title || '') + ' ' + fmtD(b.start), '#teach');
   return { ok: true };
 }, 1);
 
@@ -297,21 +360,21 @@ route('GET', '/api/admin/stats', async ({ me }) => {
     trial: await one('SELECT COUNT(*) AS n FROM users WHERE trial_end>$1 AND (sub_until IS NULL OR sub_until<$1)', [now]),
     paid: await one('SELECT COUNT(*) AS n FROM users WHERE sub_until>$1', [now]), new7: await one('SELECT COUNT(*) AS n FROM users WHERE created>$1', [now - 7 * DAY]),
     bookings: await one('SELECT COUNT(*) AS n FROM bookings'), upcoming: await one(`SELECT COUNT(*) AS n FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE s.start>$1 AND b.status='confirmed'`, [now]),
-    pending_payments: await one(`SELECT COUNT(*) AS n FROM payments WHERE status='pending'`)
+    pending_payments: await one(`SELECT COUNT(*) AS n FROM payments WHERE status='submitted'`)
   };
 }, 1);
 route('GET', '/api/admin/users', async ({ me, query }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
   const q = '%' + clean(query.q, 60).toLowerCase() + '%';
   const rows = await db.q('SELECT * FROM users WHERE LOWER(login) LIKE $1 OR LOWER(name) LIKE $1 ORDER BY created DESC LIMIT 300', [q]);
-  const pays = await db.q(`SELECT user_id, ref, amount, created FROM payments WHERE status='pending' ORDER BY created DESC`);
+  const pays = await db.q(`SELECT user_id, ref, amount, created FROM payments WHERE status IN ('pending','submitted') AND kind='plan' ORDER BY created DESC`);
   return { users: rows.map(u => ({ ...pub(u), state: undefined, created: +u.created, last_seen: +u.last_seen, active: +u.active, pending: pays.filter(p => p.user_id === u.id).map(p => ({ plan: p.ref, yen: +p.amount, at: +p.created })) })) };
 }, 1);
 route('PATCH', '/api/admin/users/:id', async ({ me, params, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
   const [u] = await db.q('SELECT * FROM users WHERE id=$1', [params.id]); if (!u) throw [404, 'not_found'];
   if (body.role) { const ok = ['student', 'teacher', 'teacher_pending', 'admin'].concat(me.role === 'dev' ? ['dev'] : []); if (!ok.includes(body.role)) throw [400, 'bad_role']; if (u.role === 'dev' && me.role !== 'dev') throw [403, 'forbidden']; await db.q('UPDATE users SET role=$1 WHERE id=$2', [body.role, u.id]); }
-  if (body.grant_plan) { const p = PLANS_().find(x => x.id === body.grant_plan); if (!p) throw [400, 'bad_plan']; await applyPayment('plan', p.id, u.id); await db.q(`UPDATE payments SET status='paid' WHERE user_id=$1 AND status='pending' AND ref=$2`, [u.id, p.id]); }
+  if (body.grant_plan) { const p = PLANS_().find(x => x.id === body.grant_plan); if (!p) throw [400, 'bad_plan']; await applyPayment('plan', p.id, u.id); await db.q(`UPDATE payments SET status='paid' WHERE user_id=$1 AND status IN ('pending','submitted') AND ref=$2`, [u.id, p.id]); }
   if (body.sub_until != null) await db.q('UPDATE users SET sub_until=$1 WHERE id=$2', [+body.sub_until, u.id]);
   if (body.trial_days != null) await db.q('UPDATE users SET trial_end=$1 WHERE id=$2', [Date.now() + +body.trial_days * DAY, u.id]);
   if (body.active != null) await db.q('UPDATE users SET active=$1 WHERE id=$2', [body.active ? 1 : 0, u.id]);
