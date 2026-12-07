@@ -1,0 +1,31 @@
+# Nihongo Global — run everything on your own server:  docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: nihongo
+      POSTGRES_USER: nihongo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+  api:
+    build: ../server
+    restart: always
+    depends_on: [ db ]
+    environment:
+      DATABASE_URL: postgres://nihongo:${DB_PASSWORD}@db:5432/nihongo
+      APP_SECRET: ${APP_SECRET}
+      DEV_LOGIN: ${DEV_LOGIN}
+      DEV_PASSWORD: ${DEV_PASSWORD}
+      TRIAL_DAYS: ${TRIAL_DAYS}
+      APP_URL: ${APP_URL}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+    ports: [ "8787:8787" ]
+  web:
+    image: nginx:alpine
+    restart: always
+    volumes: [ "../:/usr/share/nginx/html:ro" ]
+    ports: [ "8080:80" ]
+volumes:
+  pgdata:
