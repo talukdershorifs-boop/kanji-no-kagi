@@ -47,6 +47,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`,
     `CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT, owner_id TEXT UNIQUE, seats INTEGER DEFAULT 0, until BIGINT DEFAULT 0, code TEXT UNIQUE, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
   for (const s of T) await db.q(s);
   for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT']]) {
@@ -133,7 +134,7 @@ const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.repla
 
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
-route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, theme: CFG.theme || 'ai', stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
+route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, theme: CFG.theme || 'fuji', stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
 route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const ak = CFG.ai_keys || {}; return { ...CFG, ai_keys: Object.fromEntries(['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS'].map(k => [k, process.env[k] ? 'env' : ak[k] ? (k === 'GEMINI_MODELS' ? ak[k] : 'set') : ''])), alert: { tg_token: TG().token ? 'set' : '', tg_chat: (CFG.alert || {}).tg_chat || '' }, stripe: !!STRIPE, tutor_on: aiOn() }; }, 1);
 route('POST', '/api/admin/alert_test', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const t = TG(); if (!t.token || !t.chat) throw [400, 'not_set']; await alertOwner('✅ Manabi: test message — alerts are working.'); return { ok: true }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
@@ -146,7 +147,7 @@ route('PATCH', '/api/admin/config', async ({ me, body }) => {
     if (k === 'tutor_daily') v = Math.min(500, Math.max(0, +v || 0));
     if (['xp_daily_cap', 'reward_max_days', 'ref_pts'].includes(k)) v = Math.min(100000, Math.max(0, +v || 0));
     if (k === 'rewards_on' || k === 'strong_protect') v = !!v;
-    if (k === 'theme') v = ['ai', 'sakura', 'matcha', 'sora'].includes(v) ? v : 'ai';
+    if (k === 'theme') v = ['fuji', 'ai', 'sakura', 'matcha', 'sora'].includes(v) ? v : 'fuji';
     if (k === 'alert') { const old = CFG.alert || {}; const nv = { ...old }; for (const kk of ['tg_token', 'tg_chat']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set') nv[kk] = x.slice(0, 200); } v = nv; }
     if (k === 'ai_keys') { const old = CFG.ai_keys || {}; const nv = { ...old }; for (const kk of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set' && x !== 'env') nv[kk] = x.slice(0, 300); } v = nv; }
     if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120) } : {}; }
@@ -488,11 +489,11 @@ route('POST', '/api/reports', async ({ me, body, ip }) => {
   await alertOwner(`🛟 ${cat === 'auto' ? 'AUTO ERROR' : 'New report'} [${cat}]\n👤 ${me.name} (${me.login})\n📝 ${clean(body.subject, 120)}\n${clean(body.body, 800)}\n📷 ${imgs.length} image(s) · ${clean(body.page, 80)}`);
   return { ok: true, id };
 }, 1);
-route('GET', '/api/reports/mine', async ({ me }) => ({ reports: (await db.q(`SELECT id, cat, subject, status, reply, created FROM reports WHERE user_id=$1 AND cat<>'auto' ORDER BY created DESC LIMIT 20`, [me.id])).map(r => ({ ...r, created: +r.created })) }), 1);
+route('GET', '/api/reports/mine', async ({ me }) => ({ reports: (await db.q(`SELECT id, cat, subject, status, reply, created, updated FROM reports WHERE user_id=$1 AND cat<>'auto' ORDER BY created DESC LIMIT 20`, [me.id])).map(r => ({ ...r, created: +r.created })) }), 1);
 route('GET', '/api/admin/reports', async ({ me, query }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
-  const st = query.status === 'closed' ? 'closed' : 'open';
-  const rows = await db.q(`SELECT r.*, u.name, u.login FROM reports r LEFT JOIN users u ON u.id=r.user_id WHERE r.status=$1 ORDER BY r.created DESC LIMIT 100`, [st]);
+  const st = ['open', 'progress', 'resolved'].includes(query.status) ? query.status : 'open';
+  const rows = await db.q(`SELECT r.*, u.name, u.login FROM reports r LEFT JOIN users u ON u.id=r.user_id WHERE (r.status=$1 OR ($1='resolved' AND r.status='closed')) ORDER BY COALESCE(r.updated, r.created) DESC LIMIT 100`, [st]);
   const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM reports WHERE status='open'`);
   return { open: +n, reports: rows.map(r => ({ ...r, imgs: safeJson(r.imgs) || [], created: +r.created })) };
 }, 1);
@@ -503,6 +504,33 @@ route('POST', '/api/admin/reports/:id/:act', async ({ me, params, body }) => {
   else if (params.act === 'close') await db.q(`UPDATE reports SET status='closed', updated=$1 WHERE id=$2`, [Date.now(), r.id]);
   else if (params.act === 'reopen') await db.q(`UPDATE reports SET status='open', updated=$1 WHERE id=$2`, [Date.now(), r.id]);
   else throw [404, 'bad_action'];
+  return { ok: true };
+}, 1);
+/* ticket threads (chat between user and support) */
+const cleanImgs = a => (Array.isArray(a) ? a : []).slice(0, 3).filter(x => typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x) && x.length < 400000);
+async function ticketFor(me, id) { const [r] = await db.q('SELECT * FROM reports WHERE id=$1', [id]); if (!r) throw [404, 'not_found']; if (r.user_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden']; return r; }
+route('GET', '/api/tickets/:id', async ({ me, params }) => {
+  const r = await ticketFor(me, params.id);
+  const msgs = await db.q('SELECT m.id, m.admin, m.body, m.imgs, m.created, u.name FROM ticket_msgs m LEFT JOIN users u ON u.id=m.user_id WHERE m.report_id=$1 ORDER BY m.created', [r.id]);
+  return { ticket: { id: r.id, cat: r.cat, subject: r.subject, body: r.body, imgs: safeJson(r.imgs) || [], status: r.status, created: +r.created, updated: +r.updated || null, page: r.page }, msgs: msgs.map(m => ({ ...m, admin: +m.admin, imgs: safeJson(m.imgs) || [], created: +m.created })) };
+}, 1);
+route('POST', '/api/tickets/:id/msg', async ({ me, params, body, ip }) => {
+  const r = await ticketFor(me, params.id); if (limited(ip, 'tmsg', 40, 3600e3)) throw [429, 'too_many'];
+  const t = clean(body.body, 3000), imgs = cleanImgs(body.imgs); if (!t && !imgs.length) throw [400, 'empty'];
+  const isAdm = ADMIN.includes(me.role) && r.user_id !== me.id;
+  await db.q('INSERT INTO ticket_msgs (id,report_id,user_id,admin,body,imgs,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [uid(), r.id, me.id, isAdm ? 1 : 0, t, JSON.stringify(imgs), Date.now()]);
+  const st = isAdm ? (['open', 'progress', 'resolved'].includes(body.status) ? body.status : 'progress') : (r.status === 'resolved' || r.status === 'closed' ? 'open' : r.status);
+  await db.q('UPDATE reports SET status=$1, updated=$2, reply=CASE WHEN $3=1 THEN $4 ELSE reply END WHERE id=$5', [st, Date.now(), isAdm ? 1 : 0, t, r.id]);
+  const tn = 'T-' + r.id.slice(0, 6).toUpperCase();
+  if (isAdm) await notify(r.user_id, (st === 'resolved' ? '@ticket_ok ' : '@report_reply ') + tn + ' ' + t.slice(0, 80), '#ticket-' + r.id);
+  else { const admins = await db.q(`SELECT id FROM users WHERE role IN ('admin','dev') AND active=1`); for (const a of admins) await notify(a.id, '@report ' + me.name + ' · ' + tn + ' ' + t.slice(0, 60), '#ticket-' + r.id); await alertOwner(`💬 ${tn} ${me.name}: ${t.slice(0, 500)}${imgs.length ? ' 📷' + imgs.length : ''}`); }
+  return { ok: true, status: st };
+}, 1);
+route('POST', '/api/tickets/:id/status', async ({ me, params, body }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const r = await ticketFor(me, params.id);
+  const st = ['open', 'progress', 'resolved'].includes(body.status) ? body.status : 'open';
+  await db.q('UPDATE reports SET status=$1, updated=$2 WHERE id=$3', [st, Date.now(), r.id]);
+  if (st !== r.status && r.user_id) await notify(r.user_id, (st === 'resolved' ? '@ticket_ok ' : '@ticket_st ') + 'T-' + r.id.slice(0, 6).toUpperCase(), '#ticket-' + r.id);
   return { ok: true };
 }, 1);
 /* ---------------- rewards: XP -> points -> free premium days ---------------- */
@@ -606,7 +634,7 @@ route('GET', '/api/tts', async ({ query, ip }) => {
 /* ---------------- encrypted backup / restore ---------------- */
 const zlib = require('zlib');
 const BACKUP_PUBKEY = (process.env.BACKUP_PUBKEY || '').replace(/\\n/g, '\n');
-const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices', 'reports', 'orgs'];
+const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices', 'reports', 'orgs', 'ticket_msgs'];
 async function dumpAll() { const out = { v: 1, at: Date.now(), tables: {} }; for (const t of TABLES) out.tables[t] = await db.q(`SELECT * FROM ${t}`); return out; }
 function encrypt(obj) {
   if (!BACKUP_PUBKEY) throw [503, 'backup_key_missing'];
@@ -645,7 +673,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/') { res.writeHead(302, { Location: APP_URL }); return res.end(); }
   const r = R.find(x => x.m === req.method && x.re.test(u.pathname));
   if (!r) return send(404, { error: 'not_found' });
-  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : u.pathname === '/api/reports' ? 1.6e6 : 400000)) return send(413, { error: 'too_large' }); }
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : /^\/api\/(reports|tickets)/.test(u.pathname) ? 1.6e6 : 400000)) return send(413, { error: 'too_large' }); }
   let body = {}; if (raw && !u.pathname.includes('webhook')) { try { body = JSON.parse(raw); } catch (_) { return send(400, { error: 'bad_json' }); } }
   const ctx = { body, raw, headers: req.headers, query: Object.fromEntries(u.searchParams), params: u.pathname.match(r.re).groups || {}, ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0], ua: req.headers['user-agent'] || '' };
   try {
