@@ -34,5 +34,9 @@ def walk(x):
 for f in ['life.json', 'vocab.json', 'kaiwa.json', 'grammar.json', 'jft.json', 'jfttopics.json', 'reading.json', 'jlpt.json']:
     p = os.path.join(ROOT, f)
     if os.path.exists(p): walk(json.load(open(p, encoding='utf-8')))
+for x in ['春日部つむぎ', '四国めたん', '青山龍星', 'ずんだもん']:
+    add('こんにちは。わたしは' + x + 'です。いっしょに日本語を勉強しましょう。', 'こんにちは。わたしは' + {'春日部つむぎ': 'かすかべつむぎ', '四国めたん': 'しこくめたん', '青山龍星': 'あおやまりゅうせい', 'ずんだもん': 'ずんだもん'}[x] + 'です。いっしょににほんごをべんきょうしましょう。')
+add('ゆっくり話します。', 'ゆっくりはなします。')
+add('こんにちは。介護の仕事を頑張りましょう。', 'こんにちは。かいごのしごとをがんばりましょう。')
 if __name__ == '__main__':
     json.dump(out, sys.stdout, ensure_ascii=False)
