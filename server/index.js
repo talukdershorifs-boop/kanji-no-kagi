@@ -47,6 +47,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`,
     `CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT, owner_id TEXT UNIQUE, seats INTEGER DEFAULT 0, until BIGINT DEFAULT 0, code TEXT UNIQUE, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS tr_cache (lang TEXT, h TEXT, src TEXT, out TEXT, created BIGINT, PRIMARY KEY (lang, h))`,
     `CREATE TABLE IF NOT EXISTS voices (k TEXT PRIMARY KEY, txt TEXT, audio TEXT, mime TEXT, by_id TEXT, by_name TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
@@ -598,6 +599,29 @@ async function aiChat(system, msgs) {
   throw [502, 'ai_busy'];
 }
 const TUSE = new Map();
+/* ---------------- automatic translation of English UI/content into the learner's language (cached forever) ---------------- */
+const TRL = { hi: 'Hindi', ur: 'Urdu', ne: 'Nepali', si: 'Sinhala', zh: 'Simplified Chinese', zt: 'Traditional Chinese', ko: 'Korean', mn: 'Mongolian', vi: 'Vietnamese', id: 'Indonesian', fil: 'Filipino (Tagalog)', th: 'Thai', ms: 'Malay', my: 'Burmese', km: 'Khmer', lo: 'Lao', uz: 'Uzbek', kk: 'Kazakh', fr: 'French', de: 'German', es: 'Spanish', it: 'Italian', pt: 'Portuguese', ru: 'Russian', ar: 'Arabic', fa: 'Persian', tr: 'Turkish', sw: 'Swahili', ta: 'Tamil', te: 'Telugu' };
+const trH = t => require('crypto').createHash('sha1').update(t).digest('hex').slice(0, 20);
+const TRBUSY = new Set();
+route('POST', '/api/tr', async ({ body, ip }) => {
+  const lang = String(body.lang || ''); if (!TRL[lang]) throw [400, 'bad_lang'];
+  const items = [...new Set((Array.isArray(body.items) ? body.items : []).map(x => String(x).trim()).filter(x => x && x.length <= 500))].slice(0, 120);
+  const out = {}; if (!items.length) return { tr: out };
+  const hs = items.map(trH);
+  const rows = await db.q(`SELECT h, out FROM tr_cache WHERE lang=$1 AND h IN (${hs.map((_, i) => '$' + (i + 2)).join(',')})`, [lang, ...hs]);
+  const got = new Map(rows.map(r => [r.h, r.out])); const miss = [];
+  items.forEach((t, i) => got.has(hs[i]) ? out[t] = got.get(hs[i]) : miss.push(t));
+  if (!miss.length || !aiOn() || limited(ip, 'tr', 120, 3600e3)) return { tr: out, pending: miss.length };
+  const batch = miss.filter(t => !TRBUSY.has(lang + t)).slice(0, 30); if (!batch.length) return { tr: out, pending: miss.length };
+  batch.forEach(t => TRBUSY.add(lang + t));
+  try {
+    const sys = `You translate short UI and learning-content strings of a Japanese-learning app for foreign workers in Japan from English into ${TRL[lang]}. Return ONLY a JSON array of strings, same length and order as the input. Keep Japanese text, emoji, numbers, symbols, brand names (Manabi, LINE, JLPT, JFT, XP) and placeholders unchanged. Natural, simple, polite wording.`;
+    const r = await aiChat(sys, [{ role: 'user', content: JSON.stringify(batch) }]);
+    const m = r.text.match(/\[[\s\S]*\]/); const arr = m ? JSON.parse(m[0]) : [];
+    if (Array.isArray(arr) && arr.length === batch.length) for (let i = 0; i < batch.length; i++) { const v = String(arr[i] || '').trim(); if (!v) continue; out[batch[i]] = v; await db.q('INSERT INTO tr_cache (lang,h,src,out,created) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (lang, h) DO NOTHING', [lang, trH(batch[i]), batch[i], v.slice(0, 1500), Date.now()]); }
+  } catch (e) { console.error('tr', lang, e && e.message || e); } finally { batch.forEach(t => TRBUSY.delete(lang + t)); }
+  return { tr: out, pending: miss.filter(t => !(t in out)).length };
+});
 const tLimit = me => STAFF.includes(me.role) ? 500 : (CFG.tutor_daily == null ? 30 : +CFG.tutor_daily) + aiBonus(lvOf(me.xpt));
 const tKey = me => me.id + ':' + new Date().toISOString().slice(0, 10);
 route('GET', '/api/tutor/status', async ({ me }) => ({ on: aiOn(), limit: tLimit(me), left: Math.max(0, tLimit(me) - (TUSE.get(tKey(me)) || 0)) }), 1);
