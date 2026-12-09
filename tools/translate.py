@@ -8,7 +8,14 @@ M2M = {'zt': 'zh', 'fil': 'tl'}.get(APP, APP)
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'tr', APP + '.json')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 done = json.load(open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {}
-todo = [t for t in TEXTS if t not in done]
+REDO = os.environ.get('REDO') == '1'
+OLD = dict(done)
+if REDO:
+    mark = os.path.join(os.path.dirname(OUT), '.' + APP + '.redo')
+    redone = set(json.load(open(mark))) if os.path.exists(mark) else set()
+    todo = [t for t in TEXTS if t not in redone]
+else:
+    todo = [t for t in TEXTS if t not in done]
 print(APP, 'total', len(TEXTS), 'todo', len(todo), flush=True)
 if not todo: sys.exit(0)
 import torch
@@ -21,7 +28,10 @@ cc = None
 if APP == 'zt':
     import opencc; cc = opencc.OpenCC('s2twp')
 t0 = time.time(); LIMIT = float(os.environ.get('MINUTES', '320')) * 60
-def save(): json.dump(done, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+DONE_NOW = set()
+def save():
+    json.dump(done, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    if REDO: json.dump(sorted(redone | DONE_NOW), open(mark, 'w', encoding='utf-8'), ensure_ascii=False)
 JAR = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff々ー～〜・（）「」\[\]A-Za-z0-9]*[\u3040-\u30ff\u4e00-\u9fff][\u3040-\u30ff\u4e00-\u9fff々ー～〜・（）「」\[\]0-9]*')
 def protect(s):
     keep = []
@@ -43,5 +53,6 @@ for i in range(0, len(todo), B):
         if keep and any(k not in o for k in keep): o = ''  # lost a Japanese part -> skip, keep English
         if cc: o = cc.convert(o)
         if o: done[s] = o
+        DONE_NOW.add(s)
     if (i // B) % 40 == 0: print(APP, len(done), round((time.time() - t0) / 60, 1), 'min', flush=True); save()
 save(); print(APP, 'saved', len(done), '/', len(TEXTS))
