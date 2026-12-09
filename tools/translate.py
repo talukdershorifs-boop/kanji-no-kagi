@@ -19,11 +19,17 @@ else:
 print(APP, 'total', len(TEXTS), 'todo', len(todo), flush=True)
 if not todo: sys.exit(0)
 import torch
-from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer
 torch.set_num_threads(os.cpu_count() or 4)
-name = os.environ.get('M2M', 'facebook/m2m100_418M')
-tok = M2M100Tokenizer.from_pretrained(name); model = M2M100ForConditionalGeneration.from_pretrained(name).eval()
-tok.src_lang = 'en'
+MARIAN = {'te': ('Helsinki-NLP/opus-mt-en-mul', '>>tel<< ')}   # languages M2M100 does not cover
+if APP in MARIAN:
+    from transformers import MarianMTModel, MarianTokenizer
+    name, PFX = MARIAN[APP]
+    tok = MarianTokenizer.from_pretrained(name); model = MarianMTModel.from_pretrained(name).eval()
+else:
+    from transformers import M2M100ForConditionalGeneration, M2M100Tokenizer
+    name = os.environ.get('M2M', 'facebook/m2m100_418M'); PFX = ''
+    tok = M2M100Tokenizer.from_pretrained(name); model = M2M100ForConditionalGeneration.from_pretrained(name).eval()
+    tok.src_lang = 'en'
 cc = None
 if APP == 'zt':
     import opencc; cc = opencc.OpenCC('s2twp')
@@ -45,9 +51,10 @@ for i in range(0, len(todo), B):
     if time.time() - t0 > LIMIT: break
     batch = todo[i:i + B]
     prot = [protect(x) for x in batch]
-    enc = tok([p[0] for p in prot], return_tensors='pt', padding=True, truncation=True, max_length=200)
+    enc = tok([PFX + p[0] for p in prot], return_tensors='pt', padding=True, truncation=True, max_length=200)
     with torch.no_grad():
-        gen = model.generate(**enc, forced_bos_token_id=tok.get_lang_id(M2M), max_new_tokens=220, num_beams=2)
+        kw = {} if PFX else {'forced_bos_token_id': tok.get_lang_id(M2M)}
+        gen = model.generate(**enc, max_new_tokens=220, num_beams=2, **kw)
     for s, (pt, keep), o in zip(batch, prot, tok.batch_decode(gen, skip_special_tokens=True)):
         o = restore(o.strip(), keep)
         if keep and any(k not in o for k in keep): o = ''  # lost a Japanese part -> skip, keep English

@@ -27,7 +27,7 @@ jobs:
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: "${{ inputs.model || 'facebook/m2m100_418M' }}" }
       - name: Install
-        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers sentencepiece opencc-python-reimplemented
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers sentencepiece sacremoses opencc-python-reimplemented
       - name: Translate
         env: { LANG_CODE: '${{ matrix.lang }}', MINUTES: '320', M2M: "${{ inputs.model || 'facebook/m2m100_418M' }}", REDO: "${{ inputs.redo || '0' }}" }
         run: python3 tools/translate.py
