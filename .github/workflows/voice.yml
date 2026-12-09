@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/life.json', 'data/vocab.json', 'data/kaiwa.json', 'data/grammar.json', 'data/jft.json', 'data/jfttopics.json', 'data/reading.json', 'data/jlpt.json', 'tools/audio_texts.py']
+    paths: ['data/gnotes.json', 'data/life.json', 'data/vocab.json', 'data/kaiwa.json', 'data/grammar.json', 'data/jft.json', 'data/jfttopics.json', 'data/reading.json', 'data/jlpt.json', 'tools/audio_texts.py']
   schedule:
     - cron: '17 */4 * * *'
 concurrency: { group: voice, cancel-in-progress: false }
