@@ -23,7 +23,7 @@ def save_keys(root):
 
 def push(root, label):
     n = len(save_keys(root))
-    subprocess.run('git add -A audio audio-* 2>/dev/null; (git diff --cached --quiet || git commit -q -m "voice %s: %d files [skip render]") && for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done' % (label, n), shell=True, cwd=BASE)
+    subprocess.run('git add -A; (git diff --cached --quiet || git commit -q -m "voice %s: %d files [skip render]") && for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done' % (label, n), shell=True, cwd=BASE)
     print('uploaded', label, n, flush=True)
 
 for spk, folder in VOICES:
