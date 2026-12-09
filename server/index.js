@@ -271,7 +271,7 @@ route('GET', '/api/leaderboard', async ({ me }) => {
   return { week: top('wxp'), total: top('xp') };
 }, 1);
 route('GET', '/api/teachers', async () => {
-  const t = await db.q(`SELECT id,name,bio,native,photo,langs,skills,price FROM users WHERE role IN ('teacher','admin') AND active=1 ORDER BY name`);
+  const t = await db.q(`SELECT id,name,bio,native,photo,langs,skills,price FROM users WHERE role IN ('teacher','admin','dev') AND active=1 ORDER BY name`);
   const rv = await db.q('SELECT teacher_id, AVG(rating) AS r, COUNT(*) AS c FROM reviews GROUP BY teacher_id');
   const R2 = Object.fromEntries(rv.map(x => [x.teacher_id, { r: Math.round(+x.r * 10) / 10, c: +x.c }]));
   const s = await db.q('SELECT teacher_id, COUNT(*) AS n FROM slots WHERE start > $1 GROUP BY teacher_id', [Date.now()]);
@@ -350,13 +350,23 @@ function jaasJwt(me, mod) {
 }
 const slotRoom = id => `https://8x8.vc/${JAAS_APP}/Manabi-` + crypto.createHash('sha256').update('manabi-room:' + id).digest('hex').slice(0, 16);
 function jaasRoom(url) { const m = /^https:\/\/(?:meet\.jit\.si|8x8\.vc\/vpaas-magic-cookie-[a-f0-9]+)\/([A-Za-z0-9_-]+)$/.exec(url || ''); return m ? m[1] : null; }
+route('POST', '/api/slots/:id/live', async ({ me, params }) => {
+  const [sl] = await db.q('SELECT s.*, u.meet AS teacher_meet FROM slots s JOIN users u ON u.id=s.teacher_id WHERE s.id=$1', [params.id]); if (!sl) throw [404, 'not_found'];
+  if (sl.teacher_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const now = Date.now(); if (now < +sl.start - 30 * 60e3 || now > +sl.start + (+sl.dur + 90) * 60e3) throw [400, 'not_now'];
+  const bs = await db.q(`SELECT id, student_id, tjoined FROM bookings WHERE slot_id=$1 AND status='confirmed'`, [sl.id]);
+  for (const b of bs) if (!b.tjoined) { await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]); await notify(b.student_id, '@live ' + (sl.title || ''), '#classes'); }
+  const url = sl.meet || sl.teacher_meet || slotRoom(sl.id), rn = jaasRoom(url);
+  if (rn) return { jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, true) } };
+  return { room: url };
+}, 1);
 route('POST', '/api/admin/jaas-test', async ({ me }) => { if (!STAFF.includes(me.role)) throw [403, 'forbidden']; const rn = 'Manabi-test-' + crypto.createHash('sha256').update('t' + me.id).digest('hex').slice(0, 10); return { jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, true) } }; }, 1);
 route('POST', '/api/bookings/:id/join', async ({ me, params }) => {
   const b = await bookingFor(me, params.id); const now = Date.now();
   if (b.status !== 'confirmed' && b.status !== 'done') throw [400, 'bad_state'];
   if (now < +b.start - 30 * 60e3 || now > +b.start + (+b.dur + 90) * 60e3) throw [400, 'not_now'];
   if (b.student_id === me.id && !b.attended) { await db.q('UPDATE bookings SET attended=$1 WHERE id=$2', [now, b.id]); await notify(b.teacher_id, '@joined ' + b.student, '#teach'); }
-  if (b.teacher_id === me.id && !b.tjoined) { await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]); if (!b.attended) await notify(b.student_id, '@live ' + (b.title || ''), '#room-' + b.id); }
+  if (b.teacher_id === me.id && !b.tjoined) { await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]); if (!b.attended) await notify(b.student_id, '@live ' + (b.title || ''), '#classes'); }
   const rn = jaasRoom(b.room) ? (b.slot_meet || b.teacher_meet ? jaasRoom(b.room) : jaasRoom(slotRoom(b.slot_id))) : null;
   if (rn) return { room: `https://8x8.vc/${JAAS_APP}/${rn}`, jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, b.teacher_id === me.id) } };
   return { room: b.room };
