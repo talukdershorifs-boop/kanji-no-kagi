@@ -31,8 +31,9 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:50021/version && break; sleep 4; done
       - name: Make audio
         if: steps.chk.outputs.left != '0'
-        env: { VV_MINUTES: '290' }
+        env: { VV_MINUTES: '290', VV_PUSH_EVERY: '700' }
         run: |
+          git config user.name "manabi-voice-bot"; git config user.email "voice-bot@users.noreply.github.com"
           sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1 || true
           python3 tools/make_audio.py
       - name: Save
