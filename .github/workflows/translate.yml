@@ -1,0 +1,37 @@
+name: Translate app into all languages (M2M100)
+# Machine-translates every English text of the app into each app language, offline on the runner.
+# Output: data/tr/<lang>.json — the app loads it when that language is chosen. Re-runs continue where they stopped.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data/life.json', 'data/gnotes.json', 'data/jftnotes.json', 'data/grammar.json', 'data/vocab.json', 'data/jlpt.json', 'tools/tr_texts.py', 'tools/translate.py']
+permissions: { contents: write }
+concurrency: { group: translate, cancel-in-progress: false }
+jobs:
+  tr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        lang: [hi, ur, ne, si, zh, zt, ko, mn, vi, id, fil, th, ms, my, km, lo, uz, kk, fr, de, es, it, pt, ru, ar, fa, tr, sw, ta, te]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: m2m100-418m }
+      - name: Install
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers sentencepiece opencc-python-reimplemented
+      - name: Translate
+        env: { LANG_CODE: '${{ matrix.lang }}', MINUTES: '320' }
+        run: python3 tools/translate.py
+      - name: Save
+        run: |
+          git config user.name "manabi-translate-bot"; git config user.email "translate-bot@users.noreply.github.com"
+          git add data/tr/${{ matrix.lang }}.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "translate: ${{ matrix.lang }} [skip render]"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done

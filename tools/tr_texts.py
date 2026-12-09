@@ -1,0 +1,24 @@
+"""Collect every English text shown in the app (content + UI), to be machine-translated into all app languages."""
+import json, re, os
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+JP = re.compile(r'[\u0980-\u09ff]')  # Bengali texts are skipped; English mixed with Japanese is kept
+JA = re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
+EN = re.compile(r'[A-Za-z]{3,}')
+S = set()
+def walk(x):
+    if isinstance(x, str):
+        s = x.strip()
+        if 2 < len(s) <= 400 and EN.search(s) and not JP.search(s) and not s.startswith('http') and len(re.findall(r'[A-Za-z]+', s)) >= (1 if not JA.search(s) else 2): S.add(s)
+    elif isinstance(x, list):
+        for y in x: walk(y)
+    elif isinstance(x, dict):
+        for v in x.values(): walk(v)
+for f in ['life', 'gnotes', 'jftnotes', 'grammar', 'kaiwa', 'jfttopics', 'jft', 'reading', 'vocab', 'jlpt']:
+    p = os.path.join(ROOT, 'data', f + '.json')
+    if os.path.exists(p): walk(json.load(open(p, encoding='utf-8')))
+a = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+for m in re.finditer(r"A\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", a):
+    s = m.group(2).replace("\\'", "'").strip()
+    if EN.search(s) and '${' not in s: S.add(s)
+TEXTS = sorted(S)
+if __name__ == '__main__': print(len(TEXTS))
