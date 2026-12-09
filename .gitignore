@@ -3,3 +3,4 @@ deploy/backups/
 node_modules/
 deploy/home-windows/.env
 deploy/home-windows/backups/
+__pycache__/
