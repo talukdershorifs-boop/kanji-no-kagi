@@ -350,6 +350,7 @@ function jaasJwt(me, mod) {
 }
 const slotRoom = id => `https://8x8.vc/${JAAS_APP}/Manabi-` + crypto.createHash('sha256').update('manabi-room:' + id).digest('hex').slice(0, 16);
 function jaasRoom(url) { const m = /^https:\/\/(?:meet\.jit\.si|8x8\.vc\/vpaas-magic-cookie-[a-f0-9]+)\/([A-Za-z0-9_-]+)$/.exec(url || ''); return m ? m[1] : null; }
+route('POST', '/api/admin/jaas-test', async ({ me }) => { if (!STAFF.includes(me.role)) throw [403, 'forbidden']; const rn = 'Manabi-test-' + crypto.createHash('sha256').update('t' + me.id).digest('hex').slice(0, 10); return { jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, true) } }; }, 1);
 route('POST', '/api/bookings/:id/join', async ({ me, params }) => {
   const b = await bookingFor(me, params.id); const now = Date.now();
   if (b.status !== 'confirmed' && b.status !== 'done') throw [400, 'bad_state'];
