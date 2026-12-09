@@ -1,0 +1,44 @@
+name: Natural Japanese voice (VOICEVOX)
+# Makes an mp3 for every Japanese sentence and word in the app with the free VOICEVOX engine
+# (voice: VOICEVOX:春日部つむぎ). Files go to /audio and are served by GitHub Pages.
+# Each run continues where the last one stopped, so the first full build takes a few runs.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['data/life.json', 'data/vocab.json', 'data/kaiwa.json', 'data/grammar.json', 'data/jft.json', 'data/jfttopics.json', 'data/reading.json', 'data/jlpt.json', 'tools/audio_texts.py']
+  schedule:
+    - cron: '17 */4 * * *'
+concurrency: { group: voice, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything left to make?
+        id: chk
+        run: |
+          python3 -c "
+          import os,sys;sys.path.insert(0,'tools');from audio_texts import out
+          left=[k for k in out if not os.path.exists(f'audio/{k[:2]}/{k}.mp3')];print('left',len(left))
+          open(os.environ['GITHUB_OUTPUT'],'a').write(f'left={len(left)}\n')"
+      - name: Start VOICEVOX engine
+        if: steps.chk.outputs.left != '0'
+        run: |
+          docker run -d --name vv -p 50021:50021 voicevox/voicevox_engine:cpu-latest
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:50021/version && break; sleep 4; done
+      - name: Make audio
+        if: steps.chk.outputs.left != '0'
+        env: { VV_MINUTES: '290' }
+        run: |
+          sudo apt-get -qq install -y ffmpeg >/dev/null 2>&1 || true
+          python3 tools/make_audio.py
+      - name: Save
+        if: steps.chk.outputs.left != '0'
+        run: |
+          git config user.name "manabi-voice-bot"; git config user.email "voice-bot@users.noreply.github.com"
+          git add audio
+          git diff --cached --quiet || git commit -q -m "voice: add VOICEVOX audio [skip render]"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

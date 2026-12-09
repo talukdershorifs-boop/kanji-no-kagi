@@ -1,0 +1,38 @@
+"""Collect every Japanese text the app can read aloud, and how to pronounce it.
+Output: {key: spoken_text}. key = same FNV hash the app uses (vk(vnorm(text))) so the app can find the file."""
+import json, re, os, sys
+ROOT = os.path.join(os.path.dirname(__file__), '..', 'data')
+JP = re.compile(r'[぀-ヿ一-鿿]')
+BN = re.compile(r'[ঀ-৿]')
+def plain(s): return re.sub(r'\[[^\]]*\]', '', s)
+def vnorm(s): return re.sub(r'[～〜]', '', plain(str(s))).strip()[:300]
+def vk(t):
+    h = 0x811c9dc5
+    for ch in t:
+        h ^= ord(ch); h = (h * 0x01000193) & 0xffffffff
+    return format(h, '08x') + format(len(t.encode('utf-16-le')) // 2, 'x')
+KJ = r'[一-鿿々〆ヵヶ]+'
+def spoken(s):
+    """kanji followed by [reading] -> reading (so the voice never misreads)"""
+    s = re.sub(KJ + r'\[([^\]]*)\]', r'\1', str(s))
+    return re.sub(r'[～〜]', '', s).strip()[:300]
+out = {}
+def add(text, say=None):
+    n = vnorm(text)
+    if not n or not JP.search(n) or BN.search(n) or len(n) > 300: return
+    k = vk(n)
+    if k not in out: out[k] = say or spoken(text)
+def walk(x):
+    if isinstance(x, str): add(x)
+    elif isinstance(x, list):
+        # vocabulary rows: [word, reading, ...]
+        if len(x) >= 2 and all(isinstance(y, str) for y in x[:2]) and JP.search(x[0]) and re.fullmatch(r'[぀-ヿー・ 　]+', x[1] or '') and len(x[0]) <= 12:
+            add(x[0], x[1]); add(x[1])
+        for y in x: walk(y)
+    elif isinstance(x, dict):
+        for v in x.values(): walk(v)
+for f in ['life.json', 'vocab.json', 'kaiwa.json', 'grammar.json', 'jft.json', 'jfttopics.json', 'reading.json', 'jlpt.json']:
+    p = os.path.join(ROOT, f)
+    if os.path.exists(p): walk(json.load(open(p, encoding='utf-8')))
+if __name__ == '__main__':
+    json.dump(out, sys.stdout, ensure_ascii=False)
