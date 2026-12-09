@@ -322,7 +322,7 @@ route('DELETE', '/api/slots/:id', async ({ me, params }) => {
 const BQ = `SELECT b.*, (SELECT p.method FROM payments p WHERE p.kind='booking' AND p.ref=b.id ORDER BY p.created DESC LIMIT 1) AS pay_method, (SELECT p.txn FROM payments p WHERE p.kind='booking' AND p.ref=b.id ORDER BY p.created DESC LIMIT 1) AS pay_txn, (SELECT p.status FROM payments p WHERE p.kind='booking' AND p.ref=b.id ORDER BY p.created DESC LIMIT 1) AS pay_status, s.start, s.dur, s.price, s.title, s.level, s.meet AS slot_meet, t.meet AS teacher_meet, s.platform, s.materials, s.descr, st.name AS student, st.login AS student_login, t.name AS teacher, rv.rating AS my_rating FROM bookings b LEFT JOIN reviews rv ON rv.booking_id=b.id JOIN slots s ON s.id=b.slot_id JOIN users st ON st.id=b.student_id JOIN users t ON t.id=b.teacher_id`;
 route('POST', '/api/bookings', async ({ me, body }) => {
   const [s] = await db.q('SELECT * FROM slots WHERE id=$1', [body.slot_id]); if (!s) throw [404, 'not_found'];
-  if (+s.start < Date.now()) throw [400, 'past'];
+  if (+s.start + (+s.dur || 50) * 60e3 < Date.now()) throw [400, 'past'];
   if ((await db.q(`SELECT id FROM bookings WHERE slot_id=$1 AND student_id=$2 AND status NOT IN ('rejected','cancelled')`, [s.id, me.id])).length) throw [409, 'already'];
   const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM bookings WHERE slot_id=$1 AND status NOT IN ('rejected','cancelled')`, [s.id]);
   if (+n >= +s.capacity) throw [409, 'full'];

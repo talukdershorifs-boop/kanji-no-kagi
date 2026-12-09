@@ -114,8 +114,8 @@ body.prot.sp #view .txt,body.prot.sp #view .pages{filter:blur(16px);transition:f
 body.prot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.prot input,body.prot textarea,body.prot [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body.prot img{-webkit-user-drag:none;pointer-events:auto}
-.wmk{position:fixed;inset:0;z-index:25;pointer-events:none;background-repeat:repeat;opacity:.13}
-html.dark .wmk{opacity:.09;filter:invert(1)}
+.wmk{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}#view{position:relative;z-index:1}
+html.dark .wmk{opacity:.5}
 body.hid #view{filter:blur(18px)}
 @media print{body *{display:none!important}body:after{content:"Printing is disabled — Manabi";display:block!important;font:20px sans-serif;padding:40px}}
 
@@ -306,8 +306,7 @@ window.addEventListener('beforeprint',()=>{if(PROT())document.body.classList.add
 ['touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,()=>document.body.classList.add('touching'),{passive:true}));['touchend','touchcancel','mouseup'].forEach(ev=>document.addEventListener(ev,()=>document.body.classList.remove('touching'),{passive:true}));
 function watermark(){document.body.classList.toggle('sp',!!(CFG.strong_protect&&PROT()));let w=document.getElementById('wmk');if(!PROT()){if(w)w.remove();document.body.classList.remove('prot');return}document.body.classList.add('prot');
  if(!w){w=document.createElement('div');w.id='wmk';w.className='wmk';document.body.appendChild(w)}
- const txt=(ME.login||'')+' · '+new Date().toISOString().slice(0,10);const c=document.createElement('canvas');c.width=300;c.height=170;const x=c.getContext('2d');x.translate(150,85);x.rotate(-0.42);x.font='600 14px sans-serif';x.fillStyle='#0F1023';x.textAlign='center';x.fillText(txt,0,0);x.fillText('Manabi',0,20);
- w.style.backgroundImage='url('+c.toDataURL()+')'}
+ if(!w.childElementCount)w.innerHTML=Array.from({length:12},(_,k)=>`<i class="petal" style="left:${(k*8.7+3)%100}%;animation-duration:${14+(k%5)*3}s;animation-delay:${-(k*2.3)}s;transform:scale(${.5+(k%4)*.18});opacity:.55"></i>`).join('')}
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()},true);
 /* ============ shell ============ */
 const root=document.getElementById('root');let view;
@@ -1373,7 +1372,7 @@ async function refreshCfg(){try{const c=await api('/config');CFG=c;ls.set('ng_cf
 function render(){applyLang();if(!ME||!TOKEN){vLanding();return}if(location.hash==='#lang'){vLang();return}shell();route()}
 window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheet').forEach(x=>x.remove());if(location.hash==='#lang'||!document.getElementById('view'))render();else route()});
 Promise.all([load('i18n').then(d=>{I18=d}).catch(()=>{}),fetch('data/server.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.api&&!ls.get('ng_api_raw',null)){try{if(!localStorage.getItem('ng_api'))API=j.api}catch(e){}}}).catch(()=>{})]).finally(()=>{render();refreshCfg().then(()=>{if(!ME&&AUTH.mode==='start')vLanding()});if(TOKEN)refreshMe()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60e3)}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl++)return;location.reload()})}
 </script>
 </body>
 </html>
