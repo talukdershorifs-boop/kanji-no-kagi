@@ -31,7 +31,7 @@ def walk(x):
         for y in x: walk(y)
     elif isinstance(x, dict):
         for v in x.values(): walk(v)
-for f in ['gnotes.json', 'life.json', 'vocab.json', 'kaiwa.json', 'grammar.json', 'jft.json', 'jfttopics.json', 'reading.json', 'jlpt.json']:
+for f in ['gnotes.json', 'jftnotes.json', 'life.json', 'vocab.json', 'kaiwa.json', 'grammar.json', 'jft.json', 'jfttopics.json', 'reading.json', 'jlpt.json']:
     p = os.path.join(ROOT, f)
     if os.path.exists(p): walk(json.load(open(p, encoding='utf-8')))
 for x in ['春日部つむぎ', '四国めたん', '青山龍星', 'ずんだもん']:
