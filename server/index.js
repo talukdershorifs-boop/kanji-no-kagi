@@ -326,7 +326,8 @@ route('POST', '/api/bookings', async ({ me, body }) => {
   if ((await db.q(`SELECT id FROM bookings WHERE slot_id=$1 AND student_id=$2 AND status NOT IN ('rejected','cancelled')`, [s.id, me.id])).length) throw [409, 'already'];
   const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM bookings WHERE slot_id=$1 AND status NOT IN ('rejected','cancelled')`, [s.id]);
   if (+n >= +s.capacity) throw [409, 'full'];
-  const id = uid(); await db.q('INSERT INTO bookings (id,slot_id,student_id,teacher_id,status,note,created,updated) VALUES ($1,$2,$3,$4,$5,$6,$7,$7)', [id, s.id, me.id, s.teacher_id, 'requested', clean(body.note, 500), Date.now()]);
+  const free = !(+s.price > 0), [tm] = await db.q('SELECT meet FROM users WHERE id=$1', [s.teacher_id]);
+  const id = uid(); await db.q('INSERT INTO bookings (id,slot_id,student_id,teacher_id,status,note,room,created,updated) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)', [id, s.id, me.id, s.teacher_id, free ? 'confirmed' : 'requested', clean(body.note, 500), free ? (s.meet || (tm && tm.meet) || slotRoom(s.id)) : null, Date.now()]);
   await notify(s.teacher_id, '@new_req ' + me.name + ' — ' + (s.title || '') + ' ' + fmtD(s.start), '#teach');
   return { id };
 }, 1);
@@ -347,14 +348,15 @@ function jaasJwt(me, mod) {
   const head = b64u({ alg: 'RS256', kid: JAAS_KID, typ: 'JWT' }), body = b64u({ aud: 'jitsi', iss: 'chat', sub: JAAS_APP, room: '*', nbf: now - 30, exp: now + 4 * 3600, context: { user: { id: me.id, name: me.name || 'Manabi', email: '', avatar: '', moderator: mod ? 'true' : 'false' }, features: { livestreaming: 'false', recording: 'false', transcription: 'false', 'outbound-call': 'false' } } });
   try { const sig = crypto.createSign('RSA-SHA256').update(head + '.' + body).sign(JAAS_KEY).toString('base64url'); return head + '.' + body + '.' + sig; } catch (e) { console.error('jaas sign', e.message); return null; }
 }
+const slotRoom = id => `https://8x8.vc/${JAAS_APP}/Manabi-` + crypto.createHash('sha256').update('manabi-room:' + id).digest('hex').slice(0, 16);
 function jaasRoom(url) { const m = /^https:\/\/(?:meet\.jit\.si|8x8\.vc\/vpaas-magic-cookie-[a-f0-9]+)\/([A-Za-z0-9_-]+)$/.exec(url || ''); return m ? m[1] : null; }
 route('POST', '/api/bookings/:id/join', async ({ me, params }) => {
   const b = await bookingFor(me, params.id); const now = Date.now();
   if (b.status !== 'confirmed' && b.status !== 'done') throw [400, 'bad_state'];
   if (now < +b.start - 30 * 60e3 || now > +b.start + (+b.dur + 90) * 60e3) throw [400, 'not_now'];
   if (b.student_id === me.id && !b.attended) { await db.q('UPDATE bookings SET attended=$1 WHERE id=$2', [now, b.id]); await notify(b.teacher_id, '@joined ' + b.student, '#teach'); }
-  if (b.teacher_id === me.id && !b.tjoined) await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]);
-  const rn = jaasRoom(b.room);
+  if (b.teacher_id === me.id && !b.tjoined) { await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]); if (!b.attended) await notify(b.student_id, '@live ' + (b.title || ''), '#room-' + b.id); }
+  const rn = jaasRoom(b.room) ? (b.slot_meet || b.teacher_meet ? jaasRoom(b.room) : jaasRoom(slotRoom(b.slot_id))) : null;
   if (rn) return { room: `https://8x8.vc/${JAAS_APP}/${rn}`, jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, b.teacher_id === me.id) } };
   return { room: b.room };
 }, 1);
@@ -370,7 +372,7 @@ route('POST', '/api/bookings/:id/:act', async (ctx) => { const { me, params } = 
   const [b] = await db.q(BQ + ' WHERE b.id=$1', [params.id]); if (!b) throw [404, 'not_found'];
   const isT = b.teacher_id === me.id || ADMIN.includes(me.role), isS = b.student_id === me.id, now = Date.now();
   const set = (st, extra = {}) => db.q('UPDATE bookings SET status=$1, room=COALESCE($2,room), updated=$3 WHERE id=$4', [st, extra.room || null, now, b.id]);
-  const room = () => b.slot_meet || b.teacher_meet || (`https://8x8.vc/${JAAS_APP}/Manabi-` + crypto.randomBytes(9).toString('base64url').replace(/[^A-Za-z0-9]/g, 'x'));
+  const room = () => b.slot_meet || b.teacher_meet || slotRoom(b.slot_id);
   switch (params.act) {
     case 'approve': if (!isT || b.status !== 'requested') throw [400, 'bad_state']; await set(+b.price > 0 ? 'approved' : 'confirmed', +b.price > 0 ? {} : { room: room() }); break;
     case 'reject': if (!isT || !['requested', 'approved', 'payment_pending', 'paid', 'confirmed'].includes(b.status)) throw [400, 'bad_state']; await set('rejected'); if (ctx.body.reason) await db.q('UPDATE bookings SET reason=$1 WHERE id=$2', [clean(ctx.body.reason, 300), b.id]); break;
