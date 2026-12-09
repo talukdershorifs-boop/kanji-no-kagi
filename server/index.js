@@ -47,6 +47,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, booking_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS notices (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, body TEXT, link TEXT, created BIGINT, seen INTEGER DEFAULT 0)`,
     `CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT, owner_id TEXT UNIQUE, seats INTEGER DEFAULT 0, until BIGINT DEFAULT 0, code TEXT UNIQUE, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS voices (k TEXT PRIMARY KEY, txt TEXT, audio TEXT, mime TEXT, by_id TEXT, by_name TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
   for (const s of T) await db.q(s);
@@ -631,10 +632,31 @@ route('GET', '/api/tts', async ({ query, ip }) => {
   const buf = Buffer.from(await r.arrayBuffer()); if (TTSC.size > 400) TTSC.delete(TTSC.keys().next().value); TTSC.set(key, buf);
   return { __raw: buf, type: 'audio/wav' };
 });
+/* ---------------- teacher's own recorded voice ---------------- */
+const vnorm = t => String(t || '').replace(/\[[^\]]*\]/g, '').replace(/[～〜]/g, '').trim().slice(0, 300);
+const vkey = t => { let h = 0x811c9dc5; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0') + t.length.toString(16); };
+let VKEYS = null;
+async function voiceKeys() { if (!VKEYS) VKEYS = (await db.q('SELECT k FROM voices')).map(r => r.k); return VKEYS; }
+route('GET', '/api/voices', async () => ({ keys: await voiceKeys() }));
+route('GET', '/api/voices/list', async ({ me }) => { if (!STAFF.includes(me.role)) throw [403, 'forbidden']; return { voices: (await db.q('SELECT k, txt, by_name, created FROM voices ORDER BY created DESC LIMIT 500')).map(v => ({ ...v, created: +v.created })) }; }, 1);
+route('GET', '/api/voice/:k', async ({ params }) => {
+  const [v] = await db.q('SELECT audio, mime FROM voices WHERE k=$1', [String(params.k).slice(0, 40)]); if (!v) throw [404, 'not_found'];
+  return { __raw: Buffer.from(v.audio, 'base64'), type: v.mime || 'audio/mp4' };
+});
+route('POST', '/api/voices', async ({ me, body, ip }) => {
+  if (!STAFF.includes(me.role)) throw [403, 'forbidden']; if (limited(ip, 'voice', 400, 3600e3)) throw [429, 'too_many'];
+  const txt = vnorm(body.text); if (!txt) throw [400, 'empty'];
+  const m = /^data:(audio\/(?:mp4|webm|ogg|mpeg|aac|x-m4a|wav))(?:;codecs=[^;,]+)?;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.audio || ''));
+  if (!m || m[2].length > 1.4e6) throw [400, 'bad_audio'];
+  const k = vkey(txt); await db.q('DELETE FROM voices WHERE k=$1', [k]);
+  await db.q('INSERT INTO voices (k,txt,audio,mime,by_id,by_name,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [k, txt, m[2], m[1], me.id, me.name, Date.now()]);
+  VKEYS = null; await audit(me.login, 'voice_save', txt.slice(0, 60)); return { ok: true, k };
+}, 1);
+route('DELETE', '/api/voices/:k', async ({ me, params }) => { if (!STAFF.includes(me.role)) throw [403, 'forbidden']; await db.q('DELETE FROM voices WHERE k=$1', [String(params.k).slice(0, 40)]); VKEYS = null; return { ok: true }; }, 1);
 /* ---------------- encrypted backup / restore ---------------- */
 const zlib = require('zlib');
 const BACKUP_PUBKEY = (process.env.BACKUP_PUBKEY || '').replace(/\\n/g, '\n');
-const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices', 'reports', 'orgs', 'ticket_msgs'];
+const TABLES = ['users', 'slots', 'bookings', 'payments', 'config', 'audit', 'reviews', 'messages', 'notices', 'reports', 'orgs', 'ticket_msgs', 'voices'];
 async function dumpAll() { const out = { v: 1, at: Date.now(), tables: {} }; for (const t of TABLES) out.tables[t] = await db.q(`SELECT * FROM ${t}`); return out; }
 function encrypt(obj) {
   if (!BACKUP_PUBKEY) throw [503, 'backup_key_missing'];
@@ -673,7 +695,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/') { res.writeHead(302, { Location: APP_URL }); return res.end(); }
   const r = R.find(x => x.m === req.method && x.re.test(u.pathname));
   if (!r) return send(404, { error: 'not_found' });
-  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : /^\/api\/(reports|tickets)/.test(u.pathname) ? 1.6e6 : 400000)) return send(413, { error: 'too_large' }); }
+  let raw = ''; for await (const c of req) { raw += c; if (raw.length > (u.pathname === '/api/admin/restore' ? 60e6 : /^\/api\/(reports|tickets|voices)/.test(u.pathname) ? 1.6e6 : 400000)) return send(413, { error: 'too_large' }); }
   let body = {}; if (raw && !u.pathname.includes('webhook')) { try { body = JSON.parse(raw); } catch (_) { return send(400, { error: 'bad_json' }); } }
   const ctx = { body, raw, headers: req.headers, query: Object.fromEntries(u.searchParams), params: u.pathname.match(r.re).groups || {}, ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0], ua: req.headers['user-agent'] || '' };
   try {
