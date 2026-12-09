@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Manabi">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://8x8.vc; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://8x8.vc">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1C2E5E">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -1054,6 +1054,14 @@ futon:[
  ()=>SC('room',P.window(200,1)+person(110,'stand',[160,72],[70,FY-80])+P.sun(290,30))]};
 function sceneFor(cid,k){const a=SCENES[cid];return a&&a[k]?a[k]():''}
 
+/* ============ in-app video class (JaaS 8x8.vc) ============ */
+function loadJaas(app){return new Promise((res,rej)=>{if(window.JitsiMeetExternalAPI)return res();const s=document.createElement('script');s.src='https://8x8.vc/'+app+'/external_api.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function jaasOpen(J,title){const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:200;background:#0B1430;display:flex;flex-direction:column';
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff"><b class="grow" style="font-size:16px">🎥 ${esc(title)}</b><button class="sm" id="jxl" style="background:#DC2626;color:#fff;border:0">✕ ${esc(A('বের হন','Leave'))}</button></div><div id="jbox" style="flex:1;min-height:0"><p style="color:#fff;text-align:center;margin-top:30vh">⏳</p></div>`;
+ document.body.appendChild(el);let api2=null;const close=()=>{try{api2&&api2.dispose()}catch(e){}el.remove()};el.querySelector('#jxl').onclick=close;
+ try{await loadJaas(J.app);const box=el.querySelector('#jbox');box.innerHTML='';
+  api2=new JitsiMeetExternalAPI(J.domain,{roomName:J.roomName,parentNode:box,jwt:J.jwt||undefined,width:'100%',height:'100%',lang:['bn','en','ja','id','vi','ne','zh','ko','fr','de','es','it','pt','ru','ar','tr','hi'].includes(LANG)?LANG:'en',userInfo:{displayName:ME.name},configOverwrite:{prejoinConfig:{enabled:false},disableDeepLinking:true,startWithAudioMuted:false,startWithVideoMuted:false},interfaceConfigOverwrite:{MOBILE_APP_PROMO:false}});
+  api2.addListener('readyToClose',close)}catch(e){el.querySelector('#jbox').innerHTML=`<p style="color:#fff;text-align:center;margin-top:30vh">⚠️ ${esc(A('ভিডিও ক্লাস খোলা যায়নি','Could not open the class'))}<br><a style="color:#FDE68A" href="https://8x8.vc/${esc(J.roomName)}" target="_blank" rel="noopener">${esc(A('ব্রাউজারে খুলুন','Open in browser'))} ↗</a></p>`}}
 /* ============ plans ============ */
 async function vPlans(){view.innerHTML=topBanners()+`<h1>${DD('料金プラン','plans')}</h1><p class="mut">${esc(t('loading'))}</p>`;let P;try{P=await api('/plans')}catch(e){view.innerHTML+=`<p class="err">${esc(errMsg(e))}</p>`;return}
  const F={basic:['JLPT N5–N3','漢字マスター',t('flash')],pro:['JLPT N5–N1 · JFT · 介護',t('mock'),t('live')],ultimate:['Pro +','AI ('+t('soon')+')'],pro_year:['Pro × 12 — 2 '+t('month')+' '+t('free')],school:[t('teacher')+' · '+t('student')]};
@@ -1136,7 +1144,7 @@ async function vRoom(id){clearInterval(RMT);view.innerHTML=`<p class="mut">${esc
  loadMsg();RMT=setInterval(()=>{if(!$('rmsg'))return clearInterval(RMT);loadMsg();const c=$('rcd');if(c)c.textContent=cd(b.start)},8000);
  $('rsend').onclick=async()=>{const v=$('rin').value.trim();if(!v)return;$('rin').value='';try{await api('/bookings/'+id+'/messages',{method:'POST',body:{body:v}});loadMsg()}catch(e){toast(errMsg(e))}};
  $('rin').onkeydown=e=>{if(e.key==='Enter')$('rsend').click()};
- if($('rjoin'))$('rjoin').onclick=async()=>{const w=window.open('about:blank','_blank');try{const j=await api('/bookings/'+id+'/join',{method:'POST'});if(w)w.location=j.room;else location.href=j.room}catch(e){if(w)w.close();toast(e.code==='not_now'?A('এখন ক্লাসের সময় নয়','Not class time yet'):errMsg(e))}};
+ if($('rjoin'))$('rjoin').onclick=async()=>{const jit=(b.platform||'jitsi')==='jitsi'&&!/zoom|google|teams|line/.test(b.meet||'');const w=jit?null:window.open('about:blank','_blank');try{const j=await api('/bookings/'+id+'/join',{method:'POST'});if(j.jaas){if(w)w.close();jaasOpen(j.jaas,b.title||'Manabi');return}if(w)w.location=j.room;else window.open(j.room,'_blank')||(location.href=j.room)}catch(e){if(w)w.close();toast(e.code==='not_now'?A('এখন ক্লাসের সময় নয়','Not class time yet'):errMsg(e))}};
  if($('rics'))$('rics').onclick=()=>ics(b);
  if($('rhw'))$('rhw').onclick=async()=>{const v=await formSheet('📝 '+esc(t('homework')),[{k:'tnote',label:t('homework'),type:'area',value:b.tnote||'',rows:6}]);if(!v)return;try{await api('/bookings/'+id+'/note',{method:'POST',body:v});toast('✓');vRoom(id)}catch(e){toast(errMsg(e))}};
  if($('redm'))$('redm').onclick=async()=>{const v=await formSheet('📎 '+esc(t('materials')),[{k:'materials',label:t('materials')+' (URL / PDF / Drive …)',type:'area',value:b.materials||'',rows:6},{k:'descr',label:t('topic'),type:'area',value:b.descr||'',rows:3}]);if(!v)return;try{await api('/slots/'+b.slot_id,{method:'PATCH',body:v});toast('✓');vRoom(id)}catch(e){toast(errMsg(e))}};

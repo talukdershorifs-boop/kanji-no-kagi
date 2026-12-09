@@ -21,6 +21,9 @@ services:
     environment:
       DATABASE_URL: postgres://nihongo:${DB_PASSWORD}@db:5432/nihongo
       APP_SECRET: ${APP_SECRET}
+      JAAS_APP_ID: ${JAAS_APP_ID}
+      JAAS_KID: ${JAAS_KID}
+      JAAS_PRIVATE_KEY: ${JAAS_PRIVATE_KEY}
       DEV_LOGIN: ${DEV_LOGIN}
       DEV_PASSWORD: ${DEV_PASSWORD}
       TRIAL_DAYS: ${TRIAL_DAYS}

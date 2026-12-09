@@ -337,12 +337,25 @@ route('GET', '/api/bookings', async ({ me, query }) => {
   return { bookings: rows.map(r => { const o = { ...r, start: +r.start, price: +r.price, my_rating: r.my_rating == null ? null : +r.my_rating, room: ['confirmed', 'done'].includes(r.status) ? r.room : null }; delete o.slot_meet; delete o.teacher_meet; return o; }) };
 }, 1);
 async function bookingFor(me, id) { const [b] = await db.q(BQ + ' WHERE b.id=$1', [id]); if (!b) throw [404, 'not_found']; if (b.student_id !== me.id && b.teacher_id !== me.id && !ADMIN.includes(me.role)) throw [403, 'forbidden']; return b; }
+/* JaaS (8x8.vc Jitsi as a Service) */
+const JAAS_APP = process.env.JAAS_APP_ID || 'vpaas-magic-cookie-4e534d89a6ba4f7db20eb127d4729b4f';
+const JAAS_KID = process.env.JAAS_KID || '', JAAS_KEY = (process.env.JAAS_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+const b64u = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+function jaasJwt(me, mod) {
+  if (!JAAS_KID || !JAAS_KEY) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u({ alg: 'RS256', kid: JAAS_KID, typ: 'JWT' }), body = b64u({ aud: 'jitsi', iss: 'chat', sub: JAAS_APP, room: '*', nbf: now - 30, exp: now + 4 * 3600, context: { user: { id: me.id, name: me.name || 'Manabi', email: '', avatar: '', moderator: mod ? 'true' : 'false' }, features: { livestreaming: 'false', recording: 'false', transcription: 'false', 'outbound-call': 'false' } } });
+  try { const sig = crypto.createSign('RSA-SHA256').update(head + '.' + body).sign(JAAS_KEY).toString('base64url'); return head + '.' + body + '.' + sig; } catch (e) { console.error('jaas sign', e.message); return null; }
+}
+function jaasRoom(url) { const m = /^https:\/\/(?:meet\.jit\.si|8x8\.vc\/vpaas-magic-cookie-[a-f0-9]+)\/([A-Za-z0-9_-]+)$/.exec(url || ''); return m ? m[1] : null; }
 route('POST', '/api/bookings/:id/join', async ({ me, params }) => {
   const b = await bookingFor(me, params.id); const now = Date.now();
   if (b.status !== 'confirmed' && b.status !== 'done') throw [400, 'bad_state'];
   if (now < +b.start - 30 * 60e3 || now > +b.start + (+b.dur + 90) * 60e3) throw [400, 'not_now'];
   if (b.student_id === me.id && !b.attended) { await db.q('UPDATE bookings SET attended=$1 WHERE id=$2', [now, b.id]); await notify(b.teacher_id, '@joined ' + b.student, '#teach'); }
   if (b.teacher_id === me.id && !b.tjoined) await db.q('UPDATE bookings SET tjoined=$1 WHERE id=$2', [now, b.id]);
+  const rn = jaasRoom(b.room);
+  if (rn) return { room: `https://8x8.vc/${JAAS_APP}/${rn}`, jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, b.teacher_id === me.id) } };
   return { room: b.room };
 }, 1);
 route('GET', '/api/bookings/:id/messages', async ({ me, params }) => { await bookingFor(me, params.id); return { messages: (await db.q('SELECT m.id, m.body, m.created, m.user_id, u.name FROM messages m JOIN users u ON u.id=m.user_id WHERE m.booking_id=$1 ORDER BY m.created LIMIT 300', [params.id])).map(x => ({ ...x, created: +x.created })) }; }, 1);
@@ -357,7 +370,7 @@ route('POST', '/api/bookings/:id/:act', async (ctx) => { const { me, params } = 
   const [b] = await db.q(BQ + ' WHERE b.id=$1', [params.id]); if (!b) throw [404, 'not_found'];
   const isT = b.teacher_id === me.id || ADMIN.includes(me.role), isS = b.student_id === me.id, now = Date.now();
   const set = (st, extra = {}) => db.q('UPDATE bookings SET status=$1, room=COALESCE($2,room), updated=$3 WHERE id=$4', [st, extra.room || null, now, b.id]);
-  const room = () => b.slot_meet || b.teacher_meet || ('https://meet.jit.si/Manabi-' + crypto.randomBytes(9).toString('base64url'));
+  const room = () => b.slot_meet || b.teacher_meet || (`https://8x8.vc/${JAAS_APP}/Manabi-` + crypto.randomBytes(9).toString('base64url').replace(/[^A-Za-z0-9]/g, 'x'));
   switch (params.act) {
     case 'approve': if (!isT || b.status !== 'requested') throw [400, 'bad_state']; await set(+b.price > 0 ? 'approved' : 'confirmed', +b.price > 0 ? {} : { room: room() }); break;
     case 'reject': if (!isT || !['requested', 'approved', 'payment_pending', 'paid', 'confirmed'].includes(b.status)) throw [400, 'bad_state']; await set('rejected'); if (ctx.body.reason) await db.q('UPDATE bookings SET reason=$1 WHERE id=$2', [clean(ctx.body.reason, 300), b.id]); break;
