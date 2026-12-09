@@ -49,6 +49,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT, owner_id TEXT UNIQUE, seats INTEGER DEFAULT 0, until BIGINT DEFAULT 0, code TEXT UNIQUE, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS tr_cache (lang TEXT, h TEXT, src TEXT, out TEXT, created BIGINT, PRIMARY KEY (lang, h))`,
     `CREATE TABLE IF NOT EXISTS media (k TEXT PRIMARY KEY, txt TEXT, img TEXT, mime TEXT, by_name TEXT, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS tts_cache (h TEXT PRIMARY KEY, audio TEXT, mime TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS voices (k TEXT PRIMARY KEY, txt TEXT, audio TEXT, mime TEXT, by_id TEXT, by_name TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
@@ -137,8 +138,8 @@ const route = (m, path, fn, auth) => R.push({ m, re: new RegExp('^' + path.repla
 
 route('GET', '/api/health', async () => ({ ok: true, db: db.kind, stripe: !!STRIPE }));
 route('GET', '/api/plans', async () => ({ plans: PLANS_(), trial_days: +CFG.trial_days, stripe: !!STRIPE, pay_info: CFG.pay_info }));
-route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, theme: CFG.theme || 'fuji', stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: !!TTS_URL, pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
-route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const ak = CFG.ai_keys || {}; return { ...CFG, ai_keys: Object.fromEntries(['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS'].map(k => [k, process.env[k] ? 'env' : ak[k] ? (k === 'GEMINI_MODELS' ? ak[k] : 'set') : ''])), alert: { tg_token: TG().token ? 'set' : '', tg_chat: (CFG.alert || {}).tg_chat || '' }, stripe: !!STRIPE, tutor_on: aiOn() }; }, 1);
+route('GET', '/api/config', async () => ({ app_name: CFG.app_name, announce: CFG.announce, pay_info: CFG.pay_info, signup_open: CFG.signup_open, maintenance: CFG.maintenance, trial_days: +CFG.trial_days, plans: PLANS_(), support: CFG.support, theme: CFG.theme || 'fuji', stripe: !!STRIPE, legal: CFG.legal || {}, strong_protect: !!CFG.strong_protect, tts: ttsOn(), pay_methods: (CFG.pay_methods || []).filter(m => m.on).map(m => ({ id: m.id, name: m.name, info: m.info })) }));
+route('GET', '/api/admin/config', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const ak = CFG.ai_keys || {}; return { ...CFG, ai_keys: Object.fromEntries(['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS', 'AZURE_TTS_KEY', 'AZURE_TTS_REGION', 'AZURE_TTS_VOICE'].map(k => [k, process.env[k] ? 'env' : ak[k] ? (['GEMINI_MODELS', 'AZURE_TTS_REGION', 'AZURE_TTS_VOICE'].includes(k) ? ak[k] : 'set') : ''])), alert: { tg_token: TG().token ? 'set' : '', tg_chat: (CFG.alert || {}).tg_chat || '' }, stripe: !!STRIPE, tutor_on: aiOn(), tts_on: ttsOn() }; }, 1);
 route('POST', '/api/admin/alert_test', async ({ me }) => { if (!ADMIN.includes(me.role)) throw [403, 'forbidden']; const t = TG(); if (!t.token || !t.chat) throw [400, 'not_set']; await alertOwner('✅ Manabi: test message — alerts are working.'); return { ok: true }; }, 1);
 route('PATCH', '/api/admin/config', async ({ me, body }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
@@ -152,7 +153,7 @@ route('PATCH', '/api/admin/config', async ({ me, body }) => {
     if (k === 'rewards_on' || k === 'strong_protect') v = !!v;
     if (k === 'theme') v = ['fuji', 'ai', 'sakura', 'matcha', 'sora'].includes(v) ? v : 'fuji';
     if (k === 'alert') { const old = CFG.alert || {}; const nv = { ...old }; for (const kk of ['tg_token', 'tg_chat']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set') nv[kk] = x.slice(0, 200); } v = nv; }
-    if (k === 'ai_keys') { const old = CFG.ai_keys || {}; const nv = { ...old }; for (const kk of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set' && x !== 'env') nv[kk] = x.slice(0, 300); } v = nv; }
+    if (k === 'ai_keys') { const old = CFG.ai_keys || {}; const nv = { ...old }; for (const kk of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS', 'AZURE_TTS_KEY', 'AZURE_TTS_REGION', 'AZURE_TTS_VOICE']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set' && x !== 'env') nv[kk] = x.slice(0, 300); } v = nv; }
     if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120) } : {}; }
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
@@ -674,18 +675,36 @@ For role-play, play the other person and continue one line at a time. Never disc
 /* ---------------- natural Japanese voice via VOICEVOX engine (optional, e.g. on the home server) ---------------- */
 const TTS_URL = (process.env.TTS_URL || '').replace(/\/$/, ''), TTS_SPK = +(process.env.TTS_SPEAKER || 2);
 const TTSC = new Map();
+/* natural Japanese voice: Azure neural (preferred) or VOICEVOX; every sentence is generated once and kept in the database */
+const AZ_KEY = () => AIK('AZURE_TTS_KEY'), AZ_REG = () => AIK('AZURE_TTS_REGION') || 'japaneast';
+const AZ_VOICE = () => AIK('AZURE_TTS_VOICE') || 'ja-JP-NanamiNeural';
+function ttsOn() { return !!(TTS_URL || AZ_KEY()); }
+const xmlEsc = t => t.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 route('GET', '/api/tts', async ({ query, ip }) => {
-  if (!TTS_URL) throw [404, 'tts_off'];
-  const t = String(query.t || '').slice(0, 200).trim(); if (!t) throw [400, 'empty'];
-  const rate = Math.min(1.5, Math.max(0.5, +query.r || 1)); const key = t + '|' + rate;
-  if (TTSC.has(key)) return { __raw: TTSC.get(key), type: 'audio/wav' };
-  if (limited(ip, 'tts', 300, 3600e3)) throw [429, 'too_many'];
-  const q = await (await fetch(`${TTS_URL}/audio_query?speaker=${TTS_SPK}&text=${encodeURIComponent(t)}`, { method: 'POST' })).json();
-  q.speedScale = rate; q.volumeScale = 1.2;
-  const r = await fetch(`${TTS_URL}/synthesis?speaker=${TTS_SPK}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) });
-  if (!r.ok) throw [502, 'tts_error'];
-  const buf = Buffer.from(await r.arrayBuffer()); if (TTSC.size > 400) TTSC.delete(TTSC.keys().next().value); TTSC.set(key, buf);
-  return { __raw: buf, type: 'audio/wav' };
+  if (!ttsOn()) throw [404, 'tts_off'];
+  const t = String(query.t || '').replace(/\[[^\]]*\]/g, '').slice(0, 300).trim(); if (!t) throw [400, 'empty'];
+  const rate = Math.min(1.5, Math.max(0.5, +query.r || 1)), voice = AZ_KEY() ? AZ_VOICE() : 'vv' + TTS_SPK;
+  const key = require('crypto').createHash('sha1').update(voice + '|' + rate + '|' + t).digest('hex');
+  if (TTSC.has(key)) { const c = TTSC.get(key); return { __raw: c.b, type: c.m }; }
+  const [row] = await db.q('SELECT audio, mime FROM tts_cache WHERE h=$1', [key]);
+  if (row) { const b = Buffer.from(row.audio, 'base64'); if (TTSC.size > 300) TTSC.delete(TTSC.keys().next().value); TTSC.set(key, { b, m: row.mime }); return { __raw: b, type: row.mime }; }
+  if (limited(ip, 'tts', 400, 3600e3)) throw [429, 'too_many'];
+  let buf, mime;
+  if (AZ_KEY()) {
+    const pct = Math.round((rate - 1) * 100), style = /Nanami/.test(voice) ? 'cheerful' : '';
+    const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="ja-JP"><voice name="${voice}">${style ? `<mstts:express-as style="${style}">` : ''}<prosody rate="${pct >= 0 ? '+' : ''}${pct}%">${xmlEsc(t)}</prosody>${style ? '</mstts:express-as>' : ''}</voice></speak>`;
+    const r = await fetch(`https://${AZ_REG()}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': AZ_KEY(), 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'manabi' }, body: ssml });
+    if (!r.ok) { console.error('azure tts', r.status, (await r.text()).slice(0, 200)); throw [502, 'tts_error']; }
+    buf = Buffer.from(await r.arrayBuffer()); mime = 'audio/mpeg';
+  } else {
+    const q = await (await fetch(`${TTS_URL}/audio_query?speaker=${TTS_SPK}&text=${encodeURIComponent(t)}`, { method: 'POST' })).json();
+    q.speedScale = rate; q.volumeScale = 1.2;
+    const r = await fetch(`${TTS_URL}/synthesis?speaker=${TTS_SPK}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) });
+    if (!r.ok) throw [502, 'tts_error']; buf = Buffer.from(await r.arrayBuffer()); mime = 'audio/wav';
+  }
+  if (buf.length < 900000) await db.q('INSERT INTO tts_cache (h,audio,mime,created) VALUES ($1,$2,$3,$4) ON CONFLICT (h) DO NOTHING', [key, buf.toString('base64'), mime, Date.now()]);
+  if (TTSC.size > 300) TTSC.delete(TTSC.keys().next().value); TTSC.set(key, { b: buf, m: mime });
+  return { __raw: buf, type: mime };
 });
 /* ---------------- teacher's own recorded voice ---------------- */
 const vnorm = t => String(t || '').replace(/\[[^\]]*\]/g, '').replace(/[～〜]/g, '').trim().slice(0, 300);
