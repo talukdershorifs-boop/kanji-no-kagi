@@ -319,7 +319,7 @@ route('DELETE', '/api/slots/:id', async ({ me, params }) => {
 }, 1);
 
 /* bookings: requested -> approved -> (paid) -> confirmed -> done */
-const BQ = `SELECT b.*, s.start, s.dur, s.price, s.title, s.level, s.meet AS slot_meet, t.meet AS teacher_meet, s.platform, s.materials, s.descr, st.name AS student, st.login AS student_login, t.name AS teacher, rv.rating AS my_rating FROM bookings b LEFT JOIN reviews rv ON rv.booking_id=b.id JOIN slots s ON s.id=b.slot_id JOIN users st ON st.id=b.student_id JOIN users t ON t.id=b.teacher_id`;
+const BQ = `SELECT b.*, (SELECT p.method FROM payments p WHERE p.kind='booking' AND p.ref=b.id ORDER BY p.created DESC LIMIT 1) AS pay_method, (SELECT p.txn FROM payments p WHERE p.kind='booking' AND p.ref=b.id ORDER BY p.created DESC LIMIT 1) AS pay_txn, (SELECT p.status FROM payments p WHERE p.kind='booking' AND p.ref=b.id ORDER BY p.created DESC LIMIT 1) AS pay_status, s.start, s.dur, s.price, s.title, s.level, s.meet AS slot_meet, t.meet AS teacher_meet, s.platform, s.materials, s.descr, st.name AS student, st.login AS student_login, t.name AS teacher, rv.rating AS my_rating FROM bookings b LEFT JOIN reviews rv ON rv.booking_id=b.id JOIN slots s ON s.id=b.slot_id JOIN users st ON st.id=b.student_id JOIN users t ON t.id=b.teacher_id`;
 route('POST', '/api/bookings', async ({ me, body }) => {
   const [s] = await db.q('SELECT * FROM slots WHERE id=$1', [body.slot_id]); if (!s) throw [404, 'not_found'];
   if (+s.start < Date.now()) throw [400, 'past'];
@@ -327,7 +327,7 @@ route('POST', '/api/bookings', async ({ me, body }) => {
   const [{ n }] = await db.q(`SELECT COUNT(*) AS n FROM bookings WHERE slot_id=$1 AND status NOT IN ('rejected','cancelled')`, [s.id]);
   if (+n >= +s.capacity) throw [409, 'full'];
   const free = !(+s.price > 0), [tm] = await db.q('SELECT meet FROM users WHERE id=$1', [s.teacher_id]);
-  const id = uid(); await db.q('INSERT INTO bookings (id,slot_id,student_id,teacher_id,status,note,room,created,updated) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)', [id, s.id, me.id, s.teacher_id, free ? 'confirmed' : 'requested', clean(body.note, 500), free ? (s.meet || (tm && tm.meet) || slotRoom(s.id)) : null, Date.now()]);
+  const id = uid(); await db.q('INSERT INTO bookings (id,slot_id,student_id,teacher_id,status,note,room,created,updated) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)', [id, s.id, me.id, s.teacher_id, free ? 'confirmed' : 'approved', clean(body.note, 500), free ? (s.meet || (tm && tm.meet) || slotRoom(s.id)) : null, Date.now()]);
   await notify(s.teacher_id, '@new_req ' + me.name + ' — ' + (s.title || '') + ' ' + fmtD(s.start), '#teach');
   return { id };
 }, 1);
@@ -375,7 +375,11 @@ route('POST', '/api/bookings/:id/:act', async (ctx) => { const { me, params } = 
   const set = (st, extra = {}) => db.q('UPDATE bookings SET status=$1, room=COALESCE($2,room), updated=$3 WHERE id=$4', [st, extra.room || null, now, b.id]);
   const room = () => b.slot_meet || b.teacher_meet || slotRoom(b.slot_id);
   switch (params.act) {
-    case 'approve': if (!isT || b.status !== 'requested') throw [400, 'bad_state']; await set(+b.price > 0 ? 'approved' : 'confirmed', +b.price > 0 ? {} : { room: room() }); break;
+    case 'approve':
+      if (!isT) throw [403, 'forbidden'];
+      if (b.status === 'requested') { await set(+b.price > 0 ? 'approved' : 'confirmed', +b.price > 0 ? {} : { room: room() }); if (!(+b.price > 0)) params.act = 'confirm'; break; }
+      if (!['approved', 'payment_pending', 'paid'].includes(b.status)) throw [400, 'bad_state'];
+      await set('confirmed', { room: room() }); await db.q(`UPDATE payments SET status='paid', updated=$1 WHERE kind='booking' AND ref=$2 AND status IN ('pending','submitted')`, [now, b.id]); params.act = 'confirm'; break;
     case 'reject': if (!isT || !['requested', 'approved', 'payment_pending', 'paid', 'confirmed'].includes(b.status)) throw [400, 'bad_state']; await set('rejected'); if (ctx.body.reason) await db.q('UPDATE bookings SET reason=$1 WHERE id=$2', [clean(ctx.body.reason, 300), b.id]); break;
     case 'note': if (!isT) throw [403, 'forbidden']; await db.q('UPDATE bookings SET tnote=$1, updated=$2 WHERE id=$3', [clean(ctx.body.tnote, 3000), now, b.id]); break;
     case 'review': {
