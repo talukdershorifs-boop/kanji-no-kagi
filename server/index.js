@@ -52,6 +52,7 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS tts_cache (h TEXT PRIMARY KEY, audio TEXT, mime TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS voices (k TEXT PRIMARY KEY, txt TEXT, audio TEXT, mime TEXT, by_id TEXT, by_name TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS org_meets (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, title TEXT, start BIGINT, dur INTEGER, by_id TEXT, reminded INTEGER DEFAULT 0, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS org_tasks (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, ch_id TEXT, title TEXT, due BIGINT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS meet_joins (meet_id TEXT, user_id TEXT, at BIGINT, PRIMARY KEY (meet_id, user_id))`,
     `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
@@ -615,6 +616,20 @@ route('POST', '/api/org/meetings/:id/join', async ({ me, params }) => {
   const rn = meetRoom(mt.id); return { title: mt.title, jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, owner) } };
 }, 1);
 setInterval(async () => { try { const now = Date.now(); const due = await db.q('SELECT * FROM org_meets WHERE reminded=0 AND start<=$1 AND start>$2', [now + 10 * 60e3, now - 30 * 60e3]); for (const mt of due) { await db.q('UPDATE org_meets SET reminded=1 WHERE id=$1', [mt.id]); await meetNotify(mt, '@meet_now ' + mt.title); } } catch (_) {} }, 60e3);
+route('GET', '/api/org/tasks', async ({ me }) => {
+  const { o, owner } = await orgOf(me); if (!o) return { tasks: [] };
+  const tasks = (await db.q('SELECT * FROM org_tasks WHERE org_id=$1 ORDER BY created DESC LIMIT 100', [o.id])).map(t => ({ id: t.id, ch: t.ch_id, title: t.title, due: +t.due || 0 }));
+  if (!owner) { const s = safeJson(me.state) || {}; return { owner, tasks: tasks.map(t => ({ ...t, done: !!(s.life || {})[t.ch] })) }; }
+  const mem = await db.q('SELECT id, name, state FROM users WHERE org_id=$1', [o.id]); const L = mem.map(u => ({ id: u.id, name: u.name, life: (safeJson(u.state) || {}).life || {} }));
+  return { owner, members: L.length, tasks: tasks.map(t => ({ ...t, done: L.filter(u => u.life[t.ch]).length, who: L.map(u => [u.name, !!u.life[t.ch]]) })) };
+}, 1);
+route('POST', '/api/org/tasks', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [403, 'org_owner_only']; const ch = clean(body.ch, 40); if (!ch) throw [400, 'bad_input'];
+  const id = uid(); await db.q('INSERT INTO org_tasks (id,org_id,ch_id,title,due,created) VALUES ($1,$2,$3,$4,$5,$6)', [id, o.id, ch, clean(body.title, 120), +body.due || 0, Date.now()]);
+  for (const u of await orgPeople(o.id)) if (u.id !== me.id) await notify(u.id, '📋 ' + o.name + ': ' + clean(body.title, 120), '#life-' + ch);
+  return { id };
+}, 1);
+route('DELETE', '/api/org/tasks/:id', async ({ me, params }) => { const o = await myOrg(me); if (!o) throw [403, 'org_owner_only']; await db.q('DELETE FROM org_tasks WHERE id=$1 AND org_id=$2', [params.id, o.id]); return { ok: true }; }, 1);
 route('POST', '/api/org/announce', async ({ me, body }) => {
   const o = await myOrg(me); if (!o) throw [403, 'org_owner_only']; const txt = clean(body.text, 300); if (!txt) throw [400, 'empty'];
   const mt = { id: 'ann', org_id: o.id, title: o.name, start: Date.now() }; for (const u of await orgPeople(o.id)) { await notify(u.id, '📢 ' + o.name + ': ' + txt, '#org'); if (u.email && /@/.test(u.email)) await sendMail(u.email, 'Manabi — ' + o.name, txt); }
