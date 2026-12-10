@@ -152,6 +152,16 @@ canvas.bd.bad{border-color:#d64535!important;animation:shake .4s}canvas.bd.good{
 .pbar{height:10px;border-radius:6px;background:rgba(127,127,127,.2);overflow:hidden;margin-bottom:4px}.pbar i{display:block;height:100%}
 .can{padding-left:18px;margin:8px 12px;font-size:14px;line-height:1.5}.can li{margin:3px 0}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:8px}.lk{display:flex;flex-direction:column;align-items:center;padding:6px 2px;font-size:28px;font-family:'Klee One','Noto Serif JP',serif;line-height:1.1}.lk small{font-size:10px;font-family:sans-serif;opacity:.75;white-space:nowrap;overflow:hidden;max-width:100%}.lk.kn{background:#c8f0cf;color:#14262c}
+
+/* v12 polish */
+@keyframes kUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes kPop{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:none}}
+#view>*{animation:kUp .4s cubic-bezier(.2,.8,.2,1) both}#view>*:nth-child(2){animation-delay:.05s}#view>*:nth-child(3){animation-delay:.1s}#view>*:nth-child(n+4){animation-delay:.15s}
+.panel{border:0!important;box-shadow:0 6px 20px rgba(28,46,94,.08);border-radius:22px!important}
+nav{padding-bottom:0;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{border-radius:14px 14px 0 0;font-size:15px}
+button{border-radius:14px;transition:transform .15s}button:active{transform:scale(.96)}
+#view a[href^="#"]>span:first-child{display:inline-block;transition:transform .2s}
+#view a[href^="#"]:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -609,7 +619,7 @@ function vKHome(){const P=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;const vals=Obje
  ['#progress','📈',P('আমার অগ্রগতি','My progress','Kemajuanku'),P('কতটা শিখেছি','What I have learned','Yang sudah dipelajari'),'#1C2E5E']];
  document.getElementById('view').innerHTML=`<a href="./" style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1C2E5E,#2C4A8A);color:#fff;border-radius:18px;padding:14px 16px;text-decoration:none;margin-bottom:12px;box-shadow:0 8px 20px rgba(28,46,94,.25)"><span style="font-size:30px">🏠</span><span style="flex:1"><b style="font-size:17px">${P('Manabi হোমে ফিরুন','Back to Manabi home','Kembali ke beranda Manabi')}</b><br><small style="opacity:.85">JLPT · JFT · ${P('জীবন গাইড','Life guide','Panduan hidup')} · ${P('লাইভ ক্লাস','Live classes','Kelas live')}</small></span><span style="font-size:22px">›</span></a>
  <div class="panel" style="display:flex;gap:12px;justify-content:space-around;text-align:center"><div><b style="font-size:26px;color:#16A34A">${learned}</b><div class="muted">${P('শিখেছি','Learned','Dipelajari')}</div></div><div><b style="font-size:26px;color:#2563EB">${master}</b><div class="muted">${P('পাকা হয়েছে','Mastered','Dikuasai')}</div></div><div><b style="font-size:26px;color:#F59E0B">${due}</b><div class="muted">${P('রিভিশন বাকি','To review','Perlu diulang')}</div></div><div><b style="font-size:26px;color:#DB2777">${S.xp||0}</b><div class="muted">XP</div></div></div>
- <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${T.map(x=>`<a href="${x[0]}" style="display:flex;flex-direction:column;gap:4px;background:${x[4]};color:#fff;border-radius:18px;padding:14px;text-decoration:none;min-height:120px;box-shadow:0 6px 16px rgba(0,0,0,.15)"><span style="font-size:30px">${x[1]}</span><b style="font-size:16px">${x[2]}</b><small style="opacity:.9;line-height:1.35">${x[3]}</small></a>`).join('')}</div>`}
+ ${typeof kotd==='function'?kotd():''}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${T.map(x=>`<a href="${x[0]}" style="display:flex;flex-direction:column;gap:4px;background:${x[4]};color:#fff;border-radius:18px;padding:14px;text-decoration:none;min-height:120px;box-shadow:0 6px 16px rgba(0,0,0,.15)"><span style="font-size:30px">${x[1]}</span><b style="font-size:16px">${x[2]}</b><small style="opacity:.9;line-height:1.35">${x[3]}</small></a>`).join('')}</div>`}
 function route(){const h=(location.hash||'#home').slice(1);const base=h.split('-')[0];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+base));
  if(base==='write')vWrite();else if(base==='ladder')vLadder();else if(base==='all')vAll();else if(base==='quiz')vQuiz();else if(base==='games')vGames();else if(base==='learn')vLearn();else if(base==='test')vTest();else if(base==='families')vFam();else if(base==='progress')vProg();else if(base==='today')vToday();else vKHome();updStats();window.scrollTo(0,0)}

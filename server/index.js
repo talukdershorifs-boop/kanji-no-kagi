@@ -484,7 +484,15 @@ route('GET', '/api/admin/stats', async ({ me }) => {
     trial: await one('SELECT COUNT(*) AS n FROM users WHERE trial_end>$1 AND (sub_until IS NULL OR sub_until<$1)', [now]),
     paid: await one('SELECT COUNT(*) AS n FROM users WHERE sub_until>$1', [now]), new7: await one('SELECT COUNT(*) AS n FROM users WHERE created>$1', [now - 7 * DAY]),
     bookings: await one('SELECT COUNT(*) AS n FROM bookings'), upcoming: await one(`SELECT COUNT(*) AS n FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE s.start>$1 AND b.status='confirmed'`, [now]),
-    pending_payments: await one(`SELECT COUNT(*) AS n FROM payments WHERE status='submitted'`)
+    pending_payments: await one(`SELECT COUNT(*) AS n FROM payments WHERE status='submitted'`),
+    active1: await one('SELECT COUNT(*) AS n FROM users WHERE last_seen>$1', [now - DAY]), active7: await one('SELECT COUNT(*) AS n FROM users WHERE last_seen>$1', [now - 7 * DAY]),
+    new1: await one('SELECT COUNT(*) AS n FROM users WHERE created>$1', [now - DAY]), orgs: await one('SELECT COUNT(*) AS n FROM orgs WHERE until>$1', [now]),
+    open_tickets: await one(`SELECT COUNT(*) AS n FROM reports WHERE status IS NULL OR status IN ('open','progress')`),
+    rev_month: await one(`SELECT COALESCE(SUM(amount),0) AS n FROM payments WHERE status='paid' AND kind<>'reward' AND created>$1`, [new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()]),
+    rev_total: await one(`SELECT COALESCE(SUM(amount),0) AS n FROM payments WHERE status='paid' AND kind<>'reward'`),
+    days: await (async () => { const out = []; for (let i = 13; i >= 0; i--) { const a = new Date(); a.setHours(0, 0, 0, 0); const st = a.getTime() - i * DAY; out.push({ d: st, su: await one('SELECT COUNT(*) AS n FROM users WHERE created>=$1 AND created<$2', [st, st + DAY]), rev: await one(`SELECT COALESCE(SUM(amount),0) AS n FROM payments WHERE status='paid' AND kind<>'reward' AND created>=$1 AND created<$2`, [st, st + DAY]), act: await one('SELECT COUNT(*) AS n FROM users WHERE last_seen>=$1 AND last_seen<$2', [st, st + DAY]) }); } return out; })(),
+    langs: (await db.q(`SELECT COALESCE(native,'?') AS l, COUNT(*) AS n FROM users GROUP BY native ORDER BY n DESC LIMIT 8`)).map(r => ({ l: r.l, n: +r.n })),
+    plans: (await db.q(`SELECT COALESCE(plan,'free') AS p, COUNT(*) AS n FROM users WHERE sub_until>$1 GROUP BY plan`, [now])).map(r => ({ p: r.p, n: +r.n }))
   };
 }, 1);
 route('GET', '/api/admin/users', async ({ me, query }) => {
@@ -607,6 +615,11 @@ route('POST', '/api/org/meetings/:id/join', async ({ me, params }) => {
   const rn = meetRoom(mt.id); return { title: mt.title, jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, owner) } };
 }, 1);
 setInterval(async () => { try { const now = Date.now(); const due = await db.q('SELECT * FROM org_meets WHERE reminded=0 AND start<=$1 AND start>$2', [now + 10 * 60e3, now - 30 * 60e3]); for (const mt of due) { await db.q('UPDATE org_meets SET reminded=1 WHERE id=$1', [mt.id]); await meetNotify(mt, '@meet_now ' + mt.title); } } catch (_) {} }, 60e3);
+route('POST', '/api/org/announce', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [403, 'org_owner_only']; const txt = clean(body.text, 300); if (!txt) throw [400, 'empty'];
+  const mt = { id: 'ann', org_id: o.id, title: o.name, start: Date.now() }; for (const u of await orgPeople(o.id)) { await notify(u.id, '📢 ' + o.name + ': ' + txt, '#org'); if (u.email && /@/.test(u.email)) await sendMail(u.email, 'Manabi — ' + o.name, txt); }
+  await audit(me.login, 'org_announce', o.id, { len: txt.length }); return { ok: true };
+}, 1);
 route('GET', '/api/admin/orgs', async ({ me }) => {
   if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
   const os = await db.q('SELECT o.*, u.name AS owner_name, u.login AS owner_login FROM orgs o LEFT JOIN users u ON u.id=o.owner_id ORDER BY o.created DESC LIMIT 500');
