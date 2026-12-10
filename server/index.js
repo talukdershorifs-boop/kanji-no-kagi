@@ -54,10 +54,11 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
   for (const s of T) await db.q(s);
-  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT']]) {
+  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT'], ['users', 'agreed_at BIGINT'], ['users', 'terms_ver TEXT']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
   await loadConfig();
+  const prune = () => db.q('DELETE FROM audit WHERE at<$1', [Date.now() - 365 * DAY]).catch(() => {}); prune(); setInterval(prune, DAY);
   // developer / admin account from environment
   const login = (process.env.DEV_LOGIN || 'developer').toLowerCase(), pw = process.env.DEV_PASSWORD;
   if (pw) {
@@ -92,7 +93,7 @@ const STAFF = ['teacher', 'admin', 'dev'], ADMIN = ['admin', 'dev'];
 function pub(u) {
   if (!u) return null; const _p = { pts: +u.pts || 0, xpt: +u.xpt || 0 }; const now = Date.now();
   const access = STAFF.includes(u.role) || +u.sub_until > now ? 'full' : +u.trial_end > now ? 'trial' : 'expired';
-  return { ..._p, id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, org_id: u.org_id || null, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, photo: u.photo, langs: u.langs, skills: u.skills, price: u.price == null ? null : +u.price, meet: u.meet, access, state: u.state ? safeJson(u.state) : null };
+  return { ..._p, id: u.id, login: u.login, email: u.email, name: u.name, role: u.role, lang: u.lang, native: u.native, plan: u.plan, org_id: u.org_id || null, trial_end: +u.trial_end, sub_until: +u.sub_until, bio: u.bio, photo: u.photo, langs: u.langs, skills: u.skills, price: u.price == null ? null : +u.price, meet: u.meet, terms_ver: u.terms_ver || null, access, state: u.state ? safeJson(u.state) : null };
 }
 const safeJson = s => { try { return JSON.parse(s) } catch (_) { return null } };
 const clean = (s, n = 200) => String(s == null ? '' : s).trim().slice(0, n);
@@ -154,7 +155,7 @@ route('PATCH', '/api/admin/config', async ({ me, body }) => {
     if (k === 'theme') v = ['fuji', 'ai', 'sakura', 'matcha', 'sora'].includes(v) ? v : 'fuji';
     if (k === 'alert') { const old = CFG.alert || {}; const nv = { ...old }; for (const kk of ['tg_token', 'tg_chat']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set') nv[kk] = x.slice(0, 200); } v = nv; }
     if (k === 'ai_keys') { const old = CFG.ai_keys || {}; const nv = { ...old }; for (const kk of ['GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_MODELS', 'AZURE_TTS_KEY', 'AZURE_TTS_REGION', 'AZURE_TTS_VOICE']) { const x = v && typeof v[kk] === 'string' ? v[kk].trim() : ''; if (x === '-') delete nv[kk]; else if (x && x !== 'set' && x !== 'env') nv[kk] = x.slice(0, 300); } v = nv; }
-    if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120) } : {}; }
+    if (k === 'legal') { v = v && typeof v === 'object' ? { name: clean(v.name, 120), rep: clean(v.rep, 80), addr: clean(v.addr, 200), tel: clean(v.tel, 40), mail: clean(v.mail, 120), hours: clean(v.hours, 80), fee: clean(v.fee, 40), invoice: clean(v.invoice, 20), hide: !!v.hide } : {}; }
     if (k === 'pay_methods') { if (!Array.isArray(v)) throw [400, 'bad_methods']; v = v.slice(0, 12).map(m => ({ id: clean(m.id, 20), name: clean(m.name, 60), info: clean(m.info, 1500), on: !!m.on })).filter(m => m.id); }
     await db.q('INSERT INTO config (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = $2', [k, JSON.stringify(v)]);
   }
@@ -180,6 +181,7 @@ route('POST', '/api/signup', async ({ body, ip }) => {
   const login = clean(body.email || body.login, 120).toLowerCase(), pw = String(body.password || '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)) throw [400, 'bad_email'];
   if (pw.length < 8) throw [400, 'short_password'];
+  if (body.agree !== true) throw [400, 'must_agree'];
   if ((await db.q('SELECT id FROM users WHERE login=$1', [login])).length) throw [409, 'exists'];
   const role = body.as === 'teacher' ? 'teacher_pending' : 'student';
   const refc = clean(body.ref, 12).toLowerCase().replace(/[^0-9a-f]/g, ''); let refBy = null;
@@ -188,6 +190,8 @@ route('POST', '/api/signup', async ({ body, ip }) => {
   await db.q('INSERT INTO users (id,login,email,name,pass,role,native,trial_end,sub_until,plan,created,last_seen) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,0,$9,$10,$10)',
     [u.id, u.login, u.email, u.name, u.pass, u.role, u.native, u.trial_end, 'free', Date.now()]);
   if (refBy) await db.q('UPDATE users SET ref_by=$1 WHERE id=$2', [refBy, u.id]);
+  await db.q('UPDATE users SET agreed_at=$1, terms_ver=$2 WHERE id=$3', [Date.now(), clean(body.terms_ver, 20), u.id]);
+  await audit(login, 'agree_terms', clean(body.terms_ver, 20), { minor: !!body.minor });
   const [row] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]);
   return { token: sign({ uid: u.id, tv: 0, exp: Date.now() + 60 * DAY }), user: pub(row) };
 });
@@ -223,6 +227,48 @@ route('PATCH', '/api/me', async ({ me, body }) => {
   const [u] = await db.q('SELECT * FROM users WHERE id=$1', [me.id]); return { user: pub(u), token: newTok };
 }, 1);
 route('POST', '/api/logout_all', async ({ me }) => { const tv = (+me.tv || 0) + 1; await db.q('UPDATE users SET tv=$1 WHERE id=$2', [tv, me.id]); await audit(me.login, 'logout_all', '', {}); return { token: sign({ uid: me.id, tv, exp: Date.now() + 60 * DAY }) }; }, 1);
+/* ---- consent, data export, self-delete, password reset (APPI / launch) ---- */
+route('POST', '/api/me/agree', async ({ me, body }) => { const v = clean(body.ver, 20); await db.q('UPDATE users SET agreed_at=$1, terms_ver=$2 WHERE id=$3', [Date.now(), v, me.id]); await audit(me.login, 'agree_terms', v, {}); return { ok: true }; }, 1);
+route('GET', '/api/me/export', async ({ me }) => {
+  const q = (sql) => db.q(sql, [me.id]).catch(() => []);
+  const [u] = await q('SELECT * FROM users WHERE id=$1'); delete u.pass; delete u.tv;
+  return { exported_at: new Date().toISOString(), user: { ...u, state: safeJson(u.state) }, payments: await q('SELECT id,kind,ref,amount,status,method,created FROM payments WHERE user_id=$1'), bookings: await q('SELECT * FROM bookings WHERE student_id=$1 OR teacher_id=$1'), reports: await q('SELECT id,cat,subject,body,status,reply,created FROM reports WHERE user_id=$1'), notices: await q('SELECT body,link,created FROM notices WHERE user_id=$1'), logins: await db.q(`SELECT at,action,target FROM audit WHERE actor=$1 AND action IN ('login','login_failed','password_change','logout_all','agree_terms')`, [me.login]).catch(() => []) };
+}, 1);
+route('POST', '/api/me/delete', async ({ me, body }) => {
+  if (!checkPw(String(body.password || ''), me.pass)) throw [401, 'wrong_password'];
+  if (me.role === 'dev') throw [400, 'owner_account'];
+  const now = Date.now();
+  const busy = await db.q(`SELECT b.id FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.teacher_id=$1 AND s.start>$2 AND b.status IN ('confirmed','approved','paid','payment_pending')`, [me.id, now]);
+  if (busy.length) throw [400, 'has_classes'];
+  for (const sql of ['DELETE FROM bookings WHERE student_id=$1 AND status NOT IN (\'confirmed\',\'paid\')', 'DELETE FROM slots WHERE teacher_id=$1', 'DELETE FROM notices WHERE user_id=$1', 'DELETE FROM ticket_msgs WHERE user_id=$1', 'DELETE FROM reports WHERE user_id=$1']) await db.q(sql, [me.id]).catch(() => {});
+  await db.q(`UPDATE payments SET user_id=$1 WHERE user_id=$2`, ['deleted:' + me.id.slice(0, 6), me.id]).catch(() => {});
+  await db.q('DELETE FROM users WHERE id=$1', [me.id]);
+  await audit('deleted:' + me.id.slice(0, 6), 'self_delete', '', {}); await db.q(`UPDATE audit SET actor=$1 WHERE actor=$2`, ['deleted:' + me.id.slice(0, 6), me.login]).catch(() => {});
+  return { ok: true };
+}, 1);
+const MAILKEY = () => process.env.RESEND_API_KEY || '', MAILFROM = () => process.env.MAIL_FROM || '';
+async function sendMail(to, subject, text) { if (!MAILKEY() || !MAILFROM()) return false; try { const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + MAILKEY(), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: MAILFROM(), to: [to], subject, text }) }); return r.ok; } catch (_) { return false; } }
+const phash = u => crypto.createHash('sha256').update(String(u.pass)).digest('hex').slice(0, 16);
+route('POST', '/api/forgot', async ({ body, ip }) => {
+  if (limited(ip, 'forgot', 5, 3600e3)) throw [429, 'too_many'];
+  const login = clean(body.login, 120).toLowerCase(), contact = clean(body.contact, 200);
+  const [u] = await db.q('SELECT * FROM users WHERE login=$1 OR email=$1', [login]);
+  if (u && u.email && /@/.test(u.email) && MAILKEY()) {
+    const tok = sign({ rid: u.id, ph: phash(u), exp: Date.now() + 30 * 60e3 });
+    const ok = await sendMail(u.email, 'Manabi — password reset / パスワード再設定', `パスワード再設定はこちら（30分有効）\nReset your password (valid 30 min):\n${APP_URL}#reset=${tok}\n\nIf you did not ask for this, ignore this email.`);
+    if (ok) { await audit(u.login, 'pw_reset_mail', ip, {}); return { ok: true, mode: 'mail' }; }
+  }
+  if (u) { const id = uid(); await db.q('INSERT INTO reports (id,user_id,cat,subject,body,imgs,page,ua,ver,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)', [id, u.id, 'login', 'Password reset request', 'Contact: ' + contact, '[]', 'forgot', '', '', 'open', Date.now()]); const admins = await db.q(`SELECT id FROM users WHERE role IN ('admin','dev') AND active=1`); for (const a of admins) await notify(a.id, '@report ' + u.name + ' — password reset', '#admin'); await alertOwner(`🔑 Password reset request\n👤 ${u.name} (${u.login})\n📞 ${contact}`); }
+  return { ok: true, mode: 'staff' }; // same answer whether or not the account exists
+});
+route('POST', '/api/reset', async ({ body, ip }) => {
+  if (limited(ip, 'reset', 10, 3600e3)) throw [429, 'too_many'];
+  const t = verify(String(body.token || '')); if (!t || !t.rid) throw [400, 'link_expired'];
+  const [u] = await db.q('SELECT * FROM users WHERE id=$1', [t.rid]); if (!u || phash(u) !== t.ph) throw [400, 'link_expired'];
+  const pw = String(body.password || ''); if (pw.length < 8) throw [400, 'short_password'];
+  const tv = (+u.tv || 0) + 1; await db.q('UPDATE users SET pass=$1, tv=$2 WHERE id=$3', [hashPw(pw), tv, u.id]); await audit(u.login, 'password_change', ip, { via: 'reset' });
+  return { token: sign({ uid: u.id, tv, exp: Date.now() + 60 * DAY }), user: pub({ ...u, tv }) };
+});
 route('GET', '/api/me/logins', async ({ me }) => ({ logins: (await db.q(`SELECT at, action, target, detail FROM audit WHERE actor=$1 AND action IN ('login','login_failed','password_change','logout_all') ORDER BY at DESC LIMIT 15`, [me.login])).map(x => ({ at: +x.at, action: x.action, ip: String(x.target || '').replace(/\d+$/, '*'), ua: (safeJson(x.detail) || {}).ua || '' })) }), 1);
 
 route('POST', '/api/subscribe', async ({ me, body }) => {

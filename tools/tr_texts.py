@@ -16,6 +16,10 @@ def walk(x):
 for f in ['life', 'gnotes', 'jftnotes', 'grammar', 'kaiwa', 'jfttopics', 'jft', 'reading', 'vocab', 'jlpt']:
     p = os.path.join(ROOT, 'data', f + '.json')
     if os.path.exists(p): walk(json.load(open(p, encoding='utf-8')))
+lg = os.path.join(ROOT, 'data', 'legal.json')
+if os.path.exists(lg):
+    for d in json.load(open(lg, encoding='utf-8'))['docs']:
+        for o in [d['name']] + [sec['t'] for sec in d['s']] + [it for sec in d['s'] for it in sec['i']]: S.add(o['en'].strip())
 a = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 for m in re.finditer(r"A\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", a):
     s = m.group(2).replace("\\'", "'").strip()
