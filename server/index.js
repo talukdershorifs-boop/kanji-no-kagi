@@ -51,9 +51,13 @@ async function initDb() {
     `CREATE TABLE IF NOT EXISTS media (k TEXT PRIMARY KEY, txt TEXT, img TEXT, mime TEXT, by_name TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS tts_cache (h TEXT PRIMARY KEY, audio TEXT, mime TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS voices (k TEXT PRIMARY KEY, txt TEXT, audio TEXT, mime TEXT, by_id TEXT, by_name TEXT, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS org_meets (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, title TEXT, start BIGINT, dur INTEGER, by_id TEXT, reminded INTEGER DEFAULT 0, created BIGINT)`,
+    `CREATE TABLE IF NOT EXISTS meet_joins (meet_id TEXT, user_id TEXT, at BIGINT, PRIMARY KEY (meet_id, user_id))`,
     `CREATE TABLE IF NOT EXISTS ticket_msgs (id TEXT PRIMARY KEY, report_id TEXT NOT NULL, user_id TEXT, admin INTEGER DEFAULT 0, body TEXT, imgs TEXT, created BIGINT)`,
     `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, cat TEXT, subject TEXT, body TEXT, imgs TEXT, page TEXT, ua TEXT, ver TEXT, status TEXT, reply TEXT, created BIGINT, updated BIGINT)`);
   for (const s of T) await db.q(s);
+  for (const ix of ['users(org_id)', 'users(role)', 'users(last_seen)', 'notices(user_id, created)', 'payments(user_id)', 'payments(status)', 'bookings(student_id)', 'bookings(teacher_id)', 'bookings(slot_id)', 'slots(start)', 'slots(teacher_id)', 'audit(actor, at)', 'audit(at)', 'reports(user_id)', 'ticket_msgs(report_id)', 'org_meets(org_id, start)'])
+    try { await db.q(`CREATE INDEX IF NOT EXISTS ix_${ix.replace(/[^a-z_]/g, '_')} ON ${ix}`); } catch (_) {}
   for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT'], ['users', 'agreed_at BIGINT'], ['users', 'terms_ver TEXT']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
@@ -307,7 +311,7 @@ route('POST', '/api/stripe/webhook', async ({ raw, headers }) => {
   const ev = JSON.parse(raw);
   const o = ev.data.object || {}, m = o.metadata || {};
   // konbini / bank transfer finish later: grant access only once the money is actually paid
-  if ((ev.type === 'checkout.session.completed' && o.payment_status === 'paid') || ev.type === 'checkout.session.async_payment_succeeded') await applyPayment(m.kind, m.ref, m.user);
+  if ((ev.type === 'checkout.session.completed' && o.payment_status === 'paid') || ev.type === 'checkout.session.async_payment_succeeded') { await applyPayment(m.kind, m.ref, m.user); await db.q(`UPDATE payments SET status='paid', method='stripe', updated=$1 WHERE user_id=$2 AND ref=$3 AND status IN ('pending','submitted')`, [Date.now(), m.user, m.ref]).catch(() => {}); }
   return { received: true };
 });
 
@@ -537,6 +541,7 @@ route('POST', '/api/org/buy', async ({ me, body }) => {
     amount = Math.round(add * P.seat * (left / (30 * DAY)) * (1 - tierDisc(+o.seats + add)) / 10) * 10; ref = `${o.id}|add|${add}`; label = `+${add} seats`; }
   else { const q = orgQuote(body.seats, body.months); amount = q.total; ref = `${o.id}|renew|${q.seats}|${q.months}`; label = `${q.seats} seats × ${q.months} months`; }
   const id = uid(); await db.q('INSERT INTO payments (id,user_id,kind,ref,amount,status,created) VALUES ($1,$2,$3,$4,$5,$6,$7)', [id, me.id, 'org', ref, amount, 'pending', Date.now()]);
+  if (STRIPE) return { url: await stripeCheckout({ name: 'Manabi ' + o.name + ' — ' + label, yen: amount, ref, user: me, kind: 'org' }) };
   const admins = await db.q(`SELECT id FROM users WHERE role IN ('admin','dev') AND active=1`); for (const a of admins) await notify(a.id, '@pay_sent ' + o.name + ' · ' + label + ' · ¥' + amount, '#admin');
   return { pid: id, amount, label, methods: (CFG.pay_methods || []).filter(m => m.on) };
 }, 1);
@@ -555,6 +560,57 @@ route('POST', '/api/org/remove', async ({ me, body }) => {
   const o = await myOrg(me); if (!o) throw [404, 'no_org'];
   await db.q(`UPDATE users SET org_id=NULL, sub_until=CASE WHEN plan='org' THEN $1 ELSE sub_until END, plan=CASE WHEN plan='org' THEN 'free' ELSE plan END WHERE id=$2 AND org_id=$3`, [Date.now(), clean(body.user_id, 40), o.id]);
   await audit(me.login, 'org_remove', body.user_id, {}); return { ok: true };
+}, 1);
+/* ---- company workspace: member IDs created by the company, meetings with video + notifications, dashboards ---- */
+async function orgOf(me) { const own = await myOrg(me); if (own) return { o: own, owner: true }; if (!me.org_id) return {}; const [o] = await db.q('SELECT * FROM orgs WHERE id=$1', [me.org_id]); return o ? { o, owner: false } : {}; }
+route('POST', '/api/org/members', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [404, 'no_org']; if (+o.until < Date.now()) throw [400, 'org_expired'];
+  const [{ c }] = await db.q('SELECT COUNT(*) AS c FROM users WHERE org_id=$1', [o.id]); if (+c >= +o.seats) throw [400, 'org_full'];
+  const id0 = clean(body.login, 40).toLowerCase().replace(/[^a-z0-9._@-]/g, ''); const pw = String(body.password || '');
+  if (id0.length < 3 || pw.length < 8) throw [400, 'bad_input'];
+  const login = id0.includes('@') ? id0 : o.code.toLowerCase().slice(0, 6) + '.' + id0;
+  if ((await db.q('SELECT id FROM users WHERE login=$1', [login])).length) throw [409, 'exists'];
+  const id = uid(); await db.q('INSERT INTO users (id,login,email,name,pass,role,trial_end,sub_until,plan,created,org_id,agreed_at,terms_ver) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)', [id, login, login.includes('@') ? login : '', clean(body.name, 80) || id0, hashPw(pw), 'student', Date.now(), +o.until, 'org', Date.now(), o.id, null, null]);
+  await audit(me.login, 'org_member_create', login, {}); return { id, login };
+}, 1);
+route('POST', '/api/org/members/:id/password', async ({ me, params, body }) => {
+  const o = await myOrg(me); if (!o) throw [404, 'no_org']; const pw = String(body.password || ''); if (pw.length < 8) throw [400, 'short_password'];
+  const r = await db.q('SELECT id FROM users WHERE id=$1 AND org_id=$2', [params.id, o.id]); if (!r.length) throw [404, 'not_found'];
+  await db.q('UPDATE users SET pass=$1, tv=COALESCE(tv,0)+1 WHERE id=$2', [hashPw(pw), params.id]); await audit(me.login, 'org_member_pw', params.id, {}); return { ok: true };
+}, 1);
+const meetRoom = id => 'Manabi-meet-' + crypto.createHash('sha256').update('manabi-meet:' + id).digest('hex').slice(0, 16);
+async function orgPeople(oid) { const [o] = await db.q('SELECT owner_id FROM orgs WHERE id=$1', [oid]); const m = await db.q('SELECT id, email, name FROM users WHERE org_id=$1 AND active=1', [oid]); return o ? m.concat((await db.q('SELECT id, email, name FROM users WHERE id=$1', [o.owner_id]))).filter((x, i, a) => a.findIndex(y => y.id === x.id) === i) : m; }
+async function meetNotify(mt, text) { for (const u of await orgPeople(mt.org_id)) { await notify(u.id, text, '#meet-' + mt.id); if (u.email && /@/.test(u.email)) await sendMail(u.email, 'Manabi — ' + mt.title, `${text}\n${new Date(+mt.start).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })} (JST)\n${APP_URL}#meet-${mt.id}`); } }
+route('GET', '/api/org/meetings', async ({ me }) => {
+  const { o, owner } = await orgOf(me); if (!o) return { meetings: [] };
+  const rows = await db.q('SELECT * FROM org_meets WHERE org_id=$1 AND start>$2 ORDER BY start LIMIT 50', [o.id, Date.now() - 7 * DAY]);
+  const js = rows.length ? await db.q(`SELECT meet_id, COUNT(*) AS n FROM meet_joins WHERE meet_id IN (${rows.map((_, i) => '$' + (i + 1)).join(',')}) GROUP BY meet_id`, rows.map(r => r.id)) : [];
+  return { owner, org: o.name, meetings: rows.map(r => ({ id: r.id, title: r.title, start: +r.start, dur: +r.dur, joined: +((js.find(j => j.meet_id === r.id) || {}).n || 0) })) };
+}, 1);
+route('POST', '/api/org/meetings', async ({ me, body }) => {
+  const o = await myOrg(me); if (!o) throw [403, 'org_owner_only'];
+  const start = +body.start, dur = Math.max(10, Math.min(480, Math.round(+body.dur) || 60)), title = clean(body.title, 100) || 'Meeting';
+  if (!start || start < Date.now() - 3600e3) throw [400, 'past'];
+  const mt = { id: uid(), org_id: o.id, title, start, dur };
+  await db.q('INSERT INTO org_meets (id,org_id,title,start,dur,by_id,reminded,created) VALUES ($1,$2,$3,$4,$5,$6,0,$7)', [mt.id, o.id, title, start, dur, me.id, Date.now()]);
+  await meetNotify(mt, '@meet ' + title); await audit(me.login, 'meet_create', mt.id, { title }); return { id: mt.id };
+}, 1);
+route('DELETE', '/api/org/meetings/:id', async ({ me, params }) => { const o = await myOrg(me); if (!o) throw [403, 'org_owner_only']; const [mt] = await db.q('SELECT * FROM org_meets WHERE id=$1 AND org_id=$2', [params.id, o.id]); if (!mt) throw [404, 'not_found']; await db.q('DELETE FROM org_meets WHERE id=$1', [mt.id]); await meetNotify(mt, '@meet_cancel ' + mt.title); return { ok: true }; }, 1);
+route('POST', '/api/org/meetings/:id/join', async ({ me, params }) => {
+  const { o, owner } = await orgOf(me); if (!o) throw [403, 'forbidden'];
+  const [mt] = await db.q('SELECT * FROM org_meets WHERE id=$1 AND org_id=$2', [params.id, o.id]); if (!mt) throw [404, 'not_found'];
+  if (Date.now() < +mt.start - 15 * 60e3) throw [400, 'too_early']; if (Date.now() > +mt.start + (+mt.dur + 60) * 60e3) throw [400, 'ended'];
+  await db.q('INSERT INTO meet_joins (meet_id,user_id,at) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [mt.id, me.id, Date.now()]).catch(() => {});
+  const rn = meetRoom(mt.id); return { title: mt.title, jaas: { domain: '8x8.vc', app: JAAS_APP, roomName: `${JAAS_APP}/${rn}`, jwt: jaasJwt(me, owner) } };
+}, 1);
+setInterval(async () => { try { const now = Date.now(); const due = await db.q('SELECT * FROM org_meets WHERE reminded=0 AND start<=$1 AND start>$2', [now + 10 * 60e3, now - 30 * 60e3]); for (const mt of due) { await db.q('UPDATE org_meets SET reminded=1 WHERE id=$1', [mt.id]); await meetNotify(mt, '@meet_now ' + mt.title); } } catch (_) {} }, 60e3);
+route('GET', '/api/admin/orgs', async ({ me }) => {
+  if (!ADMIN.includes(me.role)) throw [403, 'forbidden'];
+  const os = await db.q('SELECT o.*, u.name AS owner_name, u.login AS owner_login FROM orgs o LEFT JOIN users u ON u.id=o.owner_id ORDER BY o.created DESC LIMIT 500');
+  const out = [];
+  for (const o of os) { const [{ n }] = await db.q('SELECT COUNT(*) AS n FROM users WHERE org_id=$1', [o.id]); const [{ a }] = await db.q('SELECT COUNT(*) AS a FROM users WHERE org_id=$1 AND last_seen>$2', [o.id, Date.now() - 7 * DAY]); const [{ m }] = await db.q('SELECT COUNT(*) AS m FROM org_meets WHERE org_id=$1', [o.id]);
+    out.push({ id: o.id, name: o.name, owner: o.owner_name, owner_login: o.owner_login, seats: +o.seats, used: +n, active7: +a, meetings: +m, until: +o.until }); }
+  return { orgs: out };
 }, 1);
 /* ---------------- support reports (user -> admin) ---------------- */
 const TG = () => ({ token: process.env.TELEGRAM_BOT_TOKEN || (CFG.alert || {}).tg_token || '', chat: process.env.TELEGRAM_CHAT_ID || (CFG.alert || {}).tg_chat || '' });
