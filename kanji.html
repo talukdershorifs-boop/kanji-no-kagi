@@ -5,13 +5,13 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>漢字の鍵 অ্যাপ</title>
+<title>漢字マスター — Manabi</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="漢字の鍵">
-<meta name="theme-color" content="#0B4A33">
+<meta name="apple-mobile-web-app-title" content="Manabi 漢字">
+<meta name="theme-color" content="#1C2E5E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@900&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -20,12 +20,12 @@
    PICTURE: the big flip card with the kanji, as the first thing on screen
    COLOUR and TYPE: deep teal ground, amber key accent, level colours; Noto Serif JP for kanji, Hind Siliguri for Bengali
    LAYOUT: top tab bar, one main card column, progress strip */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0f1d22);--card:light-dark(#ffffff,#18292f);--ink:light-dark(#14262c,#e8f1f3);--mute:light-dark(#5b6d73,#9fb3b9);--line:light-dark(#d5e0e3,#2a3f46);--teal:#312E81;--amber:#f2a71b;--red:#d64535;--green:#2e9e44;--N5:#2e9e44;--N4:#0b8a8a;--N3:#1f6fc5;--N2:#7b3fb5;--N1:#c62828}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0f1d22);--card:light-dark(#ffffff,#18292f);--ink:light-dark(#14262c,#e8f1f3);--mute:light-dark(#5b6d73,#9fb3b9);--line:light-dark(#d5e0e3,#2a3f46);--teal:#1C2E5E;--amber:#f2a71b;--red:#d64535;--green:#2e9e44;--N5:#2e9e44;--N4:#0b8a8a;--N3:#1f6fc5;--N2:#7b3fb5;--N1:#c62828}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri','Noto Sans JP',sans-serif;overflow-x:clip}
 .jp{font-family:'Noto Sans JP',sans-serif}
-header{background:var(--teal);color:#fff;padding:12px max(4vw,14px) 0}
+header{background:linear-gradient(160deg,#1C2E5E,#2C4A8A 70%,#C2477A);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(4vw,14px) 0;position:relative;overflow:hidden}header:after{content:'🌸';position:absolute;right:-6px;top:-10px;font-size:70px;opacity:.15;pointer-events:none}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-family:'Noto Serif JP',serif;font-size:28px;color:var(--amber);line-height:1}
 .sub{font-size:14px;opacity:.85}
@@ -156,7 +156,7 @@ canvas.bd.bad{border-color:#d64535!important;animation:shake .4s}canvas.bd.good{
 </head>
 <body>
 <header>
- <div class="top"><span class="logo">漢字の鍵</span><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"><option value="bn">বাংলা</option><option value="en">English</option><option value="id">Indonesia</option></select><span class="sub">কাঞ্জির চাবি — কার্ড • লেখা • খেলা • কুইজ • স্কোর</span>
+ <div class="top"><a href="./" style="display:flex;align-items:center;gap:8px;text-decoration:none"><span style="background:#fff;color:#1C2E5E;border-radius:10px;padding:4px 8px;font:800 13px sans-serif">‹ Manabi</span><span class="logo">漢字マスター</span></a><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"><option value="bn">বাংলা</option><option value="en">English</option><option value="id">Indonesia</option></select><span class="sub">কাঞ্জির চাবি — কার্ড • লেখা • খেলা • কুইজ • স্কোর</span>
   <div class="stats"><div><b id="sDue">0</b>আজ বাকি</div><div><b id="sLearn">0</b>শেখা</div><div><b id="sMaster">0</b>পাকা</div><div><b id="sStreak">0</b>দিন টানা</div><div><b id="sXp">0</b>XP</div></div></div>
  <nav id="nav"><a href="./" title="Manabi">🏠</a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
 </header>
@@ -168,7 +168,7 @@ const DATA = {"items":[{"k":"一","lv":"N5","on":"いち","kun":"ひと(つ)","m
 {
 
 /* ---------- i18n ---------- */
-let LANG='bn';try{LANG=localStorage.getItem('kagi_lang')||(((navigator.language||'')+'').startsWith('id')?'id':'bn')}catch(e){}
+let LANG='bn';try{LANG=localStorage.getItem('kagi_lang')||(function(){try{var l=JSON.parse(localStorage.getItem('ng_lang')||'null');return l==='bn'||l==='id'?l:l?'en':null}catch(e){return null}})()||(((navigator.language||'')+'').startsWith('id')?'id':'bn')}catch(e){}
 const LI=LANG==='en'?0:LANG==='id'?1:-1;document.documentElement.lang=LANG;
 DATA.fams.forEach(f=>{f.rad=f.on.startsWith('অর্থ')});
 if(LI>=0){const T=DATA.tr,tk=k=>(T.k[k]||[])[LI],tw=w=>(T.w[w]||[])[LI];const strip=s=>s.replace(/[ঀ-৿]+/g,'').replace(/\s+/g,' ').trim();
@@ -258,7 +258,7 @@ function grade(k,g){const c=card(k),t=today();if(!c.first)c.first=t;c.seen++;
  if(g===1){c.wrong++;c.b=1;c.due=t;sess.list.push(sess.list.shift())}
  else{if(g===2)c.b=Math.max(1,c.b);else c.b=Math.min(6,c.b+1);c.due=addDays(t,g===2?1:IV[c.b]);sess.list.shift();sess.done++}
  addXp(g===3?2:1);markDay(1);if(sess.list.length===0)mission('cards');save();vToday()}
-function settingsHTML(){return `<div class="panel"><h2>সেটিং</h2><div class="row" style="margin-bottom:8px"><button data-say="こんにちは。漢字の鍵へようこそ">🔊 শব্দ পরীক্ষা</button><span class="muted">শব্দ না এলে: আইফোনের পাশের সাইলেন্ট সুইচ বন্ধ করুন, ভলিউম বাড়ান।</span></div><div class="row"><label>প্রতিদিন নতুন কার্ড <select id="npd">${[5,10,15,20,30,50].map(n=>`<option ${n===S.newPerDay?'selected':''}>${n}</option>`).join('')}</select></label><label>শেখার ক্রম <select id="ord"><option value="level" ${S.order==='level'?'selected':''}>লেভেল (N5→N1)</option><option value="family" ${S.order==='family'?'selected':''}>পরিবার ধরে (বইয়ের মতো)</option></select></label></div></div>`}
+function settingsHTML(){return `<div class="panel"><h2>সেটিং</h2><div class="row" style="margin-bottom:8px"><button data-say="こんにちは。漢字マスターへようこそ">🔊 শব্দ পরীক্ষা</button><span class="muted">শব্দ না এলে: আইফোনের পাশের সাইলেন্ট সুইচ বন্ধ করুন, ভলিউম বাড়ান।</span></div><div class="row"><label>প্রতিদিন নতুন কার্ড <select id="npd">${[5,10,15,20,30,50].map(n=>`<option ${n===S.newPerDay?'selected':''}>${n}</option>`).join('')}</select></label><label>শেখার ক্রম <select id="ord"><option value="level" ${S.order==='level'?'selected':''}>লেভেল (N5→N1)</option><option value="family" ${S.order==='family'?'selected':''}>পরিবার ধরে (বইয়ের মতো)</option></select></label></div></div>`}
 function bindSettings(){const a=document.getElementById('npd'),b=document.getElementById('ord');if(a)a.onchange=()=>{S.newPerDay=+a.value;save();sess=null;updStats()};if(b)b.onchange=()=>{S.order=b.value;save();sess=null;updStats()}}
 
 /* quiz engine */
