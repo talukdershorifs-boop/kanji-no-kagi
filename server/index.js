@@ -305,7 +305,9 @@ route('POST', '/api/notices/read', async ({ me }) => { await db.q('UPDATE notice
 route('POST', '/api/stripe/webhook', async ({ raw, headers }) => {
   if (!stripeVerify(raw, headers['stripe-signature'])) throw [400, 'bad_signature'];
   const ev = JSON.parse(raw);
-  if (ev.type === 'checkout.session.completed') { const m = ev.data.object.metadata || {}; await applyPayment(m.kind, m.ref, m.user); }
+  const o = ev.data.object || {}, m = o.metadata || {};
+  // konbini / bank transfer finish later: grant access only once the money is actually paid
+  if ((ev.type === 'checkout.session.completed' && o.payment_status === 'paid') || ev.type === 'checkout.session.async_payment_succeeded') await applyPayment(m.kind, m.ref, m.user);
   return { received: true };
 });
 
