@@ -22,6 +22,7 @@ jobs:
         lang: [hi, ur, ne, si, zh, zt, ko, mn, vi, id, fil, th, ms, my, km, lo, uz, kk, fr, de, es, it, pt, ru, ar, fa, tr, sw, ta, te]
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - uses: actions/cache@v4
@@ -37,4 +38,7 @@ jobs:
           git add data/tr/${{ matrix.lang }}.json data/tr/.${{ matrix.lang }}.redo 2>/dev/null || git add data/tr/${{ matrix.lang }}.json
           git diff --cached --quiet && exit 0
           git commit -q -m "translate: ${{ matrix.lang }} [skip render]"
-          for i in 1 2 3 4 5 6; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 20 + 5)); done
+          ok=0; for i in 1 2 3 4 5 6 7 8; do
+            if git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5)); done
+          [ $ok = 1 ] || { echo "push failed"; exit 1; }
