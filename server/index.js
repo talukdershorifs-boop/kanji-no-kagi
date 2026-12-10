@@ -58,7 +58,7 @@ async function initDb() {
   for (const s of T) await db.q(s);
   for (const ix of ['users(org_id)', 'users(role)', 'users(last_seen)', 'notices(user_id, created)', 'payments(user_id)', 'payments(status)', 'bookings(student_id)', 'bookings(teacher_id)', 'bookings(slot_id)', 'slots(start)', 'slots(teacher_id)', 'audit(actor, at)', 'audit(at)', 'reports(user_id)', 'ticket_msgs(report_id)', 'org_meets(org_id, start)'])
     try { await db.q(`CREATE INDEX IF NOT EXISTS ix_${ix.replace(/[^a-z_]/g, '_')} ON ${ix}`); } catch (_) {}
-  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT'], ['users', 'agreed_at BIGINT'], ['users', 'terms_ver TEXT']]) {
+  for (const [t, c] of [['users', 'photo TEXT'], ['users', 'langs TEXT'], ['users', 'skills TEXT'], ['users', 'price INTEGER'], ['users', 'meet TEXT'], ['slots', 'meet TEXT'], ['bookings', 'tnote TEXT'], ['bookings', 'reason TEXT'], ['slots', 'platform TEXT'], ['slots', 'materials TEXT'], ['slots', 'descr TEXT'], ['bookings', 'attended BIGINT'], ['bookings', 'tjoined BIGINT'], ['payments', 'method TEXT'], ['payments', 'txn TEXT'], ['payments', 'note TEXT'], ['payments', 'updated BIGINT'], ['users', 'tv INTEGER DEFAULT 0'], ['users', 'xpt BIGINT DEFAULT 0'], ['users', 'pts BIGINT DEFAULT 0'], ['users', 'pday TEXT'], ['users', 'pday_xp INTEGER DEFAULT 0'], ['users', 'ref_by TEXT'], ['users', 'ref_paid INTEGER DEFAULT 0'], ['users', 'bday TEXT'], ['users', 'bstreak INTEGER DEFAULT 0'], ['users', 'org_id TEXT'], ['users', 'agreed_at BIGINT'], ['users', 'job_title TEXT'], ['users', 'terms_ver TEXT']]) {
     try { await db.q(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch (_) { /* already exists */ }
   }
   await loadConfig();
@@ -186,6 +186,7 @@ route('POST', '/api/signup', async ({ body, ip }) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)) throw [400, 'bad_email'];
   if (pw.length < 8) throw [400, 'short_password'];
   if (body.agree !== true) throw [400, 'must_agree'];
+  if (body.as === 'company' && !clean(body.org_name, 80)) throw [400, 'name'];
   if ((await db.q('SELECT id FROM users WHERE login=$1', [login])).length) throw [409, 'exists'];
   const role = body.as === 'teacher' ? 'teacher_pending' : 'student';
   const refc = clean(body.ref, 12).toLowerCase().replace(/[^0-9a-f]/g, ''); let refBy = null;
@@ -196,13 +197,15 @@ route('POST', '/api/signup', async ({ body, ip }) => {
   if (refBy) await db.q('UPDATE users SET ref_by=$1 WHERE id=$2', [refBy, u.id]);
   await db.q('UPDATE users SET agreed_at=$1, terms_ver=$2 WHERE id=$3', [Date.now(), clean(body.terms_ver, 20), u.id]);
   await audit(login, 'agree_terms', clean(body.terms_ver, 20), { minor: !!body.minor });
+  if (body.as === 'company') { const oid = uid(), code = crypto.randomBytes(5).toString('hex').toUpperCase(); await db.q('INSERT INTO orgs (id,name,owner_id,seats,until,code,created) VALUES ($1,$2,$3,0,0,$4,$5)', [oid, clean(body.org_name, 80), u.id, code, Date.now()]); await db.q('UPDATE users SET job_title=$1 WHERE id=$2', [clean(body.job_title, 40), u.id]); await audit(login, 'org_create', oid, { name: clean(body.org_name, 80) }); }
   const [row] = await db.q('SELECT * FROM users WHERE id=$1', [u.id]);
   return { token: sign({ uid: u.id, tv: 0, exp: Date.now() + 60 * DAY }), user: pub(row) };
 });
 const FAILS = new Map();
 route('POST', '/api/login', async ({ body, ip, ua }) => {
   if (limited(ip, 'login', 30)) throw [429, 'too_many'];
-  const login = clean(body.login || body.email, 120).toLowerCase();
+  const oc = clean(body.org_code, 20).toLowerCase().replace(/[^0-9a-f]/g, ''); const raw = clean(body.login || body.email, 120).toLowerCase();
+  const login = oc && !raw.includes('@') && !raw.includes('.') ? oc.slice(0, 6) + '.' + raw : raw;
   const [u] = await db.q('SELECT * FROM users WHERE login=$1', [login]);
   const lk = FAILS.get(login) || []; const recent = lk.filter(t => Date.now() - t < 15 * 60e3);
   if (recent.length >= 10) throw [429, 'locked'];

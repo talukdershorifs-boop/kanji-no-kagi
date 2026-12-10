@@ -156,9 +156,9 @@ canvas.bd.bad{border-color:#d64535!important;animation:shake .4s}canvas.bd.good{
 </head>
 <body>
 <header>
- <div class="top"><a href="./" style="display:flex;align-items:center;gap:8px;text-decoration:none"><span style="background:#fff;color:#1C2E5E;border-radius:10px;padding:4px 8px;font:800 13px sans-serif">‹ Manabi</span><span class="logo">漢字マスター</span></a><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"><option value="bn">বাংলা</option><option value="en">English</option><option value="id">Indonesia</option></select><span class="sub">কাঞ্জির চাবি — কার্ড • লেখা • খেলা • কুইজ • স্কোর</span>
-  <div class="stats"><div><b id="sDue">0</b>আজ বাকি</div><div><b id="sLearn">0</b>শেখা</div><div><b id="sMaster">0</b>পাকা</div><div><b id="sStreak">0</b>দিন টানা</div><div><b id="sXp">0</b>XP</div></div></div>
- <nav id="nav"><a href="./" title="Manabi">🏠</a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
+ <div class="top"><a href="./" style="display:flex;align-items:center;gap:8px;text-decoration:none"><span style="background:#fff;color:#1C2E5E;border-radius:10px;padding:4px 8px;font:800 13px sans-serif">‹ Manabi</span><span class="logo">漢字マスター</span></a><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"><option value="bn">বাংলা</option><option value="en">English</option><option value="id">Indonesia</option></select>
+  <div class="stats" style="display:none"><div><b id="sDue">0</b>আজ বাকি</div><div><b id="sLearn">0</b>শেখা</div><div><b id="sMaster">0</b>পাকা</div><div><b id="sStreak">0</b>দিন টানা</div><div><b id="sXp">0</b>XP</div></div></div>
+ <nav id="nav"><a href="#home">🏯 <span class="kh">কাঞ্জি হোম</span></a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
 </header>
 <main id="view"></main>
 <div class="toast" id="toast"></div>
@@ -532,7 +532,7 @@ function openK(k){const x=BY[k];if(!x)return;const bmk=!!(S.bm||{})[k];
  document.getElementById('mfoc').onclick=()=>{S.focus=[k,...S.focus.filter(z=>z!==k)];if(S.cards[k]&&S.cards[k].b>0){S.cards[k].due=today()}save();sess=null;toast('আজকের কার্ডে যোগ হলো')};
  
  const nt=document.getElementById('mnote');let nT;nt.oninput=()=>{clearTimeout(nT);nT=setTimeout(()=>{S.notes=S.notes||{};S.notes[k]=nt.value;save()},600)}}
-document.addEventListener('click',e=>{const sa=e.target.closest('[data-say]');if(sa&&!(sa.querySelector('button')&&!e.target.closest('button'))){say(sa.dataset.say)}const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===(location.hash||'#today')){e.preventDefault();sess=sess;route();return}const t=e.target.closest('[data-open]');if(!t)return;e.stopPropagation();const xo=BY[t.dataset.open];if(xo){const w0=xo.w[0];say(w0?w0[1]:(xo.kun!=='—'?xo.kun.replace(/[()（）]/g,''):xo.on))}openK(t.dataset.open)},true);
+document.addEventListener('click',e=>{const sa=e.target.closest('[data-say]');if(sa&&!(sa.querySelector('button')&&!e.target.closest('button'))){say(sa.dataset.say)}const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===(location.hash||'#home')){e.preventDefault();sess=sess;route();return}const t=e.target.closest('[data-open]');if(!t)return;e.stopPropagation();const xo=BY[t.dataset.open];if(xo){const w0=xo.w[0];say(w0?w0[1]:(xo.kun!=='—'?xo.kun.replace(/[()（）]/g,''):xo.on))}openK(t.dataset.open)},true);
 
 /* ---------- writing drill ---------- */
 let W=null;
@@ -595,9 +595,24 @@ function vLearn(){const sub=location.hash.split('-')[1]||'web';
  view.innerHTML=tabs+DATA.web.map(w=>`<div class="panel"><div class="row"><span class="webk">${esc(w.k)}</span><div><div class="jp">${esc(w.r)}</div><div class="muted">${bn(w.w.length)}টি শব্দ — চাপ দিলে শুনবে</div></div></div><div class="wg">${w.w.map(x=>`<div data-say="${esc(x[1])}"><span class="r">${esc(x[1])}</span><span class="j">${esc(x[0])}</span>${esc(x[2])}</div>`).join('')}</div></div>`).join('');
  view.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say))}
 
-function route(){const h=(location.hash||'#today').slice(1);const base=h.split('-')[0];
+
+function vKHome(){const P=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;const vals=Object.values(S.cards||{});const learned=vals.filter(c=>c.b>0).length,master=vals.filter(c=>c.b>=4).length,q=queue(),due=q.due.length;
+ const T=[['#today','🃏',P('আজকের কার্ড','Today’s cards','Kartu hari ini'),P('প্রতিদিন কয়েকটা নতুন কাঞ্জি আর পুরনোগুলোর রিভিশন','A few new kanji plus review each day','Beberapa kanji baru + ulangan setiap hari'),'#F59E0B'],
+ ['#learn','📚',P('ধাপে ধাপে শেখো','Learn step by step','Belajar bertahap'),P('N5 থেকে N1 লেভেল অনুযায়ী','By JLPT level N5→N1','Per level N5→N1'),'#2563EB'],
+ ['#write','✍️',P('লেখা অনুশীলন','Writing practice','Latihan menulis'),P('আঙুল দিয়ে লিখে স্ট্রোক অর্ডার শেখো','Trace with your finger, learn stroke order','Tulis dengan jari, urutan goresan'),'#16A34A'],
+ ['#games','🎮',P('খেলা','Games','Permainan'),P('মজার খেলায় মুখস্থ','Memorise through games','Hafal lewat permainan'),'#DB2777'],
+ ['#quiz','✏️',P('কুইজ','Quiz','Kuis'),P('অর্থ ও উচ্চারণ যাচাই','Check meanings & readings','Uji arti & bacaan'),'#7C3AED'],
+ ['#test','🏆',P('লেভেল টেস্ট','Level test','Tes level'),P('নিজের লেভেল জানো','Find your level','Ketahui levelmu'),'#B45309'],
+ ['#ladder','🪜',P('কাঞ্জির সিঁড়ি','Kanji ladder','Tangga kanji'),P('সহজ থেকে কঠিন ক্রমে','Easy to hard, one by one','Dari mudah ke sulit'),'#0891B2'],
+ ['#families','🔑',P('কাঞ্জি পরিবার','Kanji families','Keluarga kanji'),P('একই অংশের কাঞ্জি একসাথে','Kanji that share a part','Kanji dengan bagian sama'),'#0F766E'],
+ ['#all','📖',P('সব কাঞ্জি','All kanji','Semua kanji'),P('খুঁজুন ও দেখুন','Search and browse','Cari & lihat'),'#475569'],
+ ['#progress','📈',P('আমার অগ্রগতি','My progress','Kemajuanku'),P('কতটা শিখেছি','What I have learned','Yang sudah dipelajari'),'#1C2E5E']];
+ document.getElementById('view').innerHTML=`<a href="./" style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1C2E5E,#2C4A8A);color:#fff;border-radius:18px;padding:14px 16px;text-decoration:none;margin-bottom:12px;box-shadow:0 8px 20px rgba(28,46,94,.25)"><span style="font-size:30px">🏠</span><span style="flex:1"><b style="font-size:17px">${P('Manabi হোমে ফিরুন','Back to Manabi home','Kembali ke beranda Manabi')}</b><br><small style="opacity:.85">JLPT · JFT · ${P('জীবন গাইড','Life guide','Panduan hidup')} · ${P('লাইভ ক্লাস','Live classes','Kelas live')}</small></span><span style="font-size:22px">›</span></a>
+ <div class="panel" style="display:flex;gap:12px;justify-content:space-around;text-align:center"><div><b style="font-size:26px;color:#16A34A">${learned}</b><div class="muted">${P('শিখেছি','Learned','Dipelajari')}</div></div><div><b style="font-size:26px;color:#2563EB">${master}</b><div class="muted">${P('পাকা হয়েছে','Mastered','Dikuasai')}</div></div><div><b style="font-size:26px;color:#F59E0B">${due}</b><div class="muted">${P('রিভিশন বাকি','To review','Perlu diulang')}</div></div><div><b style="font-size:26px;color:#DB2777">${S.xp||0}</b><div class="muted">XP</div></div></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${T.map(x=>`<a href="${x[0]}" style="display:flex;flex-direction:column;gap:4px;background:${x[4]};color:#fff;border-radius:18px;padding:14px;text-decoration:none;min-height:120px;box-shadow:0 6px 16px rgba(0,0,0,.15)"><span style="font-size:30px">${x[1]}</span><b style="font-size:16px">${x[2]}</b><small style="opacity:.9;line-height:1.35">${x[3]}</small></a>`).join('')}</div>`}
+function route(){const h=(location.hash||'#home').slice(1);const base=h.split('-')[0];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+base));
- if(base==='write')vWrite();else if(base==='ladder')vLadder();else if(base==='all')vAll();else if(base==='quiz')vQuiz();else if(base==='games')vGames();else if(base==='learn')vLearn();else if(base==='test')vTest();else if(base==='families')vFam();else if(base==='progress')vProg();else vToday();updStats()}
+ if(base==='write')vWrite();else if(base==='ladder')vLadder();else if(base==='all')vAll();else if(base==='quiz')vQuiz();else if(base==='games')vGames();else if(base==='learn')vLearn();else if(base==='test')vTest();else if(base==='families')vFam();else if(base==='progress')vProg();else if(base==='today')vToday();else vKHome();updStats();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
