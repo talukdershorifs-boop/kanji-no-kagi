@@ -1,0 +1,10 @@
+# Manabi — まなび日本語アカデミー
+
+> Japanese-learning app for people living and working in Japan, taught in 33 languages. JLPT N5–N1, JFT-Basic, kaigo (care work) Japanese, 13,108 kanji with stroke order, life-in-Japan guide, native voices, live classes.
+
+## Main pages
+- [App home](https://talukdershorifs-boop.github.io/kanji-no-kagi/): courses, JLPT/JFT practice, life guide, plans
+- [Kanji master](https://talukdershorifs-boop.github.io/kanji-no-kagi/kanji.html): kanji reels, stroke order, quizzes by JLPT level
+
+## Notes
+- Paid content requires an account. Personal data is handled under Japan's APPI; see the in-app privacy policy.

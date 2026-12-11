@@ -4,3 +4,11 @@ node_modules/
 deploy/home-windows/.env
 deploy/home-windows/backups/
 __pycache__/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+server/.env
+.DS_Store
+dist/

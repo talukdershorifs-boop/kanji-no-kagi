@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /server/
+Disallow: /deploy/
+Disallow: /tools/
+Sitemap: https://talukdershorifs-boop.github.io/kanji-no-kagi/sitemap.xml

@@ -904,7 +904,7 @@ route('POST', '/api/admin/restore', async ({ me, body }) => {
 }, 1);
 /* ---------------- server ---------------- */
 const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://talukdershorifs-boop.github.io,http://localhost:8765,http://127.0.0.1:8765,http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean);
-const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cache-Control': 'no-store' };
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'cross-origin', 'X-Permitted-Cross-Domain-Policies': 'none' };
 const corsFor = o => ({ 'Access-Control-Allow-Origin': ORIGINS.includes('*') ? '*' : ORIGINS.includes(o) ? o : ORIGINS[0], Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS' });
 const server = http.createServer(async (req, res) => {
   const CORS = corsFor(req.headers.origin || '');
