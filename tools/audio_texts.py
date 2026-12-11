@@ -38,5 +38,24 @@ for x in ['春日部つむぎ', '四国めたん', '青山龍星', 'ずんだも
     add('こんにちは。わたしは' + x + 'です。いっしょに日本語を勉強しましょう。', 'こんにちは。わたしは' + {'春日部つむぎ': 'かすかべつむぎ', '四国めたん': 'しこくめたん', '青山龍星': 'あおやまりゅうせい', 'ずんだもん': 'ずんだもん'}[x] + 'です。いっしょににほんごをべんきょうしましょう。')
 add('ゆっくり話します。', 'ゆっくりはなします。')
 add('こんにちは。介護の仕事を頑張りましょう。', 'こんにちは。かいごのしごとをがんばりましょう。')
+# kanji reels (kanji.html DATA + all.json JLPT kanji readings)
+def rclean(t): return re.sub(r'[～〜.・\-]', '', plain(str(t or ''))).strip()
+try:
+    kh = open(os.path.join(os.path.dirname(ROOT), 'kanji.html'), encoding='utf-8').read()
+    i = kh.index('const DATA = ') + len('const DATA = ')
+    KD, _ = json.JSONDecoder().raw_decode(kh[i:])
+    have = set()
+    for it in KD['items']:
+        have.add(it['k'])
+        for w in it.get('w', []):
+            if len(w) > 1 and rclean(w[1]): add(rclean(w[1]))
+        for e in it.get('ex', [])[:1]:
+            if len(e) > 1 and rclean(e[1]): add(rclean(e[1]))
+    for r in json.load(open(os.path.join(os.path.dirname(ROOT), 'all.json'), encoding='utf-8')):
+        if r[1] in (1, 2, 3, 4, 5) and r[0] not in have:
+            rd = re.split(r'[・、,\s]', (r[5] or r[4] or '').replace('.', ''))[0]
+            if rclean(rd): add(rclean(rd))
+except Exception as ex:
+    sys.stderr.write('kanji reel texts skipped: %s\n' % ex)
 if __name__ == '__main__':
     json.dump(out, sys.stdout, ensure_ascii=False)
