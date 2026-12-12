@@ -267,6 +267,22 @@ img{-webkit-user-drag:none}
 @media(prefers-reduced-motion:reduce){.lx .rv{opacity:1;transform:none;transition:none}}
 html.store [data-buy],html.store [data-pay],html.store [data-pay2],html.store [data-pp],html.store .paybadges{display:none!important}
 .lifebn{background:radial-gradient(260px 140px at 100% 0,rgba(var(--acr),.16),transparent 70%),var(--sf)!important;border:1px solid rgba(var(--acr),.35)!important;color:var(--ink)!important}.lifebn .chip.red{background:var(--ac)!important;color:#fff!important}
+/* header polish (mobile) */
+header.top .in{gap:8px}
+header.top .in>div:nth-child(2){min-width:0;flex:0 1 auto;display:flex;flex-direction:column;line-height:1.15}
+header.top .brandn{font-size:18px;white-space:nowrap}
+header.top .brandj{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.85}
+header.top .planpill{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;height:34px;min-height:34px;padding:0 11px!important;border-radius:99px;white-space:nowrap;flex:none;font-size:12.5px;line-height:1;width:auto!important;overflow:visible}
+header.top .bell{width:36px!important;height:36px!important;min-height:36px!important;min-width:36px;padding:0!important;display:grid!important;place-items:center;border-radius:50%!important;flex:none;font-size:17px;line-height:1;position:relative}
+header.top .langbtn{height:36px;min-height:36px;padding:0 11px 0 8px}
+@media(max-width:400px){header.top .brandj{display:none}header.top .planpill{padding:0 9px!important;font-size:12px}header.top .in{gap:6px}}
+header.top .langbtn{position:static!important;top:auto!important;right:auto!important}
+header.top .in>div:nth-child(2){flex:1 1 auto;overflow:hidden}
+header.top .brandn{display:block;overflow:hidden;text-overflow:ellipsis}
+header.top .sp{flex:0 0 0!important;width:0}
+@media(max-width:400px){header.top .planpill{font-size:11px!important;padding:0 8px!important}header.top .bell{width:34px!important;height:34px!important;min-width:34px;font-size:16px}header.top .langbtn{padding:0 8px 0 6px;font-size:12.5px}}
+@media(max-width:1019px){nav.tab a{flex:1 1 0;min-width:0!important;padding:4px 2px!important}nav.tab a span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav.tab a span:not(.j){font-size:9.5px;opacity:.85}nav.tab a span.j{font-size:10px;letter-spacing:-.02em}}
+@media(max-width:350px){header.top .in>div:nth-child(2){display:none!important}}
 </style>
 </head>
 <body>
@@ -284,7 +300,12 @@ const LOGO='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="tru
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let TOKEN=ls.get('ng_token',null),ME=ls.get('ng_me',null),CFG=ls.get('ng_cfg',{});
 let S=ls.get('ng_state',{});S.book=S.book||{};S.st=S.st||{run:0,day:'',today:0,quiz:0,ok:0};S.wrong=S.wrong||{};S.qb=S.qb||{};
-let LANG=ls.get('ng_lang',null)||(ME&&ME.lang)||(()=>{const n=(navigator.language||'en').toLowerCase();if(n.startsWith('zh'))return /tw|hk|hant/.test(n)?'zt':'zh';const b=n.split('-')[0];return LN[b]?b:(b==='tl'?'fil':'en')})();
+let LANG=ls.get('ng_lang',null)||(ME&&ME.lang)||(()=>{const map=n=>{n=(n||'').toLowerCase();if(n.startsWith('zh'))return /tw|hk|hant/.test(n)?'zt':'zh';const b=n.split('-')[0];return b==='tl'?'fil':(LN[b]?b:null)};
+ const ls0=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']).map(map).filter(Boolean);
+ const own=ls0.find(c=>c!=='en'&&c!=='ja');if(own)return own;
+ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ const TZ={'Asia/Dhaka':'bn','Asia/Jakarta':'id','Asia/Makassar':'id','Asia/Jayapura':'id','Asia/Pontianak':'id','Asia/Kathmandu':'ne','Asia/Katmandu':'ne','Asia/Ho_Chi_Minh':'vi','Asia/Saigon':'vi','Asia/Yangon':'my','Asia/Rangoon':'my','Asia/Manila':'fil','Asia/Bangkok':'th','Asia/Colombo':'si','Asia/Karachi':'ur','Asia/Kolkata':'hi','Asia/Calcutta':'hi','Asia/Ulaanbaatar':'mn','Asia/Phnom_Penh':'km','Asia/Vientiane':'lo','Asia/Tashkent':'uz','Asia/Samarkand':'uz','Asia/Almaty':'kk','Asia/Kuala_Lumpur':'ms','Asia/Seoul':'ko','Asia/Shanghai':'zh','Asia/Taipei':'zt','Asia/Hong_Kong':'zt','Asia/Tehran':'fa','Europe/Istanbul':'tr','Africa/Nairobi':'sw','Africa/Dar_es_Salaam':'sw','Asia/Riyadh':'ar','Asia/Dubai':'ar','Africa/Cairo':'ar','Europe/Moscow':'ru','Europe/Paris':'fr','Europe/Berlin':'de','Europe/Madrid':'es','Europe/Rome':'it','America/Sao_Paulo':'pt','Europe/Lisbon':'pt'};
+ if(TZ[tz]&&LN[TZ[tz]])return TZ[tz];return ls0[0]||'en'})();
 let I18={s:{}};
 try{const sp=new URLSearchParams(location.search);const rf=sp.get('ref');if(rf)localStorage.setItem('ng_ref',rf.slice(0,12));const og=sp.get('org');if(og)localStorage.setItem('ng_org',og.slice(0,20))}catch(e){}
 const t=(k,v)=>{let s=((I18.s[k]||{})[LANG])||((I18.s[k]||{}).en)||k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};

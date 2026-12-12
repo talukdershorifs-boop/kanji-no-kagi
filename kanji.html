@@ -190,6 +190,28 @@ button{border-radius:14px;transition:transform .15s}button:active{transform:scal
 body>header{background:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 70% 20%,rgba(255,255,255,.5),transparent 60%),radial-gradient(500px 200px at 100% 0,rgba(34,162,116,.25),transparent 60%),linear-gradient(170deg,#080D24,#14205A)!important;position:sticky;top:0;z-index:20;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}body>header:after{content:none!important}
 body{background:radial-gradient(900px 520px at 8% -8%,rgba(34,162,116,.08),transparent 62%),radial-gradient(820px 520px at 108% 6%,rgba(36,56,122,.11),transparent 60%),var(--bg) fixed}
 .logo{color:#F4F6FB!important;font-weight:700;letter-spacing:.04em}
+.rtop{display:flex;align-items:center;gap:8px}.rtop .rlv{flex:1;display:flex;justify-content:center}
+.rmeta{display:flex;align-items:center;gap:10px;margin:10px 2px 6px;font:700 12px ui-monospace,monospace;color:#9AA6C8}.rmeta .rbar{flex:1;margin:0}
+.rsteps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 12px}.rsteps span{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border-radius:99px;font-size:13px;font-weight:800;color:#8E97B8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:all .35s cubic-bezier(.2,.8,.2,1)}.rsteps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:12px}
+.rsteps span.on{color:#0A1130;background:#7FE3BC;border-color:#7FE3BC;box-shadow:0 0 20px -4px rgba(127,227,188,.7)}.rsteps span.on i{background:#0A1130;color:#7FE3BC}.rsteps span.done{color:#C9F3E6;border-color:rgba(127,227,188,.4)}.rsteps span.done i{background:rgba(127,227,188,.3)}
+.rslot{opacity:0;transform:translateY(8px);transition:opacity .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}.rslot.in{opacity:1;transform:none}
+.rcard .rm{min-height:46px;margin-top:14px}.rcard .rrd{min-height:38px}.rcard .rex{min-height:160px}.rcard .rw,.rcard .rs,.rcard .rm,.rcard .rrd{animation:none!important}.rcard .rw,.rcard .rs{opacity:1}
+.rnoex{color:#8E97B8;font-size:13px;text-align:center;padding:12px}
+.rtimew{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin:10px 4px 0;overflow:hidden}.rtimew i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5EE0AE,#E9B44C)}
+.rctl{gap:10px!important}.rctl button{width:48px;height:48px;border-radius:50%;font-size:17px;display:grid;place-items:center;padding:0}.rctl .big{width:62px!important;height:62px!important;font-size:22px}#rknow.on{background:#7FE3BC!important;color:#0A1130!important}
+.rhint{text-align:center;font-size:11.5px;color:#8E97B8;margin-top:8px}
+.rsheet .pan{max-width:440px}.rsp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rsp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;font-weight:800;font-size:12.5px}.rsp button span{font-size:20px}.rsp button.on{background:#121C44;color:#fff;border-color:#121C44}
+.rtg{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(0,0,0,.07);font-weight:700}.rtg input{width:22px;height:22px;accent-color:#22A274}
+.rreset{margin-top:14px;width:100%;padding:12px;border-radius:14px;font-weight:800}
+.rsheet{position:fixed;inset:0;z-index:100;background:rgba(5,10,30,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:kUp .25s both}
+.rsheet .pan{width:100%;background:#fff;color:#0D1330;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px rgba(0,0,0,.5)}
+@media(min-width:600px){.rsheet{align-items:center}.rsheet .pan{border-radius:22px}}
+.rsheet .row.sb{display:flex;justify-content:space-between;align-items:center}.rsheet .sm{width:36px;height:36px;border-radius:50%;padding:0}.rsheet .muted{color:#5D6684;font-size:13px;font-weight:700}
+.rsheet button{background:#F3F5FA;border:1px solid #DCE1EC;color:#0D1330}
+.rtop .rx{width:38px!important;height:38px!important;display:grid!important;place-items:center;border-radius:50%!important;padding:0!important;font-size:16px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff;text-decoration:none;flex:none}
+.rwin{width:min(64vw,250px)!important}
+.rdock{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;margin-top:12px;padding:10px 8px 8px;border-radius:22px;background:rgba(6,11,34,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1)}
+.rdock .rtimew{margin:0 6px 10px}.rdock .rctl{margin-top:0!important}.rdock .rhint{margin-top:6px}
 </style>
 </head>
 <body>
@@ -637,44 +659,78 @@ function vLearn(){const sub=location.hash.split('-')[1]||'web';
 
 
 /* ===== 漢字リール — one kanji at a time, stroke animation + readings + examples, auto-play ===== */
-const RV={lv:localStorage.getItem('kr_lv')||'N5',i:0,auto:true,t:null,ad:null,keys:null};
+const RV={lv:localStorage.getItem('kr_lv')||'N5',i:0,auto:true,t:null,ad:null,tm:[],paused:false};
 const VDIR={tsumugi:'audio',metan:'audio-metan',ryusei:'audio-ryusei',zunda:'audio-zunda'};
 const rvk=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')+t.length.toString(16)};
 function rvAudio(){if(RV.ad)return RV.ad;let v='tsumugi';try{v=JSON.parse(localStorage.getItem('ng_vv')||'"tsumugi"')||'tsumugi'}catch(e){}const d=VDIR[v]||'audio';RV.ad=fetch(d+'/keys.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(s=>({d,set:new Set(s.split('\n').filter(Boolean))})).catch(()=>({d,set:new Set()}));return RV.ad}
 let rvA=null;
-async function rvSay(t){t=String(t||'').replace(/\[[^\]]*\]/g,'').replace(/[～〜.・\-]/g,'').trim();if(!t)return;try{const A=await rvAudio();const k=rvk(t.slice(0,300));if(A.set.has(k)){if(rvA)rvA.pause();rvA=new Audio(A.d+'/'+k.slice(0,2)+'/'+k+'.mp3');await rvA.play();return}}catch(e){}say(t)}
-function rvList(lv){const lvn={N5:1,N4:2,N3:3,N2:4,N1:5}[lv];const rich=DATA.items.filter(x=>x.lv===lv);const have=new Set(rich.map(x=>x.k));const extra=(ALL||[]).filter(x=>x[1]===lvn&&!have.has(x[0])).sort((a,b)=>(a[6]||9999)-(b[6]||9999)).map(x=>({k:x[0],lv,on:(x[4]||'').replace(/\./g,''),kun:(x[5]||'').replace(/\./g,''),en:x[3],s:x[2],w:[],ex:[]}));const enOf={};(ALL||[]).forEach(x=>enOf[x[0]]=x[3]);return rich.map(x=>({...x,en:enOf[x.k]||''})).concat(extra)}
+async function rvSay(t){if(!RC().sound)return;t=String(t||'').replace(/\[[^\]]*\]/g,'').replace(/[～〜.・\-]/g,'').trim();if(!t)return;try{const A=await rvAudio();const k=rvk(t.slice(0,300));if(A.set.has(k)){if(rvA)rvA.pause();rvA=new Audio(A.d+'/'+k.slice(0,2)+'/'+k+'.mp3');await rvA.play();return}}catch(e){}say(t)}
+const RC=()=>{let c={};try{c=JSON.parse(localStorage.getItem('kr_cfg')||'{}')}catch(e){}return Object.assign({speed:'calm',mean:true,read:true,ex:true,sound:true,skip:false},c)};
+const RCset=(k,v)=>{const c=RC();c[k]=v;localStorage.setItem('kr_cfg',JSON.stringify(c))};
+const RK=()=>{try{return new Set(JSON.parse(localStorage.getItem('kr_known')||'[]'))}catch(e){return new Set()}};
+const SPD={calm:1,normal:.7,quick:.45,manual:1};
+function rvList(lv){const lvn={N5:1,N4:2,N3:3,N2:4,N1:5}[lv];const rich=DATA.items.filter(x=>x.lv===lv);const have=new Set(rich.map(x=>x.k));const extra=(ALL||[]).filter(x=>x[1]===lvn&&!have.has(x[0])).sort((a,b)=>(a[6]||9999)-(b[6]||9999)).map(x=>({k:x[0],lv,on:(x[4]||'').replace(/\./g,''),kun:(x[5]||'').replace(/\./g,''),en:x[3],s:x[2],w:[],ex:[]}));const enOf={};(ALL||[]).forEach(x=>enOf[x[0]]=x[3]);let L=rich.map(x=>({...x,en:enOf[x.k]||''})).concat(extra);if(RC().skip){const K=RK();const f=L.filter(x=>!K.has(x.k));if(f.length)L=f}return L}
 function rvMean(it){return LANG==='bn'&&it.m?it.m:(it.en||it.m||'')}
-function vReel(){clearTimeout(RV.t);if(!ALL){document.getElementById('view').innerHTML='<div class="panel" style="text-align:center">⏳</div>';allLoad().then(()=>{if(location.hash==='#reel')vReel()});return}
+const rP=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;
+function rvClear(){clearTimeout(RV.t);(RV.tm||[]).forEach(clearTimeout);RV.tm=[];const pb=document.getElementById('rtime');if(pb){pb.style.transition='none';pb.style.width='0'}}
+function vReel(){rvClear();if(!ALL){document.getElementById('view').innerHTML='<div class="panel" style="text-align:center">⏳</div>';allLoad().then(()=>{if(location.hash==='#reel')vReel()});return}
+ const C=RC();RV.auto=C.speed!=='manual';RV.paused=false;
  const L=rvList(RV.lv);RV.i=Math.min(+localStorage.getItem('kr_i_'+RV.lv)||0,L.length-1);
- document.getElementById('view').innerHTML=`<div class="reel"><div class="rtop"><a href="#home" class="rx">✕</a><div class="rlv">${['N5','N4','N3','N2','N1'].map(l=>`<button data-rl="${l}" class="${l===RV.lv?'on':''}">${l}</button>`).join('')}</div><span class="rcnt" id="rcnt"></span></div><div class="rbar"><i id="rbar"></i></div><div id="rcard" class="rcard"></div><div class="rctl"><button id="rprev">◀</button><button id="rauto" class="big">${RV.auto?'⏸':'▶'}</button><button id="rnext">▶</button></div></div>`;
+ document.getElementById('view').innerHTML=`<div class="reel"><div class="rtop"><a href="#home" class="rx" aria-label="close">✕</a><div class="rlv">${['N5','N4','N3','N2','N1'].map(l=>`<button data-rl="${l}" class="${l===RV.lv?'on':''}">${l}</button>`).join('')}</div><button class="rx" id="rset" aria-label="settings">⚙️</button></div>
+ <div class="rmeta"><span id="rcnt"></span><div class="rbar"><i id="rbar"></i></div></div>
+ <div id="rcard" class="rcard"></div>
+ <div class="rdock"><div class="rtimew"><i id="rtime"></i></div>
+ <div class="rctl"><button id="rprev" aria-label="previous">⏮</button><button id="rrep" aria-label="repeat">🔁</button><button id="rauto" class="big" aria-label="play/pause"></button><button id="rknow" aria-label="known">✓</button><button id="rnext" aria-label="next">⏭</button></div>
+ <div class="rhint">${rP('⏮ ⏭ বা সোয়াইপ: আগে/পরে · 🔁 আবার দেখুন · ✓ শিখে ফেলেছি','⏮ ⏭ or swipe: prev/next · 🔁 replay · ✓ I know this','⏮ ⏭ atau geser · 🔁 ulang · ✓ sudah hafal')}</div></div></div>`;
+ rvBtn();
  document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{RV.lv=b.dataset.rl;localStorage.setItem('kr_lv',RV.lv);vReel()});
  document.getElementById('rprev').onclick=()=>rvGo(-1);document.getElementById('rnext').onclick=()=>rvGo(1);
- document.getElementById('rauto').onclick=e=>{RV.auto=!RV.auto;e.currentTarget.textContent=RV.auto?'⏸':'▶';if(RV.auto)rvGo(1);else clearTimeout(RV.t)};
- const c=document.getElementById('rcard');let y0=null,x0=null;c.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});c.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0,dx=e.changedTouches[0].clientX-x0;if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx))rvGo(dy<0?1:-1);else if(Math.abs(dx)>60)rvGo(dx<0?1:-1);y0=null},{passive:true});
+ document.getElementById('rrep').onclick=()=>rvShow(rvList(RV.lv));
+ document.getElementById('rauto').onclick=()=>{if(!RV.auto){RV.auto=true;RV.paused=false;if(RC().speed==='manual')RCset('speed','calm');rvShow(rvList(RV.lv))}else{RV.paused=!RV.paused;if(RV.paused)rvClear();else rvShow(rvList(RV.lv))}rvBtn()};
+ document.getElementById('rknow').onclick=()=>{const L=rvList(RV.lv),it=L[RV.i];const K=RK();K.has(it.k)?K.delete(it.k):K.add(it.k);localStorage.setItem('kr_known',JSON.stringify([...K]));document.getElementById('rknow').classList.toggle('on',K.has(it.k));if(K.has(it.k))setTimeout(()=>rvGo(1),350)};
+ document.getElementById('rset').onclick=rvSettings;
+ const c=document.getElementById('rcard');let y0=null,x0=null;c.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});c.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0,dx=e.changedTouches[0].clientX-x0;if(Math.abs(dy)>70&&Math.abs(dy)>Math.abs(dx)*1.3)rvGo(dy<0?1:-1);else if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.3)rvGo(dx<0?1:-1);y0=null},{passive:true});
+ if(!window._rvKey){window._rvKey=1;addEventListener('keydown',e=>{if(location.hash!=='#reel'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='ArrowDown')rvGo(1);else if(e.key==='ArrowLeft'||e.key==='ArrowUp')rvGo(-1);else if(e.key===' '){e.preventDefault();document.getElementById('rauto').click()}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&location.hash==='#reel'&&RV.auto&&!RV.paused){RV.paused=true;rvClear();rvBtn()}})}
  rvShow(L)}
-function rvGo(d){(RV.tm||[]).forEach(clearTimeout);const L=rvList(RV.lv);RV.i=(RV.i+d+L.length)%L.length;localStorage.setItem('kr_i_'+RV.lv,RV.i);rvShow(L)}
-async function rvShow(L){clearTimeout(RV.t);const it=L[RV.i];const c=document.getElementById('rcard');if(!c||!it)return;
+function rvBtn(){const b=document.getElementById('rauto');if(b)b.textContent=(!RV.auto||RV.paused)?'▶':'⏸'}
+function rvSettings(){const C=RC();const el=document.createElement('div');el.className='sheet rsheet';
+ const sp=[['calm',rP('ধীরে','Calm','Pelan'),'🐢'],['normal',rP('মাঝারি','Normal','Sedang'),'🚶'],['quick',rP('দ্রুত','Quick','Cepat'),'🏃'],['manual',rP('নিজে চালাব','Manual','Manual'),'✋']];
+ const tg=[['mean',rP('অর্থ','Meaning','Arti')],['read',rP('উচ্চারণ (音・訓)','Readings','Bacaan')],['ex',rP('উদাহরণ শব্দ ও বাক্য','Examples','Contoh')],['sound',rP('জাপানি উচ্চারণ শোনা','Japanese audio','Suara Jepang')],['skip',rP('শেখা (✓) কাঞ্জি বাদ দিন','Skip kanji marked ✓','Lewati kanji ✓')]];
+ el.innerHTML=`<div class="pan"><div class="row sb"><h2 style="margin:0">⚙️ ${rP('রিলের সেটিং','Reel settings','Pengaturan')}</h2><button class="sm" data-x="1">✕</button></div>
+ <p class="muted" style="margin:10px 0 6px">${rP('গতি','Speed','Kecepatan')}</p><div class="rsp">${sp.map(([k,n,i])=>`<button data-sp="${k}" class="${C.speed===k?'on':''}"><span>${i}</span>${n}</button>`).join('')}</div>
+ <p class="muted" style="margin:14px 0 6px">${rP('কী কী দেখাবে','Show','Tampilkan')}</p>${tg.map(([k,n])=>`<label class="rtg"><span>${n}</span><input type="checkbox" data-tg="${k}" ${C[k]?'checked':''}></label>`).join('')}
+ <button class="rreset" data-rs="1">↺ ${rP('এই লেভেল শুরু থেকে','Restart this level','Mulai ulang level')}</button></div>`;
+ document.body.appendChild(el);const close=()=>{el.remove();vReel()};
+ el.querySelector('[data-x]').onclick=close;el.onclick=e=>{if(e.target===el)close()};
+ el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{RCset('speed',b.dataset.sp);el.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b))});
+ el.querySelectorAll('[data-tg]').forEach(b=>b.onchange=()=>RCset(b.dataset.tg,b.checked));
+ el.querySelector('[data-rs]').onclick=()=>{localStorage.setItem('kr_i_'+RV.lv,0);close()}}
+function rvGo(d){rvClear();const L=rvList(RV.lv);RV.i=(RV.i+d+L.length)%L.length;localStorage.setItem('kr_i_'+RV.lv,RV.i);if(RV.paused){RV.paused=false;rvBtn()}rvShow(L)}
+async function rvShow(L){rvClear();const it=L[RV.i];const c=document.getElementById('rcard');if(!c||!it)return;const C=RC(),f=SPD[C.speed]||1;
  document.getElementById('rcnt').textContent=(RV.i+1)+' / '+L.length;document.getElementById('rbar').style.width=((RV.i+1)*100/L.length)+'%';
- const P=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;
- c.innerHTML=`<div class="rpill" id="rpill"><i>1</i><b></b></div><div class="rwin"><header><u style="background:#FF5F57"></u><u style="background:#FEBC2E"></u><u style="background:#28C840"></u><span>書き順 · ${it.s||''}</span></header><div class="rk"><svg viewBox="0 0 109 109" id="rsvg"><g class="rgrid"><line x1="54.5" y1="0" x2="54.5" y2="109"/><line x1="0" y1="54.5" x2="109" y2="54.5"/></g></svg><div class="rkf" id="rkf">${it.k}</div></div></div>
- <div class="rm r1">${rvMean(it)}</div>
- <div class="rrd r2"><span><em>音</em>${it.on||'—'}</span><span><em>訓</em>${it.kun||'—'}</span><span><em>✍️</em>${it.s||''}${P(' দাগ',' strokes',' goresan')}</span></div>
- <div class="rex">${(it.w||[]).slice(0,3).map((w,j)=>`<button class="rw" style="animation-delay:${2.2+j*.5}s" data-sy="${w[1]}"><b>${w[0]}</b><small>${w[1]}</small><span>${LANG==='bn'?w[2]:''}</span></button>`).join('')}${(it.ex||[])[0]?`<div class="rs" style="animation-delay:${2.2+Math.min(3,(it.w||[]).length)*.5}s" data-sy="${it.ex[0][1]}">💬 ${String(it.ex[0][0]).replace(/\[[^\]]*\]/g,'')}<small>${LANG==='bn'?it.ex[0][2]:LANG==='id'?(it.ex[0][4]||it.ex[0][3]):it.ex[0][3]}</small></div>`:''}</div>
- <div class="rsub" id="rsub"></div><div class="rtap">${P('কাঞ্জিতে চাপুন: আবার আঁকা · উপরে টানুন: পরেরটা','Tap kanji: redraw · Swipe up: next','Ketuk kanji: ulang · Geser ke atas: berikutnya')}</div>`;
- c.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>rvSay(b.dataset.sy));
- (RV.tm||[]).forEach(clearTimeout);RV.tm=[];{const bd=n=>LANG==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):n;const w0=(it.w||[])[0];
-  const ST=[[0,P('দাগের ক্রম','Stroke order','Urutan goresan'),'',`<mark>${it.k}</mark> — ${P('এক দাগ এক দাগ করে দেখুন','watch it stroke by stroke','lihat goresan satu per satu')}`],
-   [1000,P('অর্থ','Meaning','Arti'),'p2',`<mark>${it.k}</mark> = ${rvMean(it)}`],
-   [1500,P('উচ্চারণ','Reading','Bacaan'),'p3',`音 ${it.on||'—'} · 訓 ${it.kun||'—'}`],
-   [2200,P('উদাহরণ','Example','Contoh'),'',w0?`<mark>${w0[0]}</mark> (${w0[1]})${LANG==='bn'&&w0[2]?' — '+w0[2]:''}`:'']];
-  ST.forEach(([ms,lab,cl,sub],n)=>{if(!sub&&n)return;RV.tm.push(setTimeout(()=>{const pl=document.getElementById('rpill'),sb=document.getElementById('rsub');if(!pl||!sb)return;pl.className='rpill '+cl;pl.style.animation='none';void pl.offsetWidth;pl.style.animation='';pl.innerHTML=`<i>${bd(n+1)}</i><b>${lab}</b>`;sb.classList.add('fade');setTimeout(()=>{sb.innerHTML=sub;sb.classList.remove('fade')},180)},ms))})}
- const draw=async()=>{const sv=await svLoad(it.k);const svg=document.getElementById('rsvg');if(!svg)return;svg.querySelectorAll('.rst').forEach(x=>x.remove());const kf=document.getElementById('rkf');
-  if(!sv||!sv.p){kf.classList.add('show');return 1.2}kf.classList.remove('show');const NS='http://www.w3.org/2000/svg';let t=0;
-  sv.p.forEach((d,n)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class','rst');svg.appendChild(p);const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;const dur=Math.max(.25,Math.min(.6,len/140));p.style.transition=`stroke-dashoffset ${dur}s ease ${t}s`;requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.strokeDashoffset=0}));t+=dur+.08});return t};
- const tt=await draw();document.getElementById('rkf').onclick=draw;document.getElementById('rsvg').onclick=draw;
- setTimeout(()=>{const rd=String(it.kun||it.on||'').split(/[・、,\s]/)[0];rvSay((it.w&&it.w[0])?it.w[0][1]:rd)},Math.min(tt,3)*1000);
- if(RV.auto){const words=Math.min(3,(it.w||[]).length);RV.t=setTimeout(()=>{if(location.hash==='#reel')rvGo(1)},(Math.min(tt,3)+3.5+words*1.2)*1000)}}
+ const kn=document.getElementById('rknow');if(kn)kn.classList.toggle('on',RK().has(it.k));
+ const bd=n=>LANG==='bn'?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):n;const w=(it.w||[]).slice(0,3);const ex=(it.ex||[])[0];
+ c.innerHTML=`<div class="rsteps">${[rP('দাগ','Strokes','Goresan'),C.mean?rP('অর্থ','Meaning','Arti'):0,C.read?rP('উচ্চারণ','Reading','Bacaan'):0,C.ex&&(w.length||ex)?rP('উদাহরণ','Example','Contoh'):0].filter(Boolean).map((s,n)=>`<span data-st="${n}"><i>${bd(n+1)}</i>${s}</span>`).join('')}</div>
+ <div class="rwin"><header><u style="background:#FF5F57"></u><u style="background:#FEBC2E"></u><u style="background:#28C840"></u><span>書き順 · ${it.s||''}</span></header><div class="rk"><svg viewBox="0 0 109 109" id="rsvg"><g class="rgrid"><line x1="54.5" y1="0" x2="54.5" y2="109"/><line x1="0" y1="54.5" x2="109" y2="54.5"/></g></svg><div class="rkf" id="rkf">${it.k}</div></div></div>
+ ${C.mean?`<div class="rm rslot" data-sl="m">${rvMean(it)}</div>`:''}
+ ${C.read?`<div class="rrd rslot" data-sl="r"><span><em>音</em>${it.on||'—'}</span><span><em>訓</em>${it.kun||'—'}</span><span><em>✍️</em>${it.s||''}${rP(' দাগ',' strokes',' goresan')}</span></div>`:''}
+ ${C.ex?`<div class="rex rslot" data-sl="e">${w.map(x=>`<button class="rw" data-sy="${x[1]}"><b>${x[0]}</b><small>${x[1]}</small><span>${LANG==='bn'?x[2]:''}</span></button>`).join('')}${ex?`<div class="rs" data-sy="${ex[1]}">💬 ${String(ex[0]).replace(/\[[^\]]*\]/g,'')}<small>${LANG==='bn'?ex[2]:LANG==='id'?(ex[4]||ex[3]):ex[3]}</small></div>`:''}${!w.length&&!ex?`<div class="rnoex">${rP('এই কাঞ্জির উদাহরণ শিগগির যোগ হবে','Examples for this kanji coming soon','Contoh segera hadir')}</div>`:''}</div>`:''}`;
+ c.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{rvSay(b.dataset.sy)});
+ const step=n=>{c.querySelectorAll('[data-st]').forEach(s=>{s.classList.toggle('on',+s.dataset.st===n);s.classList.toggle('done',+s.dataset.st<n)})};
+ const show=k=>{const s=c.querySelector(`[data-sl="${k}"]`);if(s)s.classList.add('in')};
+ step(0);
+ const draw=async()=>{const sv=await svLoad(it.k);const svg=document.getElementById('rsvg');if(!svg)return 0;svg.querySelectorAll('.rst').forEach(x=>x.remove());const kf=document.getElementById('rkf');
+  if(!sv||!sv.p){kf.classList.add('show');return 1}kf.classList.remove('show');const NS='http://www.w3.org/2000/svg';let t=0;
+  sv.p.forEach(d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class','rst');svg.appendChild(p);const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;const dur=Math.max(.35,Math.min(.85,len/110))*Math.max(.6,f);p.style.transition=`stroke-dashoffset ${dur}s cubic-bezier(.4,0,.2,1) ${t}s`;requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.strokeDashoffset=0}));t+=dur+.12*f});return t};
+ const tt=Math.min(await draw(),6);document.getElementById('rkf').onclick=draw;document.getElementById('rsvg').onclick=draw;
+ const manual=!RV.auto||RV.paused;const at=(s,fn)=>RV.tm.push(setTimeout(fn,s*1000));
+ let t=manual?0:tt+.6*f,n=1;
+ if(C.mean){const nn=n++;at(t,()=>{step(nn);show('m')});t+=manual?0:1.6*f}
+ if(C.read){const nn=n++;at(t,()=>{step(nn);show('r')});at(t+.3,()=>{const rd=String(it.kun||it.on||'').split(/[・、,\s]/)[0];rvSay(w[0]?w[0][1]:rd)});t+=manual?0:2.2*f}
+ if(C.ex&&(w.length||ex)){const nn=n++;at(t,()=>{step(nn);show('e')});t+=manual?0:(2.5+w.length*1.4+(ex?2:0))*f}
+ if(!C.read&&!manual)at(tt+.4,()=>{rvSay(w[0]?w[0][1]:String(it.kun||it.on||'').split(/[・、,\s]/)[0])});
+ if(!manual){const total=t+1.2;const pb=document.getElementById('rtime');if(pb){requestAnimationFrame(()=>{pb.style.transition=`width ${total}s linear`;pb.style.width='100%'})}RV.t=setTimeout(()=>{if(location.hash==='#reel')rvGo(1)},total*1000)}}
+
 
 function vKHome(){const P=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;const vals=Object.values(S.cards||{});const learned=vals.filter(c=>c.b>0).length,master=vals.filter(c=>c.b>=4).length,q=queue(),due=q.due.length;
  const T=[['#reel','🎬',P('কাঞ্জি রিল — একটা একটা করে','Kanji reels — one by one','Reel kanji — satu per satu'),P('দাগ আঁকা, উচ্চারণ, উদাহরণ — নিজে থেকে চলে','Stroke animation, readings, examples — auto-play','Animasi goresan, bacaan, contoh — otomatis'),'#E11D48'],['#today','🃏',P('আজকের কার্ড','Today’s cards','Kartu hari ini'),P('প্রতিদিন কয়েকটা নতুন কাঞ্জি আর পুরনোগুলোর রিভিশন','A few new kanji plus review each day','Beberapa kanji baru + ulangan setiap hari'),'#F59E0B'],
