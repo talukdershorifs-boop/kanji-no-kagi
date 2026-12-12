@@ -7,5 +7,68 @@
   "k": 24,
   "c": 18,
   "words": 296
+ },
+ {
+  "id": "fish",
+  "ja": "漁業",
+  "en": "Fisheries",
+  "ic": "🐟",
+  "k": 24,
+  "c": 18,
+  "words": 290
+ },
+ {
+  "id": "metal",
+  "ja": "機械・金属",
+  "en": "Machinery & metal",
+  "ic": "⚙️",
+  "k": 24,
+  "c": 18,
+  "words": 288
+ },
+ {
+  "id": "weld",
+  "ja": "溶接",
+  "en": "Welding",
+  "ic": "🔥",
+  "k": 24,
+  "c": 18,
+  "words": 288
+ },
+ {
+  "id": "build",
+  "ja": "建設",
+  "en": "Construction",
+  "ic": "🏗️",
+  "k": 24,
+  "c": 18,
+  "words": 288
+ },
+ {
+  "id": "food",
+  "ja": "食品製造",
+  "en": "Food manufacturing",
+  "ic": "🍱",
+  "k": 24,
+  "c": 18,
+  "words": 289
+ },
+ {
+  "id": "plastic",
+  "ja": "プラスチック成形",
+  "en": "Plastic molding",
+  "ic": "🧪",
+  "k": 24,
+  "c": 18,
+  "words": 288
+ },
+ {
+  "id": "textile",
+  "ja": "繊維・衣服",
+  "en": "Textile & clothing",
+  "ic": "🧵",
+  "k": 24,
+  "c": 18,
+  "words": 288
  }
 ]

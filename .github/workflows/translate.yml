@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        lang: [hi, ur, ne, si, zh, zt, ko, mn, vi, id, fil, th, ms, my, km, lo, uz, kk, fr, de, es, it, pt, ru, ar, fa, tr, sw, ta, te]
+        lang: [bn, hi, ur, ne, si, zh, zt, ko, mn, vi, id, fil, th, ms, my, km, lo, uz, kk, fr, de, es, it, pt, ru, ar, fa, tr, sw, ta, te]
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }

@@ -2,8 +2,9 @@
 Usage: LANG_CODE=hi python3 tools/translate.py   -> data/tr/hi.json  (resumes; saves progress)"""
 import json, os, sys, time, re
 sys.path.insert(0, os.path.dirname(__file__))
-from tr_texts import TEXTS
+from tr_texts import TEXTS, JOB_TEXTS
 APP = os.environ['LANG_CODE']
+if APP == 'bn': TEXTS = JOB_TEXTS   # Bengali UI is hand-written; machine-translate only job books
 M2M = {'zt': 'zh', 'fil': 'tl'}.get(APP, APP)
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'tr', APP + '.json')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

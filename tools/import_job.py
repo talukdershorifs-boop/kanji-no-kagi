@@ -6,9 +6,21 @@ src, jid, ja, en, ic = sys.argv[1:6]
 bnmod = sys.argv[6] if len(sys.argv) > 6 else None
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 s = open(src, encoding='utf-8').read()
-a = s.find('const KOTOBA=['); b = s.find('/* ================= helpers')
-tmp = '/tmp/_job.js'; open(tmp, 'w').write(s[a:b] + '\nconsole.log(JSON.stringify({k:KOTOBA,c:KAIWA}))')
-d = json.loads(subprocess.run(['node', tmp], capture_output=True, text=True, check=True).stdout)
+MENTOR, TRAINEE = '佐', 'ア'
+if 'const KOTOBA=[' in s:
+    a = s.find('const KOTOBA=['); b = s.find('/* ================= helpers')
+    tmp = '/tmp/_job.js'; open(tmp, 'w').write(s[a:b] + '\nconsole.log(JSON.stringify({k:KOTOBA,c:KAIWA}))')
+    d = json.loads(subprocess.run(['node', tmp], capture_output=True, text=True, check=True).stdout)
+    m = re.search(r'<span class="jp">([^<(]+)\(', s[s.find('function kaiwaHTML'):]); MENTOR = (m.group(1)[0] if m else '佐')
+else:  # DATA = {meta, kotoba:[{words:[{jp,romaji,en,example_jp,example_en}]}], kaiwa:[{lines:[{speaker,jp,romaji,en}],phrases,practice}]}
+    a = s.find('var DATA = ') + len('var DATA = '); D0, _ = json.JSONDecoder().raw_decode(s[a:])
+    ch = {c['id']: c for c in D0['meta'].get('characters', [])}
+    MENTOR = (ch.get('mentor', {}).get('name_jp') or '先')[0]; TRAINEE = (ch.get('trainee', {}).get('name_jp') or 'ア')[0]
+    plain = lambda t: re.sub(r'\(([ぁ-んァ-ヶー]+)\)', '', t)
+    kana = lambda t: re.sub(r'[一-龯々]+\(([ぁ-んァ-ヶー]+)\)', r'\1', t)
+    d = {'k': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'words': [[plain(w['jp']), kana(w['jp']), w.get('romaji', ''), w['en']] + ([w['example_jp'], w.get('example_en', '')] if w.get('example_jp') else []) for w in l['words']]} for l in D0['kotoba']],
+         'c': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'lines': [['M' if x['speaker'] == 'mentor' else 'T', x['jp'], x.get('romaji', ''), x['en']] for x in l['lines']],
+                'keys': [[p.split(' — ')[0], '', (p.split(' — ') + [''])[1]] for p in l.get('phrases', [])], 'practice': l.get('practice', '')} for l in D0['kaiwa']]}
 NAMES = [('ショリフスさん', 'アリさん'), ('ショリフス', 'アリ'), ('Shorifs', 'Ali'), ('Shorifusu', 'Ari')]
 def fx(t):
     t = re.sub(r'([一-龯々]+)\(([ぁ-んァ-ヶー]+)\)', r'\1[\2]', str(t))
@@ -18,11 +30,11 @@ BN = KT = CT = DL = KY = PR = EX = None
 if bnmod:
     spec = importlib.util.spec_from_file_location('bn', bnmod); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     BN, KT, CT, DL, KY, PR, EX = [getattr(m, k, None) for k in ('BN', 'KT', 'CT', 'DL', 'KY', 'PR', 'EX')]
-J = {'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'src': 'https://www.otit.go.jp/trainee/ja/material/genba/index.html', 'kotoba': [], 'kaiwa': []}
+J = {'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'av': [MENTOR, TRAINEE], 'src': 'https://www.otit.go.jp/trainee/ja/material/genba/index.html', 'kotoba': [], 'kaiwa': []}
 for i, l in enumerate(d['k']):
     words = []
     for w in l['words']:
-        r = [fx(w[0]), w[1], w[2], w[3], fx(w[4]).replace('{w}', fx(w[0])) if len(w) > 4 else '', fx(w[5]) if len(w) > 5 else '']
+        r = [fx(w[0]), w[1], w[2], w[3], fx(w[4]).replace('{w}', fx(w[0])) if len(w) > 4 and w[4] else '', fx(w[5]) if len(w) > 5 else '']
         r += [(BN or {}).get(w[3], ''), (EX or {}).get(fx(w[5]), '') if len(w) > 5 else '']
         words.append(r)
     J['kotoba'].append({'n': l['n'], 't': fx(l['jp']), 'en': l['en'], 'goal': l['goal'], 'bn': KT[i][0] if KT else '', 'gbn': KT[i][1] if KT else '', 'w': words})
