@@ -248,6 +248,23 @@ html.dark .chip.gold{background:rgba(227,164,58,.18)!important;color:#F3C97A!imp
 .noselect,.kbig,.kc-k,.q .big{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img{-webkit-user-drag:none}
 @media print{.wmk{display:none}body::before{display:none}header.top,nav.tab{backdrop-filter:none}}
+.lx{width:100%;max-width:760px;margin:26px auto 0;padding:0 2px 40px;color:#EEF1FA;text-align:left}
+.lx-st{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius:20px;overflow:hidden}
+.lx-st>div{background:rgba(8,13,36,.72);padding:14px 10px;text-align:center}.lx-st b{display:block;font-size:24px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.lx-st span{font-size:12px;color:#B4BCD6;line-height:1.35;display:block;margin-top:2px}
+.lx-h{margin:34px 0 14px;font-size:22px;color:#fff;line-height:1.3}.lx-h small{display:block;font-size:11px;letter-spacing:.18em;color:#7FE3BC;font-weight:800;margin-bottom:4px}
+.lx-why{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:620px){.lx-why{grid-template-columns:1fr 1fr}}
+.lx-why>div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}.lx-why .lx-i{grid-row:span 2;font-size:24px;line-height:1;margin-top:2px}.lx-why b{font-size:16px;color:#fff}.lx-why p{margin:4px 0 0;font-size:13.5px;color:#C4CBE0;line-height:1.6}
+.lx-lg{display:flex;flex-wrap:wrap;gap:7px}.lx-lg span{padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-size:13.5px;color:#E3E8F5}
+.lx-step{list-style:none;padding:0;margin:0;display:grid;gap:10px}.lx-step li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px 14px}.lx-step i{font-style:normal;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:#7FE3BC;color:#0A1130;font-weight:900}.lx-step b{display:block;color:#fff}.lx-step span{font-size:13px;color:#B4BCD6}
+.lx-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lx-who>div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px}.lx-who span{font-size:24px;display:block}.lx-who b{display:block;color:#fff;margin-top:6px;font-size:15px}.lx-who small{color:#9DE9CB;font-size:12.5px}
+.lx-faq details{border-bottom:1px solid rgba(255,255,255,.1);padding:12px 2px}.lx-faq summary{cursor:pointer;font-weight:800;color:#fff;list-style:none;display:flex;justify-content:space-between;gap:10px}.lx-faq summary::after{content:'+';color:#7FE3BC;font-size:20px;line-height:1}.lx-faq details[open] summary::after{content:'−'}.lx-faq p{margin:8px 0 0;color:#C4CBE0;font-size:14px;line-height:1.65}
+.lx-end{margin-top:34px;text-align:center;padding:24px 18px;border-radius:22px;background:radial-gradient(400px 200px at 50% 0,rgba(127,227,188,.18),transparent 70%),rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}.lx-end>b{display:block;font-size:22px;color:#fff}.lx-end>span{display:block;color:#B4BCD6;margin:6px 0 14px;font-size:14px}.lx-end .lnk{color:#fff;margin-top:10px}
+.lx-ft{text-align:center;font-size:12.5px;color:#98A2C2;margin-top:22px}.lx-ft a{color:#C4CBE0}
+.land{flex-direction:column;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:visible!important}
+.land>.box{margin-top:max(24px,6vh)}
+.lx .rv{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}.lx .rv.in{opacity:1;transform:none}
+.lx-st b{transition:color .3s}
+@media(prefers-reduced-motion:reduce){.lx .rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -421,6 +438,38 @@ function locked(){view.innerHTML=topBanners()+`<div class="card" style="text-ali
 document.addEventListener('click',e=>{if(e.target.closest('[data-lang]')){langSheet();return}const s=e.target.closest('[data-say]');if(s&&!(s.matches('.kgrid>div')&&/[\u4e00-\u9fff]/.test((s.querySelector('b')||{}).textContent||'')&&!s.closest('.sheet')))say(s.dataset.say)});
 /* ============ landing / auth ============ */
 let AUTH={mode:'start',as:'student',cr:'staff'};
+
+function landMore(){const n=x=>Number(x).toLocaleString('en-US');
+ const ST=[[33,A('ভাষায় ব্যাখ্যা','languages')],[13108,A('কাঞ্জি, স্ট্রোক অর্ডারসহ','kanji with stroke order')],[8130,A('JLPT শব্দ','JLPT words')],[255,A('গ্রামার পয়েন্ট','grammar points')],[65,A('জাপানে জীবন গাইড অধ্যায়','life-in-Japan chapters')],[4,A('জাপানি কণ্ঠ (VOICEVOX)','Japanese voices (VOICEVOX)')]];
+ const WHY=[['🌏','あなたの言葉で',A('৩৩টা ভাষায় সব ব্যাখ্যা — বাংলা, নেপালি, ভিয়েতনামি, ইন্দোনেশিয়ান, মিয়ানমার, হিন্দি, উর্দু… ইংরেজি না জানলেও শিখতে পারবেন।','Every explanation in 33 languages — learn even if you don\'t speak English.')],
+  ['🎬','漢字リール',A('JLPT N5–N1-এর ২,২১৬টা কাঞ্জি ভিডিওর মতো একটা একটা করে: দাগের ক্রম আঁকা হয়, অর্থ, উচ্চারণ, উদাহরণ — নিজে থেকেই চলে।','2,216 JLPT kanji one by one like short videos: stroke order, meaning, readings, examples — plays by itself.')],
+  ['🎯','JLPT・JFT-Basic',A('N5 থেকে N1 পর্যন্ত শব্দ, গ্রামার, পড়া, মক টেস্ট; আর নির্দিষ্ট দক্ষতা (特定技能) ভিসার JFT-Basic প্রস্তুতি।','Words, grammar, reading and mock tests N5–N1, plus JFT-Basic for the Specified Skilled Worker visa.')],
+  ['🏠','日本の生活',A('কাজের আদব, পরিষ্কার-পরিচ্ছন্নতা, ব্যাংক, বিল, ট্রাফিক আর সাইকেলের নিয়ম — সরকারি সূত্রের লিংকসহ, যাতে ভুল তথ্য না পান।','Work manners, cleaning, banking, bills, traffic and bicycle rules — with official source links.')],
+  ['🤝','介護アカデミー',A('কেয়ারওয়ার্কারদের জন্য ৩টা বই: 介護の言葉, 介護の知識と技術, 接遇マナー — ফুরিগানা আর অনুবাদসহ।','3 books for care workers — with furigana and translation.')],
+  ['🔊','本物の発音',A('প্রতিটা শব্দ আর বাক্য জাপানি কণ্ঠে শুনুন, ৪টা কণ্ঠ থেকে পছন্দমতো বেছে নিন।','Hear every word and sentence in a Japanese voice — choose from 4 voices.')],
+  ['🏢','会社・学校向け',A('কোম্পানি সিট কিনে কর্মীদের আইডি বানাতে পারে, অ্যাপের ভেতরে ভিডিও মিটিং, পাঠ দেওয়া আর অগ্রগতি দেখা যায়।','Companies buy seats, create staff IDs, hold in-app video meetings, assign lessons and track progress.')],
+  ['📱','どこでも',A('ফোন, ট্যাবলেট, ম্যাক বা উইন্ডোজে অ্যাপের মতো ইনস্টল করুন; সেভ করা পাঠ ইন্টারনেট ছাড়াও চলে।','Install like an app on phone, tablet, Mac or Windows; saved lessons work offline.')]];
+ const STEP=[[A('ভাষা বাছুন','Choose your language'),A('৩৩টার যেকোনোটা','Any of 33')],[A('ফ্রি অ্যাকাউন্ট খুলুন','Create a free account'),A('ইমেইল দিয়ে ১ মিনিটে','1 minute with email')],[A('আজই শেখা শুরু','Start learning today'),A('৩ দিন সব ফিচার ফ্রি','All features free for 3 days')]];
+ const WHO=[['👷',A('জাপানে কাজ করছেন','Working in Japan'),A('技能実習・特定技能','TITP / SSW')],['📝',A('পরীক্ষা দেবেন','Taking an exam'),'JLPT・JFT-Basic'],['🧑‍⚕️',A('কেয়ারওয়ার্কার','Care workers'),'介護'],['🏢',A('কোম্পানি ও স্কুল','Companies & schools'),A('কর্মীদের একসাথে শেখান','Train staff together')]];
+ const FAQ=[[A('ইংরেজি না জানলে কি শিখতে পারব?','Can I learn without English?'),A('হ্যাঁ। ৩৩টা ভাষার যেকোনোটা বেছে নিন, পুরো অ্যাপ সেই ভাষায় ব্যাখ্যা দেবে।','Yes. Pick any of 33 languages and the app explains everything in it.')],
+  [A('টাকা লাগবে কি?','Is it free?'),A('শুরুতে ৩ দিন সব ফিচার ফ্রি। এরপর অনেক অংশ ফ্রি থাকে, পুরোটা পেতে প্ল্যান নিন। কার্ড ছাড়াও কনবিনিতে টাকা দেওয়া যায়।','All features are free for 3 days. Much stays free afterwards; get a plan for everything. You can also pay at a convenience store.')],
+  [A('কোন লেভেল থেকে শুরু করব?','Which level should I start with?'),A('একদম নতুন হলে হিরাগানা থেকে, তারপর N5। লেভেল টেস্ট দিয়েও ঠিক করতে পারেন।','Total beginners start with hiragana, then N5 — or take the level test.')],
+  [A('আমার তথ্য কি নিরাপদ?','Is my data safe?'),A('জাপানের ব্যক্তিগত তথ্য সুরক্ষা আইন (APPI) মেনে চলি। যেকোনো সময় নিজের ডেটা ডাউনলোড বা অ্যাকাউন্ট মুছে ফেলতে পারেন।','We follow Japan\'s APPI. Download your data or delete your account at any time.')]];
+ return `<section class="lx">
+ <div class="lx-st">${ST.map(([v,l])=>`<div><b data-n="${v}">${n(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+ <h2 class="lx-h"><small>WHY MANABI</small>${esc(A('কেন Manabi সেরা','Why Manabi is different'))}</h2>
+ <div class="lx-why">${WHY.map(([i,j,d])=>`<div><span class="lx-i">${i}</span><b>${j}</b><p>${esc(d)}</p></div>`).join('')}</div>
+ <h2 class="lx-h"><small>${esc(A('৩৩টা ভাষা','33 LANGUAGES'))}</small>${esc(A('আপনার ভাষা এখানে আছে','Your language is here'))}</h2>
+ <div class="lx-lg">${Object.values(LN).map(v=>`<span>${esc(v)}</span>`).join('')}</div>
+ <h2 class="lx-h"><small>3 STEPS</small>${esc(A('৩ ধাপে শুরু','Start in 3 steps'))}</h2>
+ <ol class="lx-step">${STEP.map(([a,b],k)=>`<li><i>${k+1}</i><div><b>${esc(a)}</b><span>${esc(b)}</span></div></li>`).join('')}</ol>
+ <h2 class="lx-h"><small>FOR YOU</small>${esc(A('কাদের জন্য','Who it\'s for'))}</h2>
+ <div class="lx-who">${WHO.map(([i,a,b])=>`<div><span>${i}</span><b>${esc(a)}</b><small>${esc(b)}</small></div>`).join('')}</div>
+ <h2 class="lx-h"><small>FAQ</small>${esc(A('প্রশ্নোত্তর','Questions'))}</h2>
+ <div class="lx-faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+ <div class="lx-end"><b>さあ、今日から日本語を。</b><span>${esc(A('আজই শুরু করুন — ৩ দিন সব ফিচার ফ্রি','Start today — all features free for 3 days'))}</span>${CFG.signup_open===false?'':`<button class="b-g w100 lx-go">${DD('無料で始める',(I18.s.signup_free?'signup_free':'signup'))}</button>`}<button class="lnk lx-li">🔑 ${esc(t('have_acc'))} · ${esc(t('login'))}</button></div>
+ <footer class="lx-ft"><a href="#legal" class="lgx">利用規約・プライバシー・特商法</a> · <a href="kanji.html">漢字マスター</a></footer>
+ </section>`}
 function vLanding(){const f=AUTH.mode;
   root.innerHTML=`<div class="land">${Array.from({length:14},(_,k)=>`<i class="petal" style="left:${(k*7.3)%100}%;animation-duration:${9+(k%5)*2.2}s;animation-delay:${-(k*1.7)}s;transform:scale(${.6+(k%4)*.2})"></i>`).join('')}${langBtn()}<div class="box"><div class="logo">${LOGO}</div><h1 style="font-size:40px;letter-spacing:.02em">${esc(brand())}</h1><div class="jt" style="font-size:17px;letter-spacing:.12em">${esc(BRAND_JA)}</div><div style="margin-top:8px;font-weight:800">あなたの言葉で、日本語を。</div><p>${esc(t('tagline'))}</p>${(()=>{try{return localStorage.getItem('ng_org')}catch(e){}})()?`<div class="banner b" style="justify-content:center">🏫 ${esc(t('join_org'))} · ${esc(t('signup'))}</div>`:''}${(()=>{try{return localStorage.getItem('ng_ref')}catch(e){}})()?`<div class="banner y" style="justify-content:center">🎁 ${esc(t('invite'))} · 💎</div>`:''}
   ${f==='start'?`<div class="feat"><div>漢字マスター<small>${esc(t('kanji'))}</small></div><div>JLPT N5〜N1<small>${esc(t('jlpt'))}</small></div><div>JFT-Basic<small>${esc(t('jft'))}</small></div><div>介護アカデミー<small>${esc(t('kaigo'))}</small></div><div>クイズセンター<small>${esc(t('quiz_center'))}</small></div><div>ライブレッスン<small>${esc(t('live'))}</small></div><div>日本生活ガイド<small>${esc(t('life'))}</small></div><div>AIチューター<small>${esc(t('tutor'))}</small></div></div>
@@ -436,7 +485,7 @@ function vLanding(){const f=AUTH.mode;
    <div class="err" id="f-err"></div><button class="b-p w100" id="f-go" style="margin-top:12px">${esc(f==='signup'?t('signup'):t('login'))}</button>
    ${f==='signup'&&AUTH.as==='teacher'?`<p class="mut">${esc(t('teacher_note'))}</p>`:''}
    <p class="mut" style="text-align:center">${f==='signup'?`${esc(t('have_acc'))} <a href="javascript:void 0" id="sw"><b>${esc(t('login'))}</b></a>`:`${esc(t('new_here'))} <a href="javascript:void 0" id="sw"><b>${esc(t('signup'))}</b></a>`}</p></div>
-   <button class="lnk" id="go-back">‹ ${esc(t('back'))}</button>`:''}</div></div>`;
+   <button class="lnk" id="go-back">‹ ${esc(t('back'))}</button>`:''}</div>${f==='start'?landMore():''}</div>`;
   const $=id=>document.getElementById(id);
   if($('lglink'))$('lglink').onclick=e=>{e.preventDefault();legalSheet()};
   {const m=location.hash.match(/^#reset=(.+)$/);if(m)resetSheet(m[1])}
@@ -444,6 +493,10 @@ function vLanding(){const f=AUTH.mode;
   if($('go-back'))$('go-back').onclick=()=>{AUTH.mode='start';vLanding()};if($('sw'))$('sw').onclick=()=>{AUTH.mode=f==='signup'?'login':'signup';vLanding()};
   root.querySelectorAll('[data-as]').forEach(b=>b.onclick=()=>{AUTH.as=b.dataset.as;vLanding()});root.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{AUTH.cr=b.dataset.cr;vLanding()});
   root.querySelectorAll('.lgx').forEach(a=>a.onclick=e=>{e.preventDefault();legalSheet()});
+  {const L=root.querySelector('.lx');if(L){L.querySelectorAll('.lx-st,.lx-h,.lx-why>div,.lx-lg,.lx-step li,.lx-who>div,.lx-faq,.lx-end').forEach((e,k)=>{e.classList.add('rv');e.style.transitionDelay=(k%4)*70+'ms'});
+   const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const e=en.target;e.classList.add('in');io.unobserve(e);if(e.classList.contains('lx-st'))e.querySelectorAll('b').forEach(b=>{const to=+b.dataset.n,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1200),v=Math.round(to*(1-Math.pow(1-p,3)));b.textContent=v.toLocaleString('en-US');if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}),{threshold:.15}):null;
+   L.querySelectorAll('.rv').forEach(e=>io?io.observe(e):e.classList.add('in'))}}
+  root.querySelectorAll('.lx-go').forEach(b=>b.onclick=()=>{AUTH.mode='signup';vLanding();scrollTo(0,0)});root.querySelectorAll('.lx-li').forEach(b=>b.onclick=()=>{AUTH.mode='login';vLanding();scrollTo(0,0)});
   if($('f-forgot'))$('f-forgot').onclick=()=>forgotSheet($('f-email').value.trim());
   if($('f-go'))$('f-go').onclick=async()=>{if(f==='signup'&&!$('f-agree').checked){$('f-err').textContent=errMsg({code:'must_agree'});return}const b=$('f-go');b.disabled=true;b.innerHTML='<span class="spin"></span>';$('f-err').textContent='';
     try{const j=f==='signup'?await api('/signup',{method:'POST',body:{name:$('f-name').value,email:$('f-email').value.trim(),password:$('f-pw').value,as:AUTH.as,org_name:$('f-org')?$('f-org').value:'',job_title:$('f-title')?$('f-title').value:'',native:LANG,agree:true,terms_ver:LEGAL_VER,minor:$('f-minor').checked,ref:(()=>{try{return localStorage.getItem('ng_ref')||''}catch(e){return ''}})()}}):await api('/login',{method:'POST',body:{login:$('f-email').value.trim(),org_code:$('f-code')?$('f-code').value.trim():'',password:$('f-pw').value}});if($('f-code'))try{localStorage.setItem('ng_ocode',$('f-code').value.trim())}catch(e){}
