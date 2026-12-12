@@ -1,0 +1,39 @@
+"""Import a job-specific Japanese book (KOTOBA/KAIWA interactive HTML) into the app.
+Usage: python3 tools/import_job.py BOOK.html JOB_ID JA_NAME EN_NAME ICON [BENGALI_MODULE.py]
+Writes data/job_<id>.json and updates data/jobs.json. Trainee name in source is replaced by アリ / Ali."""
+import sys, re, json, os, subprocess, importlib.util
+src, jid, ja, en, ic = sys.argv[1:6]
+bnmod = sys.argv[6] if len(sys.argv) > 6 else None
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+s = open(src, encoding='utf-8').read()
+a = s.find('const KOTOBA=['); b = s.find('/* ================= helpers')
+tmp = '/tmp/_job.js'; open(tmp, 'w').write(s[a:b] + '\nconsole.log(JSON.stringify({k:KOTOBA,c:KAIWA}))')
+d = json.loads(subprocess.run(['node', tmp], capture_output=True, text=True, check=True).stdout)
+NAMES = [('ショリフスさん', 'アリさん'), ('ショリフス', 'アリ'), ('Shorifs', 'Ali'), ('Shorifusu', 'Ari')]
+def fx(t):
+    t = re.sub(r'([一-龯々]+)\(([ぁ-んァ-ヶー]+)\)', r'\1[\2]', str(t))
+    for x, y in NAMES: t = t.replace(x, y)
+    return t
+BN = KT = CT = DL = KY = PR = EX = None
+if bnmod:
+    spec = importlib.util.spec_from_file_location('bn', bnmod); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    BN, KT, CT, DL, KY, PR, EX = [getattr(m, k, None) for k in ('BN', 'KT', 'CT', 'DL', 'KY', 'PR', 'EX')]
+J = {'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'src': 'https://www.otit.go.jp/trainee/ja/material/genba/index.html', 'kotoba': [], 'kaiwa': []}
+for i, l in enumerate(d['k']):
+    words = []
+    for w in l['words']:
+        r = [fx(w[0]), w[1], w[2], w[3], fx(w[4]).replace('{w}', fx(w[0])) if len(w) > 4 else '', fx(w[5]) if len(w) > 5 else '']
+        r += [(BN or {}).get(w[3], ''), (EX or {}).get(fx(w[5]), '') if len(w) > 5 else '']
+        words.append(r)
+    J['kotoba'].append({'n': l['n'], 't': fx(l['jp']), 'en': l['en'], 'goal': l['goal'], 'bn': KT[i][0] if KT else '', 'gbn': KT[i][1] if KT else '', 'w': words})
+for i, l in enumerate(d['c']):
+    J['kaiwa'].append({'n': l['n'], 't': fx(l['jp']), 'en': l['en'], 'goal': l['goal'], 'bn': CT[i][0] if CT else '', 'gbn': CT[i][1] if CT else '',
+        'l': [[x[0], fx(x[1]), fx(x[2]), fx(x[3]), DL[i][k] if DL else ''] for k, x in enumerate(l['lines'])],
+        'k': [[fx(k[0]), k[1], k[2], KY[i][j] if KY else ''] for j, k in enumerate(l['keys'])], 'p': fx(l['practice']), 'pbn': PR[i] if PR else ''})
+assert 'ショリフ' not in json.dumps(J, ensure_ascii=False)
+json.dump(J, open(os.path.join(ROOT, 'data', f'job_{jid}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+ip = os.path.join(ROOT, 'data', 'jobs.json'); idx = json.load(open(ip)) if os.path.exists(ip) else []
+idx = [x for x in idx if x['id'] != jid] + [{'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'k': len(J['kotoba']), 'c': len(J['kaiwa']), 'words': sum(len(l['w']) for l in J['kotoba'])}]
+json.dump(idx, open(ip, 'w'), ensure_ascii=False, indent=1)
+miss = [w[3] for l in J['kotoba'] for w in l['w'] if bnmod and not w[6]]
+print(jid, 'kotoba', len(J['kotoba']), 'kaiwa', len(J['kaiwa']), 'words', idx[-1]['words'], 'missing bn', len(miss), miss[:8])
