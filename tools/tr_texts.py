@@ -13,7 +13,7 @@ def walk(x):
         for y in x: walk(y)
     elif isinstance(x, dict):
         for v in x.values(): walk(v)
-for f in ['life', 'gnotes', 'jftnotes', 'grammar', 'kaiwa', 'jfttopics', 'jft', 'reading', 'vocab', 'jlpt']:
+for f in ['job_agri', 'life', 'gnotes', 'jftnotes', 'grammar', 'kaiwa', 'jfttopics', 'jft', 'reading', 'vocab', 'jlpt']:
     p = os.path.join(ROOT, 'data', f + '.json')
     if os.path.exists(p): walk(json.load(open(p, encoding='utf-8')))
 lg = os.path.join(ROOT, 'data', 'legal.json')
