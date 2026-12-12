@@ -26,3 +26,28 @@ for m in re.finditer(r"A\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", a):
     if EN.search(s) and '${' not in s: S.add(s)
 TEXTS = sorted(S)
 if __name__ == '__main__': print(len(TEXTS))
+
+# ---- kanji page (kanji.html + all.json): UI strings and English meanings ----
+def _kanji_texts():
+    out = set()
+    k = open(os.path.join(ROOT, 'kanji.html'), encoding='utf-8').read()
+    for m in re.finditer(r"P\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)", k):
+        s = m.group(2).replace("\\'", "'").strip()
+        if s and '${' not in s and EN.search(s): out.add(s)
+    m = re.search(r'const DATA = (\{.*?\});\n', k, re.S)
+    if m:
+        D = json.loads(m.group(1))
+        for grp in ('k', 'w'):
+            for v in (D.get('tr', {}).get(grp) or {}).values():
+                if v and v[0] and EN.search(v[0]): out.add(v[0].strip())
+        for v in (D.get('tr', {}).get('themes') or {}).values():
+            if v and v[0]: out.add(v[0].strip())
+        for row in (D.get('tr', {}).get('ui') or []):
+            if isinstance(row, list) and len(row) > 1 and EN.search(row[1]): out.add(row[1].strip())
+    ap = os.path.join(ROOT, 'all.json')
+    if os.path.exists(ap):
+        for r in json.load(open(ap, encoding='utf-8')):
+            if r[1] and r[3] and EN.search(r[3]): out.add(r[3].strip())
+    return out
+S |= _kanji_texts()
+TEXTS = sorted(S)
