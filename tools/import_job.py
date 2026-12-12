@@ -19,7 +19,7 @@ else:  # DATA = {meta, kotoba:[{words:[{jp,romaji,en,example_jp,example_en}]}], 
     plain = lambda t: re.sub(r'\(([ぁ-んァ-ヶー]+)\)', '', t)
     kana = lambda t: re.sub(r'[一-龯々]+\(([ぁ-んァ-ヶー]+)\)', r'\1', t)
     d = {'k': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'words': [[plain(w['jp']), kana(w['jp']), w.get('romaji', ''), w['en']] + ([w['example_jp'], w.get('example_en', '')] if w.get('example_jp') else []) for w in l['words']]} for l in D0['kotoba']],
-         'c': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'lines': [['M' if x['speaker'] == 'mentor' else 'T', x['jp'], x.get('romaji', ''), x['en']] for x in l['lines']],
+         'c': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'lines': [[{'mentor':'M','resident':'R','family':'F'}.get(x['speaker'],'T'), x['jp'], x.get('romaji', ''), x['en']] for x in l['lines']],
                 'keys': [[p.split(' — ')[0], '', (p.split(' — ') + [''])[1]] for p in l.get('phrases', [])], 'practice': l.get('practice', '')} for l in D0['kaiwa']]}
 NAMES = [('ショリフスさん', 'アリさん'), ('ショリフス', 'アリ'), ('Shorifs', 'Ali'), ('Shorifusu', 'Ari')]
 def fx(t):
@@ -30,7 +30,7 @@ BN = KT = CT = DL = KY = PR = EX = None
 if bnmod:
     spec = importlib.util.spec_from_file_location('bn', bnmod); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     BN, KT, CT, DL, KY, PR, EX = [getattr(m, k, None) for k in ('BN', 'KT', 'CT', 'DL', 'KY', 'PR', 'EX')]
-J = {'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'av': [MENTOR, TRAINEE], 'src': 'https://www.otit.go.jp/trainee/ja/material/genba/index.html', 'kotoba': [], 'kaiwa': []}
+J = {'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'av': [MENTOR, TRAINEE], 'avx': {'R': (ch.get('resident', {}).get('name_jp') or '利')[0], 'F': '家'} if 'ch' in dir() else {}, 'src': 'https://www.otit.go.jp/trainee/ja/material/genba/index.html', 'kotoba': [], 'kaiwa': []}
 for i, l in enumerate(d['k']):
     words = []
     for w in l['words']:

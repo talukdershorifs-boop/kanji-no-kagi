@@ -1811,7 +1811,7 @@ function wmk(){let el=document.getElementById('wmk');const id=(typeof ME!=='unde
 addEventListener('hashchange',wmk);setInterval(wmk,4000);setTimeout(wmk,800)})();
 
 /* ============ 技能実習 学習教材 (job-specific Japanese) ============ */
-const JOBS_SOON=[['kaigo','🧑‍⚕️','介護','কেয়ারওয়ার্ক','Care work'],['clean','🧽','ビルクリーニング','ভবন পরিষ্কার','Building cleaning']];
+const JOBS_SOON=[['clean','🧽','ビルクリーニング','ভবন পরিষ্কার','Building cleaning']];
 let TRB=null;
 const jT=(bn,en)=>{if(LANG==='bn')return bn||(TRB&&TRB[en])||en;const v=(typeof TRF!=='undefined'&&TRF[LANG]&&typeof TRF[LANG]==='object'&&TRF[LANG][en]);return v||en};
 const jSt=(k,i)=>`style="--i:${Math.min(i,14)}"`;
@@ -1832,7 +1832,7 @@ async function vJobs(sub){if(!['bn','en','ja'].includes(LANG))trFile(LANG);if(LA
  const nav=`<div class="jnav">${i>0?`<a class="sm" href="#jobs-${jid}-${kind}${arr[i-1].n}">‹ ${arr[i-1].n}</a>`:'<span></span>'}<span class="mut">${i+1} / ${arr.length}</span>${i<arr.length-1?`<a class="sm b-p" data-next href="#jobs-${jid}-${kind}${arr[i+1].n}">${arr[i+1].n} ›</a>`:`<a class="sm b-g" data-next href="#jobs-${jid}">✓</a>`}</div>`;
  let h=back+`<div class="jbar"><i style="width:${(i+1)*100/arr.length}%"></i></div><section class="jhead ja" ${jSt('',0)}><span class="jk">${kind==='k'?'ことば':'かいわ'} ${l.n}</span><h1>${rb(l.t)}</h1><p>${esc(jT(l.bn,l.en))}</p><div class="jgoal">🎯 ${esc(jT(l.gbn,l.goal))}</div></section>`;
  if(kind==='k'){h+=`<div class="jwords">${l.w.map((w,k)=>`<button class="card jw ja" ${jSt('',k+1)} data-say="${esc(w[0])}${w[4]?'。'+esc(w[4].replace(/\[[^\]]*\]/g,'')):''}"><span class="jp">${w[0]===w[1]?esc(w[0]):`<ruby>${esc(w[0])}<rt>${esc(w[1])}</rt></ruby>`}</span><small class="ro">${esc(w[2])}</small><b>${esc(jT(w[6],w[3]))}</b>${w[4]?`<span class="ex">${rb(w[4])}<small>${esc(jT(w[7],w[5]))}</small></span>`:''}<i class="sp">🔊</i></button>`).join('')}</div>`}
- else{h+=`<button class="b-g jplay" id="jplay">▶ ${esc(A('পুরো কথোপকথন শুনুন','Play the whole dialogue'))}</button><div class="jdlg">${l.l.map((x,k)=>`<button class="jd ja ${x[0]==='M'?'m':'t'}" ${jSt('',k+1)} data-say="${esc(x[1].replace(/\[[^\]]*\]/g,''))}"><span class="av">${x[0]==='M'?((D.av||[])[0]||'先'):((D.av||[])[1]||'ア')}</span><span class="bub"><span class="jp">${rb(x[1])}</span><small class="ro">${esc(x[2])}</small><small>${esc(jT(x[4],x[3]))}</small></span></button>`).join('')}</div>
+ else{h+=`<button class="b-g jplay" id="jplay">▶ ${esc(A('পুরো কথোপকথন শুনুন','Play the whole dialogue'))}</button><div class="jdlg">${l.l.map((x,k)=>`<button class="jd ja ${x[0]==='T'?'t':'m'}" ${jSt('',k+1)} data-say="${esc(x[1].replace(/\[[^\]]*\]/g,''))}"><span class="av">${x[0]==='M'?((D.av||[])[0]||'先'):x[0]==='T'?((D.av||[])[1]||'ア'):((D.avx||{})[x[0]]||'人')}</span><span class="bub"><span class="jp">${rb(x[1])}</span><small class="ro">${esc(x[2])}</small><small>${esc(jT(x[4],x[3]))}</small></span></button>`).join('')}</div>
   <h3>🔑 ${esc(A('মূল বাক্য','Key phrases'))}</h3><div class="jkeys">${l.k.map((k,j)=>`<button class="chip ja" ${jSt('',j)} data-say="${esc(k[0].replace(/\[[^\]]*\]/g,''))}">${rb(k[0])} <small>${esc(jT(k[3],k[2]))}</small></button>`).join('')}</div><div class="jgoal">🗣️ ${esc(jT(l.pbn,l.p))}</div>`}
  view.innerHTML=h+nav;mark();
  view.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');say(b.dataset.say)});

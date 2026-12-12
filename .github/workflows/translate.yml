@@ -8,7 +8,7 @@ on:
       redo: { description: '1 = re-translate everything with this model', default: '1' }
   push:
     branches: [main]
-    paths: ['data/life.json', 'data/gnotes.json', 'data/jftnotes.json', 'data/grammar.json', 'data/vocab.json', 'data/jlpt.json', 'tools/tr_texts.py', 'tools/translate.py']
+    paths: ['data/life.json', 'data/gnotes.json', 'data/jftnotes.json', 'data/grammar.json', 'data/vocab.json', 'data/jlpt.json', 'data/job_*.json', 'tools/tr_texts.py', 'tools/translate.py']
 permissions: { contents: write }
 concurrency: { group: translate, cancel-in-progress: false }
 jobs:
