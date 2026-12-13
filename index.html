@@ -333,6 +333,10 @@ header.top{background-image:none!important}
 .tile:after,.lcard:after{display:none!important}
 *{animation:none!important}
 .spin{animation:sp .8s linear infinite!important}
+/* form rows never overlap */
+.row>.grow{flex:1 1 150px;min-width:0}
+input,select,textarea{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:560px){.row>.grow{flex:1 1 44%}}
 /* advanced premium calm theme */
 :root{--r:20px}
 body{letter-spacing:.01em}
