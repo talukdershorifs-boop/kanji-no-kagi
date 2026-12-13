@@ -2,6 +2,23 @@
 <html lang="ja" data-theme="fuji">
 <head>
 <meta charset="utf-8">
+<script>/* ManabiFly moved: old GitHub Pages address -> manabifly.com (only on github.io) */
+(function(){if(!/\.github\.io$/.test(location.hostname))return;
+var p=location.pathname.replace(/^\/kanji-no-kagi\/?/,'/');
+var target='https://manabifly.com'+p+location.search+location.hash;
+document.addEventListener('DOMContentLoaded',function(){
+var d=document.createElement('div');
+d.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#080D24;color:#fff;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px');
+d.innerHTML='<div><h1 style="font-size:28px;margin:0 0 12px">ManabiFly has moved</h1>'
++'<p style="margin:0 0 8px">ManabiFly-\u09b0 \u09a8\u09a4\u09c1\u09a8 \u09a0\u09bf\u0995\u09be\u09a8\u09be \u00b7 \u65b0\u3057\u3044\u30a2\u30c9\u30ec\u30b9</p>'
++'<p style="margin:0 0 20px;font-size:22px"><a style="color:#F5B82E" href="'+target+'">manabifly.com</a></p>'
++'<p style="margin:0 0 20px;opacity:.8">Redirecting in <span id="mf-count">5</span>\u2026</p>'
++'<p style="margin:0"><a style="display:inline-block;background:#F5B82E;color:#080D24;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:700" href="'+target+'">Go to manabifly.com</a></p></div>';
+document.body.appendChild(d);
+var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count');if(e)e.textContent=n;if(n<=0){clearInterval(t);location.replace(target);}},1000);
+});})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ManabiFly — 学んで、世界へ羽ばたこう</title>
 <link rel="manifest" href="manifest.json">
@@ -16,11 +33,11 @@
 <meta name="description" content="ManabiFly — 33言語で学ぶ日本語。JLPT N5〜N1・JFT-Basic・介護・漢字・日本の生活ルール・ライブ授業・ネイティブ音声。Learn Japanese in your own language.">
 <meta property="og:title" content="ManabiFly — 学んで、世界へ羽ばたこう">
 <meta property="og:description" content="あなたの言葉で、日本語を。JLPT・JFT・介護・生活ガイド・ライブ授業。">
-<meta property="og:image" content="https://talukdershorifs-boop.github.io/kanji-no-kagi/og.png">
-<meta property="og:url" content="https://talukdershorifs-boop.github.io/kanji-no-kagi/">
+<meta property="og:image" content="https://manabifly.com/og.png">
+<meta property="og:url" content="https://manabifly.com/">
 <meta property="og:site_name" content="ManabiFly">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://talukdershorifs-boop.github.io/kanji-no-kagi/">
+<link rel="canonical" href="https://manabifly.com/">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1753,7 +1770,7 @@ async function vTeach(){if(!isStaff()){location.hash='#home';return}
 /* ============ admin / developer ============ */
 let AD={tab:'stats',q:''};
 async function vAdmin(){if(!isAdmin()){location.hash='#home';return}
- view.innerHTML=`<h1>${DD('管理パネル','admin')}</h1>`+seg([['stats','📊 '+A('সারাংশ','Overview')],['users','👥 '+A('ব্যবহারকারী','Users')],['new','➕ '+A('নতুন অ্যাকাউন্ট','New account')],['book','📅 '+A('সব বুকিং','Bookings')],['sup','🛟 '+A('সাপোর্ট','Support')],['pay','💴 '+A('পেমেন্ট যাচাই','Payments')],...(ME.role==='dev'?[['bk','🛡️ '+A('ব্যাকআপ','Backup')]]:[]),['files','📁 '+A('ফাইল ও ছবি','Files & images')],['files','📁 '+A('ফাইল ও ছবি','Files & images')],['cfg','⚙️ '+A('সাইট সেটিংস','Site settings')],['audit','🧾 '+A('অডিট লগ','Audit log')]],AD.tab,'at')+`<div id="ab"><p class="mut">${esc(t('loading'))}</p></div>`;
+ view.innerHTML=`<h1>${DD('管理パネル','admin')}</h1>`+seg([['stats','📊 '+A('সারাংশ','Overview')],['users','👥 '+A('ব্যবহারকারী','Users')],['new','➕ '+A('নতুন অ্যাকাউন্ট','New account')],['book','📅 '+A('সব বুকিং','Bookings')],['sup','🛟 '+A('সাপোর্ট','Support')],['pay','💴 '+A('পেমেন্ট যাচাই','Payments')],...(ME.role==='dev'?[['bk','🛡️ '+A('ব্যাকআপ','Backup')]]:[]),['files','📁 '+A('ফাইল ও ছবি','Files & images')],['cfg','⚙️ '+A('সাইট সেটিংস','Site settings')],['audit','🧾 '+A('অডিট লগ','Audit log')]],AD.tab,'at')+`<div id="ab"><p class="mut">${esc(t('loading'))}</p></div>`;
  view.querySelectorAll('[data-at]').forEach(e=>e.onclick=()=>{AD.tab=e.dataset.at;vAdmin()});const box=document.getElementById('ab');
  try{if(AD.tab==='stats'){const s=await api('/admin/stats');const yen=n=>'¥'+(+n||0).toLocaleString();
    const KP=[['👥',s.users,A('মোট ব্যবহারকারী','Total users'),'#1C2E5E',`+${s.new1} ${A('আজ','today')} · +${s.new7} ${A('৭ দিনে','7d')}`],['🟢',s.active1,A('আজ সক্রিয়','Active today'),'#16A34A',`${s.active7} ${A('৭ দিনে','in 7d')}`],['💎',s.paid,A('পেইড সদস্য','Paid members'),'#7C3AED',`${s.trial} ${A('ট্রায়ালে','on trial')}`],['💴',yen(s.rev_month),A('এ মাসের আয়','Revenue this month'),'#B45309',`${A('মোট','Total')} ${yen(s.rev_total)}`],['🏢',s.orgs,A('সক্রিয় কোম্পানি','Active companies'),'#0891B2',''],['🎥',s.upcoming,A('আসন্ন ক্লাস','Upcoming classes'),'#DB2777',`${s.teachers} ${A('শিক্ষক','teachers')}`]];

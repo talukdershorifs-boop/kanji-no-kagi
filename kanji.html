@@ -4,6 +4,23 @@
 <script>try{var _t=JSON.parse(localStorage.getItem('ng_token')||'null'),_m=JSON.parse(localStorage.getItem('ng_me')||'null');if(!_t||!_m)location.replace('./');else if(_m.access==='expired')location.replace('./#plans');}catch(e){location.replace('./')}</script>
 
 <meta charset="utf-8">
+<script>/* ManabiFly moved: old GitHub Pages address -> manabifly.com (only on github.io) */
+(function(){if(!/\.github\.io$/.test(location.hostname))return;
+var p=location.pathname.replace(/^\/kanji-no-kagi\/?/,'/');
+var target='https://manabifly.com'+p+location.search+location.hash;
+document.addEventListener('DOMContentLoaded',function(){
+var d=document.createElement('div');
+d.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#080D24;color:#fff;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;text-align:center;padding:24px');
+d.innerHTML='<div><h1 style="font-size:28px;margin:0 0 12px">ManabiFly has moved</h1>'
++'<p style="margin:0 0 8px">ManabiFly-\u09b0 \u09a8\u09a4\u09c1\u09a8 \u09a0\u09bf\u0995\u09be\u09a8\u09be \u00b7 \u65b0\u3057\u3044\u30a2\u30c9\u30ec\u30b9</p>'
++'<p style="margin:0 0 20px;font-size:22px"><a style="color:#F5B82E" href="'+target+'">manabifly.com</a></p>'
++'<p style="margin:0 0 20px;opacity:.8">Redirecting in <span id="mf-count">5</span>\u2026</p>'
++'<p style="margin:0"><a style="display:inline-block;background:#F5B82E;color:#080D24;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:700" href="'+target+'">Go to manabifly.com</a></p></div>';
+document.body.appendChild(d);
+var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count');if(e)e.textContent=n;if(n<=0){clearInterval(t);location.replace(target);}},1000);
+});})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>漢字マスター — ManabiFly</title>
 <link rel="manifest" href="manifest.json">
