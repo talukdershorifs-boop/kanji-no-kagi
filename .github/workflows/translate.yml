@@ -32,13 +32,25 @@ jobs:
       - name: Translate
         env: { LANG_CODE: '${{ matrix.lang }}', MINUTES: '320', M2M: "${{ inputs.model || 'facebook/m2m100_418M' }}", REDO: "${{ inputs.redo || '0' }}" }
         run: python3 tools/translate.py
-      - name: Save
+      - name: Keep result
+        uses: actions/upload-artifact@v4
+        with: { name: 'tr-${{ matrix.lang }}', path: 'data/tr/${{ matrix.lang }}.json', if-no-files-found: ignore, retention-days: 3 }
+  save:
+    # One commit for all languages (many separate pushes hit the GitHub Pages build limit and the site stopped updating)
+    needs: tr
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/download-artifact@v4
+        with: { path: tr_out, pattern: 'tr-*' }
+      - name: Commit once
         run: |
+          for d in tr_out/tr-*; do [ -d "$d" ] && cp "$d"/*.json data/tr/ 2>/dev/null || true; done
           git config user.name "manabi-translate-bot"; git config user.email "translate-bot@users.noreply.github.com"
-          git add data/tr/${{ matrix.lang }}.json data/tr/.${{ matrix.lang }}.redo 2>/dev/null || git add data/tr/${{ matrix.lang }}.json
+          git add data/tr/*.json
           git diff --cached --quiet && exit 0
-          git commit -q -m "translate: ${{ matrix.lang }} [skip render]"
-          ok=0; for i in 1 2 3 4 5 6 7 8; do
-            if git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main; then ok=1; break; fi
-            git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5)); done
-          [ $ok = 1 ] || { echo "push failed"; exit 1; }
+          git commit -q -m "translate: all languages"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep 15; done
+          exit 1
