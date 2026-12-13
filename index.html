@@ -479,8 +479,8 @@ async function wordSheet(word,reading,meaning){const {ix,kj}=await wordIndex();c
  el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>say(me.r||reading||w,b.dataset.sp==='1'?null:0.6));
  el.querySelector('[data-srs]').onclick=()=>{srsAdd([w,me.r||reading||'',me.m||meaning||''],false);saveS();toast('🧠 ✓')};
  el.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{say(b.dataset.wr||b.dataset.wd);el.remove();wordSheet(b.dataset.wd,b.dataset.wr,b.dataset.wm)})}
-window.addEventListener('error',function(e){mfTrack('error',String(e.message||'error').slice(0,200))});
- window.addEventListener('unhandledrejection',function(e){mfTrack('error',String((e.reason&&e.reason.message)||e.reason||'rejection').slice(0,200))});
+window.addEventListener('error',function(e){window.mfTrack&&mfTrack('error',String(e.message||'error').slice(0,200))});
+ window.addEventListener('unhandledrejection',function(e){window.mfTrack&&mfTrack('error',String((e.reason&&e.reason.message)||e.reason||'rejection').slice(0,200))});
  document.addEventListener('click',e=>{const r=e.target.closest('.wl>div');if(!r||e.target.closest('button'))return;const j=r.querySelector('.j');if(!j)return;say(((r.querySelector('.r')||{}).textContent||'').trim()||j.textContent);wordSheet(j.textContent,(r.querySelector('.r')||{}).textContent||'',(r.querySelector('.m')||{}).textContent||'')});
 document.addEventListener('click',e=>{const k=e.target.closest('.kgrid>div[data-say]');if(!k||k.closest('.sheet'))return;const b=k.querySelector('b');if(b&&/[一-鿿]/.test(b.textContent)){say(k.dataset.say||b.textContent);wordSheet(b.textContent,k.dataset.say,(k.querySelector('div')||{}).textContent||'')}});
 /* ============ AI tutor ============ */
@@ -1274,23 +1274,7 @@ async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}<
  {const gp=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
  document.getElementById('oanngo').onclick=async()=>{const v=document.getElementById('oann').value.trim();if(!v)return;try{await api('/org/announce',{method:'POST',body:{text:v}});document.getElementById('oann').value='';toast('📣 ✓')}catch(e){toast(errMsg(e))}};
  document.getElementById('ombgo').onclick=async()=>{const lines=document.getElementById('ombulk').value.split('\n').map(l=>l.split(/[,、，\t]/).map(x=>x.trim())).filter(l=>l[0]);const out=[];for(const [n,i0] of lines){const i=(i0||n).toLowerCase().replace(/[^a-z0-9._-]/g,'');const pw=gp();try{await api('/org/members',{method:'POST',body:{name:n,login:i,password:pw}});out.push([n,i,pw,'✅'])}catch(e){out.push([n,i,'',errMsg(e)])}}
-  document.getElementById('ombout').innerHTML=`<div id="credp" class="card"><h3>🪪 ${esc(o.name)} — 会社コード <b>${esc(o.code)}</b></h3><table class="tb"><tr><th>${esc(t('name'))}</th><th>ID</th><th>PW</th><th></th></tr>${out.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><code>${esc(r[2])}</code></td><td>${esc(r[3])}</td></tr>`).join('')}</table><p class="mut">${esc(A('লগইন: কোম্পানি → স্টাফ → কোম্পানি কোড + আইডি + পাসওয়ার্ড','Login: Company → Staff → code + ID + password'))}</p></div><button class="w100" id="credpr">🖨️ ${esc(A('প্রিন্ট করে কর্মীদের দিন','Print & hand out'))}</button>`;document.getElementById('credpr').onclick=()=>{const w=window.open('','_blank');w.document.write('<html><head><meta charset=utf-8><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px}</style></head><body>'+document.getElementById('credp').innerHTML+'<script>
-/* ManabiFly usage tracking: who, from where, when, how (admin analytics) */
-(function(){try{
- var A='https://api.manabifly.com/api/track';
- var anon=localStorage.getItem('ng_anon');if(!anon){anon='a'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ng_anon',anon)}
- var sess=sessionStorage.getItem('ng_sess');if(!sess){sess='s'+Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('ng_sess',sess)}
- window.mfTrack=function(type,detail){try{var t=localStorage.getItem('ng_token');
-  fetch(A,{method:'POST',keepalive:true,headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),
-  body:JSON.stringify({type:type||'pageview',page:location.pathname+(location.hash||''),detail:detail||'',anon_id:anon,session_id:sess,lang:navigator.language,referrer:document.referrer})}).catch(function(){})}catch(e){}};
- mfTrack('pageview');
- var last=location.hash;setInterval(function(){if(location.hash!==last){last=location.hash;mfTrack('pageview')}},1500);
- setInterval(function(){if(!document.hidden)mfTrack('heartbeat')},60000);
- document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');if(!b)return;
-  var label=(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,60);if(label)mfTrack('click',label)},true);
-}catch(e){}})();
-</script>
-</body></html>');w.document.close();w.print()}}}
+  document.getElementById('ombout').innerHTML=`<div id="credp" class="card"><h3>🪪 ${esc(o.name)} — 会社コード <b>${esc(o.code)}</b></h3><table class="tb"><tr><th>${esc(t('name'))}</th><th>ID</th><th>PW</th><th></th></tr>${out.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td><code>${esc(r[2])}</code></td><td>${esc(r[3])}</td></tr>`).join('')}</table><p class="mut">${esc(A('লগইন: কোম্পানি → স্টাফ → কোম্পানি কোড + আইডি + পাসওয়ার্ড','Login: Company → Staff → code + ID + password'))}</p></div><button class="w100" id="credpr">🖨️ ${esc(A('প্রিন্ট করে কর্মীদের দিন','Print & hand out'))}</button>`;document.getElementById('credpr').onclick=()=>{const w=window.open('','_blank');w.document.write('<html><head><meta charset=utf-8><style>body{font-family:sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:8px}</style></head><body>'+document.getElementById('credp').innerHTML+'</body></html>');w.document.close();w.print()}}}
  meetCard(document.getElementById('omeet'),true);
  {const tc=document.createElement('div');tc.className='card';tc.id='otask';document.getElementById('omeet').after(tc);orgTasks(tc,true);
   const top=M.slice().sort((a,b)=>b.xp-a.xp).slice(0,5);const lb=document.createElement('div');lb.className='card';lb.innerHTML=`<div class="row sb"><h2 style="margin:0">🏆 ${esc(A('শীর্ষ শিক্ষার্থী','Top learners'))}</h2><button class="sm" id="orep">🖨️ ${esc(A('রিপোর্ট','Report'))}</button></div>${top.map((u,i)=>`<div class="row" style="align-items:center;padding:6px 0"><b style="width:30px;font-size:20px">${['🥇','🥈','🥉','4','5'][i]}</b><span class="grow">${esc(u.name)}</span><span class="chip">⚡ ${u.xp.toLocaleString()}</span></div>`).join('')||'<p class="mut">—</p>'}`;tc.after(lb);
@@ -1955,6 +1939,22 @@ async function vJobs(sub){if(!['bn','en','ja'].includes(LANG))trFile(LANG);if(LA
  view.innerHTML=h+nav;mark();
  view.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');say(b.dataset.say)});
  const pl=document.getElementById('jplay');if(pl)pl.onclick=async()=>{const L=[...view.querySelectorAll('.jd')];for(const el of L){if(!document.body.contains(el))return;L.forEach(x=>x.classList.remove('on'));el.classList.add('on');el.scrollIntoView({block:'center',behavior:'smooth'});say(el.dataset.say);await new Promise(r=>setTimeout(r,Math.max(2600,el.dataset.say.length*190)))}}}
+</script>
+<script>
+/* ManabiFly usage tracking: who, from where, when, how (admin analytics) */
+(function(){try{
+ var A='https://api.manabifly.com/api/track';
+ var anon=localStorage.getItem('ng_anon');if(!anon){anon='a'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ng_anon',anon)}
+ var sess=sessionStorage.getItem('ng_sess');if(!sess){sess='s'+Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('ng_sess',sess)}
+ window.mfTrack=function(type,detail){try{var t=localStorage.getItem('ng_token');
+  fetch(A,{method:'POST',keepalive:true,headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),
+  body:JSON.stringify({type:type||'pageview',page:location.pathname+(location.hash||''),detail:detail||'',anon_id:anon,session_id:sess,lang:navigator.language,referrer:document.referrer})}).catch(function(){})}catch(e){}};
+ mfTrack('pageview');
+ var last=location.hash;setInterval(function(){if(location.hash!==last){last=location.hash;mfTrack('pageview')}},1500);
+ setInterval(function(){if(!document.hidden)mfTrack('heartbeat')},60000);
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');if(!b)return;
+  var label=(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,60);if(label)mfTrack('click',label)},true);
+}catch(e){}})();
 </script>
 </body>
 </html>
