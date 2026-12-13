@@ -1,4 +1,5 @@
 """Collect every English text shown in the app (content + UI), to be machine-translated into all app languages."""
+# texts: app UI (A() English strings), life, grammar, jobs — kept in sync with index.html
 import json, re, os
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 JP = re.compile(r'[\u0980-\u09ff]')  # Bengali texts are skipped; English mixed with Japanese is kept
