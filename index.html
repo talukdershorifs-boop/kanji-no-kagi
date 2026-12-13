@@ -27,7 +27,7 @@ var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ManabiFly">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://8x8.vc; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://8x8.vc">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://8x8.vc https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* wss://livekit.manabifly.com https://livekit.manabifly.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://8x8.vc">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#080D24">
 <meta name="description" content="ManabiFly — 33言語で学ぶ日本語。JLPT N5〜N1・JFT-Basic・介護・漢字・日本の生活ルール・ライブ授業・ネイティブ音声。Learn Japanese in your own language.">
@@ -1285,7 +1285,7 @@ async function pushOn(ask){try{if(!ME||!('serviceWorker' in navigator)||!('PushM
 function pushBanner(){try{if(!ME||!(ME.org_id||ME.plan==='org')||!window.Notification||Notification.permission!=='default'||ls.get('ng_pushask')||!/^#?(home)?$/.test(location.hash.replace('#','')))return;const v=document.getElementById('view');if(!v||v.querySelector('#pushb'))return;
  v.insertAdjacentHTML('afterbegin',`<div class="banner b" id="pushb">🔔 <span class="grow">${esc(A('মিটিং শুরু হলে ফোনে নোটিফিকেশন পেতে চালু করুন','Get a phone notification when a meeting starts'))}</span><button class="sm b-p" id="pushy">${esc(A('চালু করুন','Turn on'))}</button><button class="sm" id="pushn">✕</button></div>`);
  v.querySelector('#pushy').onclick=async()=>{ls.set('ng_pushask',1);await pushOn(true);v.querySelector('#pushb')?.remove()};v.querySelector('#pushn').onclick=()=>{ls.set('ng_pushask',1);v.querySelector('#pushb')?.remove()}}catch(e){}}
-async function joinMeet(id){try{const j=await api('/org/meetings/'+id+'/join',{method:'POST'});if(j.jaas&&j.jaas.jwt)jaasOpen(j.jaas,j.title);else toast('⚠️ video not configured')}catch(e){toast(e.code==='too_early'?'⏳ '+A('শুরুর ১৫ মিনিট আগে থেকে ঢোকা যাবে','You can join from 15 minutes before'):errMsg(e))}}
+async function joinMeet(id){try{const j=await api('/org/meetings/'+id+'/join',{method:'POST'});if(j.livekit&&j.livekit.token)lkOpen(j.livekit,j.title);else if(j.jaas&&j.jaas.jwt)jaasOpen(j.jaas,j.title);else toast('⚠️ video not configured')}catch(e){toast(e.code==='too_early'?'⏳ '+A('শুরুর ১৫ মিনিট আগে থেকে ঢোকা যাবে','You can join from 15 minutes before'):errMsg(e))}}
 async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}</h1><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
  try{j=await api('/org')}catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`;return}
  if(!j.org){box.innerHTML=(j.member?`<div class="card">✅ ${esc(j.member.name)} · ${new Date(j.member.until).toLocaleDateString()}</div><div class="card" id="omeet"></div>`:'')+await orgCalcCard();bindOrgCalc();if(j.member){const tch=ME&&ME.org_role==='teacher';meetCard(document.getElementById('omeet'),tch);const tc=document.createElement('div');tc.className='card';document.getElementById('omeet').after(tc);orgTasks(tc,tch)}return}
@@ -1573,6 +1573,41 @@ async function jaasOpen(J,title){const el=document.createElement('div');el.style
  try{await loadJaas(J.app);const box=el.querySelector('#jbox');box.innerHTML='';
   api2=new JitsiMeetExternalAPI(J.domain,{roomName:J.roomName,parentNode:box,jwt:J.jwt||undefined,width:'100%',height:'100%',lang:['bn','en','ja','id','vi','ne','zh','ko','fr','de','es','it','pt','ru','ar','tr','hi'].includes(LANG)?LANG:'en',userInfo:{displayName:ME.name},configOverwrite:{prejoinConfig:{enabled:false},disableDeepLinking:true,startWithAudioMuted:false,startWithVideoMuted:false},interfaceConfigOverwrite:{MOBILE_APP_PROMO:false}});
   api2.addListener('readyToClose',close)}catch(e){el.querySelector('#jbox').innerHTML=`<p style="color:#fff;text-align:center;margin-top:30vh">⚠️ ${esc(A('ভিডিও ক্লাস খোলা যায়নি','Could not open the class'))}<br><a style="color:#FDE68A" href="https://8x8.vc/${esc(J.roomName)}" target="_blank" rel="noopener">${esc(A('ব্রাউজারে খুলুন','Open in browser'))} ↗</a></p>`}}
+
+/* ============ LiveKit classroom (self-hosted, company/teacher classes) ============ */
+function loadLK(){return new Promise((res,rej)=>{if(window.LivekitClient)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function lkOpen(L,title){
+ const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:200;background:#0B1430;display:flex;flex-direction:column;color:#fff';
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px"><b class="grow" style="font-size:16px">🎥 ${esc(title||'ManabiFly Live')}</b><span id="lk-n" class="chip">…</span><button class="sm" id="lk-share">🔗 ${esc(A('শেয়ার','Share'))}</button><button class="sm" id="lk-x">✕</button></div>
+ <div id="lk-grid" style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:8px;overflow:auto;align-content:start"></div>
+ <div style="display:flex;gap:8px;justify-content:center;padding:10px calc(10px + env(safe-area-inset-bottom))">
+  <button id="lk-mic">🎙️</button><button id="lk-cam">📷</button><button id="lk-scr">🖥️ ${esc(A('স্ক্রিন','Screen'))}</button><button id="lk-chat">💬</button><button id="lk-leave" style="background:#E5484D;color:#fff">📞 ${esc(A('বের হোন','Leave'))}</button></div>
+ <div id="lk-msgs" style="display:none;max-height:30vh;overflow:auto;padding:8px 12px;background:#111B3D"></div>`;
+ document.body.appendChild(el);
+ const grid=el.querySelector('#lk-grid');let room=null;
+ const tile=(id,name)=>{let d=grid.querySelector('[data-p="'+id+'"]');if(!d){d=document.createElement('div');d.dataset.p=id;d.style.cssText='position:relative;background:#16224D;border-radius:14px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center';d.innerHTML='<span style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px;font-size:12px">'+esc(name)+'</span>';grid.appendChild(d)}return d};
+ const close=()=>{try{room&&room.disconnect()}catch(e){}el.remove()};
+ el.querySelector('#lk-x').onclick=close;el.querySelector('#lk-leave').onclick=close;
+ el.querySelector('#lk-share').onclick=async()=>{const url=location.href.split('#')[0]+'#live';try{await navigator.share({title:'ManabiFly Live',url})}catch(e){try{await navigator.clipboard.writeText(url);toast('🔗 ✓')}catch(_){}}};
+ try{
+  await loadLK();const LK=window.LivekitClient;room=new LK.Room({adaptiveStream:true,dynacast:true});
+  const attach=(track,pub,participant)=>{if(track.kind==='video'||track.kind==='audio'){const d=tile(participant.identity,participant.name||participant.identity);const m=track.attach();m.style.cssText='width:100%;height:100%;object-fit:cover';if(track.kind==='video')d.prepend(m);else d.appendChild(m)}};
+  room.on(LK.RoomEvent.TrackSubscribed,attach);
+  room.on(LK.RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(m=>m.remove()));
+  room.on(LK.RoomEvent.ParticipantConnected,p=>{tile(p.identity,p.name||p.identity);upd()});
+  room.on(LK.RoomEvent.ParticipantDisconnected,p=>{const d=grid.querySelector('[data-p="'+p.identity+'"]');if(d)d.remove();upd()});
+  room.on(LK.RoomEvent.LocalTrackPublished,pub=>{if(pub.track)attach(pub.track,pub,room.localParticipant)});
+  room.on(LK.RoomEvent.DataReceived,(payload,participant)=>{const box=el.querySelector('#lk-msgs');box.style.display='block';box.innerHTML+='<div><b>'+esc(participant?participant.name||'':'')+':</b> '+esc(new TextDecoder().decode(payload))+'</div>';box.scrollTop=box.scrollHeight});
+  const upd=()=>{el.querySelector('#lk-n').textContent='👥 '+(room.remoteParticipants.size+1)};
+  await room.connect(L.url,L.token);tile(room.localParticipant.identity,(room.localParticipant.name||'You')+' (you)');upd();
+  await room.localParticipant.enableCameraAndMicrophone().catch(()=>toast('🎙️📷 '+A('ক্যামেরা/মাইক অনুমতি দিন','Allow camera/mic')));
+  let mic=true,cam=true,scr=false;
+  el.querySelector('#lk-mic').onclick=async e=>{mic=!mic;await room.localParticipant.setMicrophoneEnabled(mic);e.target.textContent=mic?'🎙️':'🔇'};
+  el.querySelector('#lk-cam').onclick=async e=>{cam=!cam;await room.localParticipant.setCameraEnabled(cam);e.target.textContent=cam?'📷':'🚫'};
+  el.querySelector('#lk-scr').onclick=async()=>{scr=!scr;await room.localParticipant.setScreenShareEnabled(scr).catch(()=>{scr=false;toast('🖥️ ✕')})};
+  el.querySelector('#lk-chat').onclick=async()=>{const t=prompt(A('মেসেজ লিখুন','Type a message'));if(!t)return;await room.localParticipant.publishData(new TextEncoder().encode(t),{reliable:true});const box=el.querySelector('#lk-msgs');box.style.display='block';box.innerHTML+='<div><b>you:</b> '+esc(t)+'</div>'};
+ }catch(e){grid.innerHTML='<p style="text-align:center;margin-top:30vh">⚠️ '+esc(A('লাইভ ক্লাসে যোগ দেওয়া যায়নি। আবার চেষ্টা করুন।','Could not join live class. Try again.'))+'</p>'}
+}
 /* ============ Live classes — simple version ============ */
 const isLiveT=(s,d)=>Date.now()>=+s-30*60e3&&Date.now()<=+s+((+d||50)+60)*60e3;
 const dayKey=ms=>new Date(ms).toDateString();
@@ -1580,7 +1615,7 @@ const dayLbl=ms=>{const d=new Date(ms),td=new Date();const diff=Math.round((new 
 const hm=ms=>new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const yenL=p=>+p>0?'¥'+(+p).toLocaleString():'🎁 '+A('ফ্রি','Free');
 let LIVT=null;
-async function goLive(fn){try{const j=await fn();if(j.jaas)return jaasOpen(j.jaas,j.title||'ManabiFly');if(j.room)window.open(j.room,'_blank')}catch(e){toast(e.code==='not_now'?A('এখনও ক্লাসের সময় হয়নি','Not class time yet'):errMsg(e))}}
+async function goLive(fn){try{const j=await fn();if(j.livekit&&j.livekit.token)return lkOpen(j.livekit,j.title||'ManabiFly Live');if(j.jaas)return jaasOpen(j.jaas,j.title||'ManabiFly');if(j.room)window.open(j.room,'_blank')}catch(e){toast(e.code==='not_now'?A('এখনও ক্লাসের সময় হয়নি','Not class time yet'):errMsg(e))}}
 async function vClasses(){clearInterval(LIVT);view.innerHTML=topBanners()+`<h1>🎥 ${DD('ライブレッスン','live')}</h1><div id="cb"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('cb');
  let slots=[],bookings=[];try{[{slots},{bookings}]=await Promise.all([api('/slots?from='+(Date.now()-3*3600e3)+'&to='+(Date.now()+21*864e5)),api('/bookings')])}catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`;return}
  const mine=bookings.filter(b=>b.student_id===ME.id&&!['rejected','cancelled'].includes(b.status)&&+b.start+(b.dur+60)*60e3>Date.now()).sort((a,b)=>a.start-b.start);
