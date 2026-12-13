@@ -329,7 +329,7 @@ header.top .sp{flex:0 0 0!important;width:0}
 <script>
 'use strict';
 /* ============ config ============ */
-let API=(()=>{try{return localStorage.getItem('ng_api')||'https://nihongo-global-api.onrender.com/api'}catch(e){return 'https://nihongo-global-api.onrender.com/api'}})();
+let API=(()=>{try{return localStorage.getItem('ng_api')||'https://api.manabifly.com/api'}catch(e){return 'https://api.manabifly.com/api'}})();
 const LN={ja:'日本語',bn:'বাংলা',en:'English',hi:'हिन्दी',ur:'اردو',ne:'नेपाली',si:'සිංහල',zh:'简体中文',zt:'繁體中文',ko:'한국어',mn:'Монгол',vi:'Tiếng Việt',id:'Bahasa Indonesia',fil:'Filipino',th:'ไทย',ms:'Bahasa Melayu',my:'မြန်မာ',km:'ខ្មែរ',lo:'ລາວ',uz:'Oʻzbek',kk:'Қазақ',fr:'Français',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',ru:'Русский',ar:'العربية',fa:'فارسی',tr:'Türkçe',sw:'Kiswahili',ta:'தமிழ்',te:'తెలుగు'};
 const RTL=['ar','ur','fa'];
 const BRAND='ManabiFly',BRAND_JA='学んで、世界へ羽ばたこう';const brand=()=>(CFG.app_name&&!['Nihongo Global','Manabi'].includes(CFG.app_name))?CFG.app_name:BRAND;
