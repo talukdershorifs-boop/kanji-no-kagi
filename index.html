@@ -1384,7 +1384,8 @@ let VOX=new Set(),IMGS=new Set();const imgURL=t=>{const n=vnorm(t);if(!n)return 
 const vnorm=t=>plain(String(t||'')).replace(/[～〜]/g,'').trim().slice(0,300);
 const vk=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')+t.length.toString(16)};
 const VVS=[['nanami','neural','七海 Nanami','👩',A('আসল জাপানি মেয়ে, সবচেয়ে স্বাভাবিক','Real Japanese female, most natural')],['keita','neural','圭太 Keita','👨',A('আসল জাপানি ছেলে, সবচেয়ে স্বাভাবিক','Real Japanese male, most natural')],['tsumugi','audio','春日部つむぎ','🌸',A('কিউট মেয়ে','Cute girl')],['metan','audio-metan','四国めたん','🎀',A('পরিষ্কার, নরম মেয়ে','Clear, gentle')],['ryusei','audio-ryusei','青山龍星','🧑',A('ছেলে, স্পষ্ট','Male, clear')],['zunda','audio-zunda','ずんだもん','🫛',A('খুব কিউট','Very cute')]];
-const AUDS={};const vvSel=()=>VVS.find(v=>v[0]===ls.get('ng_vv','nanami'))||VVS[0];
+const AUDS={};if(!ls.get('ng_vv2',false)){ls.set('ng_vv2',1);if(ls.get('ng_vv','')==='tsumugi'||!ls.get('ng_vv',''))ls.set('ng_vv','nanami')}
+const vvSel=()=>VVS.find(v=>v[0]===ls.get('ng_vv','nanami'))||VVS[0];
 function loadAud(d){if(AUDS[d])return Promise.resolve(AUDS[d]);return fetch(d+'/keys.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(s=>AUDS[d]=new Set(s.split('\n').filter(Boolean))).catch(()=>AUDS[d]=new Set())}
 loadAud('audio');if(vvSel()[1]!=='audio')loadAud(vvSel()[1]);
 let AUD={has:k=>!!(AUDS.audio&&AUDS.audio.has(k))};
