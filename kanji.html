@@ -5,12 +5,12 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>漢字マスター — Manabi</title>
+<title>漢字マスター — ManabiFly</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Manabi 漢字">
+<meta name="apple-mobile-web-app-title" content="ManabiFly 漢字">
 <meta name="theme-color" content="#080D24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@900&family=Klee+One:wght@600&display=swap" rel="stylesheet">
@@ -236,7 +236,7 @@ body.reelon{overflow:hidden}
 </head>
 <body>
 <header>
- <div class="top"><a href="./" style="display:flex;align-items:center;gap:8px;text-decoration:none"><span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:4px 10px;font:800 13px sans-serif">‹ Manabi</span><span class="logo">漢字マスター</span></a><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"></select>
+ <div class="top"><a href="./" style="display:flex;align-items:center;gap:8px;text-decoration:none"><span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:4px 10px;font:800 13px sans-serif">‹ ManabiFly</span><span class="logo">漢字マスター</span></a><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"></select>
   <div class="stats" style="display:none"><div><b id="sDue">0</b>আজ বাকি</div><div><b id="sLearn">0</b>শেখা</div><div><b id="sMaster">0</b>পাকা</div><div><b id="sStreak">0</b>দিন টানা</div><div><b id="sXp">0</b>XP</div></div></div>
  <nav id="nav"><a href="#home">🏯 <span class="kh">কাঞ্জি হোম</span></a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
 </header>
@@ -778,7 +778,7 @@ function vKHome(){const P=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;const vals=Obje
  ['#families','🔑',P('কাঞ্জি পরিবার','Kanji families','Keluarga kanji'),P('একই অংশের কাঞ্জি একসাথে','Kanji that share a part','Kanji dengan bagian sama'),'#0F766E'],
  ['#all','📖',P('সব কাঞ্জি','All kanji','Semua kanji'),P('খুঁজুন ও দেখুন','Search and browse','Cari & lihat'),'#475569'],
  ['#progress','📈',P('আমার অগ্রগতি','My progress','Kemajuanku'),P('কতটা শিখেছি','What I have learned','Yang sudah dipelajari'),'#1C2E5E']];
- document.getElementById('view').innerHTML=`<a href="./" style="display:flex;align-items:center;gap:12px;background:#0A1130;border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:18px;padding:14px 16px;text-decoration:none;margin-bottom:12px;box-shadow:0 18px 30px -20px rgba(5,10,30,.7)"><span style="font-size:30px">🏠</span><span style="flex:1"><b style="font-size:17px">${P('Manabi হোমে ফিরুন','Back to Manabi home','Kembali ke beranda Manabi')}</b><br><small style="opacity:.85">JLPT · JFT · ${P('জীবন গাইড','Life guide','Panduan hidup')} · ${P('লাইভ ক্লাস','Live classes','Kelas live')}</small></span><span style="font-size:22px">›</span></a>
+ document.getElementById('view').innerHTML=`<a href="./" style="display:flex;align-items:center;gap:12px;background:#0A1130;border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:18px;padding:14px 16px;text-decoration:none;margin-bottom:12px;box-shadow:0 18px 30px -20px rgba(5,10,30,.7)"><span style="font-size:30px">🏠</span><span style="flex:1"><b style="font-size:17px">${P('ManabiFly হোমে ফিরুন','Back to ManabiFly home','Kembali ke beranda ManabiFly')}</b><br><small style="opacity:.85">JLPT · JFT · ${P('জীবন গাইড','Life guide','Panduan hidup')} · ${P('লাইভ ক্লাস','Live classes','Kelas live')}</small></span><span style="font-size:22px">›</span></a>
  <div class="panel" style="display:flex;gap:12px;justify-content:space-around;text-align:center"><div><b style="font-size:26px;color:#16A34A">${learned}</b><div class="muted">${P('শিখেছি','Learned','Dipelajari')}</div></div><div><b style="font-size:26px;color:#2563EB">${master}</b><div class="muted">${P('পাকা হয়েছে','Mastered','Dikuasai')}</div></div><div><b style="font-size:26px;color:#F59E0B">${due}</b><div class="muted">${P('রিভিশন বাকি','To review','Perlu diulang')}</div></div><div><b style="font-size:26px;color:#DB2777">${S.xp||0}</b><div class="muted">XP</div></div></div>
  ${typeof kotd==='function'?kotd():''}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${T.map(x=>`<a href="${x[0]}" class="ktile" style="--tc:${x[4]}"><span class="ki">${x[1]}</span><b style="font-size:16px">${x[2]}</b><small style="opacity:.9;line-height:1.35">${x[3]}</small></a>`).join('')}</div>`}
 function route(){const h=(location.hash||'#home').slice(1);const base=h.split('-')[0];

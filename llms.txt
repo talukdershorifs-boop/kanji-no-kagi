@@ -1,4 +1,4 @@
-# Manabi — まなび日本語アカデミー
+# ManabiFly — 学んで、世界へ羽ばたこう
 
 > Japanese-learning app for people living and working in Japan, taught in 33 languages. JLPT N5–N1, JFT-Basic, kaigo (care work) Japanese, 13,108 kanji with stroke order, life-in-Japan guide, native voices, live classes.
 

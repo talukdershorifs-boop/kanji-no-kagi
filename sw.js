@@ -1,4 +1,4 @@
-const CACHE = 'ng-v72';
+const CACHE = 'ng-v73';
 const FILES = ['./', './index.html', './kanji.html', './manifest.json', './icon-192.png', './icon-512.png', './data/i18n.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
 // Phone notifications from the server (meetings, lessons, announcements)
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Manabi', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.url || 'manabi', renotify: true, data: { url: d.url || '#home' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'ManabiFly', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.url || 'manabi', renotify: true, data: { url: d.url || '#home' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const url = new URL('./' + (e.notification.data && e.notification.data.url || ''), self.registration.scope).href;
