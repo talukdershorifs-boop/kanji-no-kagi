@@ -322,6 +322,21 @@ header.top .sp{flex:0 0 0!important;width:0}
 .jplay{width:100%;margin:4px 0 12px}.jw .ex small{display:block;margin-top:2px}.jkeys .chip small{color:var(--mut);font-weight:600}
 .jnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glassb);border-radius:16px;padding:8px}
 </style>
+<style id="mf-modern">
+:root{--mf-radius:18px}
+body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans Bengali",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:.01em}
+.card{border-radius:var(--mf-radius)!important;box-shadow:0 2px 14px rgba(15,23,42,.07);border:1px solid rgba(148,163,184,.22)!important;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(15,23,42,.12)}
+button{border-radius:12px!important;font-weight:600;transition:transform .12s ease,filter .12s ease}
+button:active{transform:scale(.97)}
+button:hover{filter:brightness(1.06)}
+input,select,textarea{border-radius:12px!important}
+h1,h2,h3{letter-spacing:-.01em;line-height:1.25}
+.chip{border-radius:999px!important}
+img{border-radius:14px}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(100,116,139,.45);border-radius:99px}
+@media(max-width:640px){.card{border-radius:15px!important}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -463,7 +478,9 @@ async function wordSheet(word,reading,meaning){const {ix,kj}=await wordIndex();c
  el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>say(me.r||reading||w,b.dataset.sp==='1'?null:0.6));
  el.querySelector('[data-srs]').onclick=()=>{srsAdd([w,me.r||reading||'',me.m||meaning||''],false);saveS();toast('🧠 ✓')};
  el.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{say(b.dataset.wr||b.dataset.wd);el.remove();wordSheet(b.dataset.wd,b.dataset.wr,b.dataset.wm)})}
-document.addEventListener('click',e=>{const r=e.target.closest('.wl>div');if(!r||e.target.closest('button'))return;const j=r.querySelector('.j');if(!j)return;say(((r.querySelector('.r')||{}).textContent||'').trim()||j.textContent);wordSheet(j.textContent,(r.querySelector('.r')||{}).textContent||'',(r.querySelector('.m')||{}).textContent||'')});
+window.addEventListener('error',function(e){mfTrack('error',String(e.message||'error').slice(0,200))});
+ window.addEventListener('unhandledrejection',function(e){mfTrack('error',String((e.reason&&e.reason.message)||e.reason||'rejection').slice(0,200))});
+ document.addEventListener('click',e=>{const r=e.target.closest('.wl>div');if(!r||e.target.closest('button'))return;const j=r.querySelector('.j');if(!j)return;say(((r.querySelector('.r')||{}).textContent||'').trim()||j.textContent);wordSheet(j.textContent,(r.querySelector('.r')||{}).textContent||'',(r.querySelector('.m')||{}).textContent||'')});
 document.addEventListener('click',e=>{const k=e.target.closest('.kgrid>div[data-say]');if(!k||k.closest('.sheet'))return;const b=k.querySelector('b');if(b&&/[一-鿿]/.test(b.textContent)){say(k.dataset.say||b.textContent);wordSheet(b.textContent,k.dataset.say,(k.querySelector('div')||{}).textContent||'')}});
 /* ============ AI tutor ============ */
 let TUT=ls.get('ng_tutor',[]);
