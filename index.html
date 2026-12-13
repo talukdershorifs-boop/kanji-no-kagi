@@ -320,6 +320,14 @@ header.top .sp{flex:0 0 0!important;width:0}
 .orgbar{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:5;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 14px;padding:6px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--glassb)}.orgbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mut,#667);text-align:center;transition:background .2s cubic-bezier(.2,.8,.2,1)}.orgbar button i{font-style:normal;font-size:20px}.orgbar button.on{background:#22A274;color:#fff}.orgbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.flgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fl{display:flex;flex-direction:column;gap:6px;padding:10px}.fl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}.fl b{font-size:13px;word-break:break-all}.flpdf{aspect-ratio:1;display:grid;place-items:center;font-size:28px;background:#f2f4fa;border-radius:10px}.kjc{flex:none;width:92px;height:130px;border-radius:14px;background:linear-gradient(160deg,#121C44,#080D24);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;color:#7FE3BC;border:1px solid rgba(127,227,188,.35)}.kjc small{font-size:12px;margin-top:6px;font-weight:700;letter-spacing:.1em}.jdlg{gap:10px}.jd{display:flex!important;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:left;align-items:flex-end}.jd.t{flex-direction:row-reverse}.jd .bub{flex:1;max-width:85%;background:var(--sf);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 12px;box-shadow:var(--sh);transition:all .25s}.jd.t .bub{border-radius:18px 18px 6px 18px;background:rgba(var(--acr),.08);border-color:rgba(var(--acr),.3)}.jd.on .bub{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--acr),.2)}
 .jplay{width:100%;margin:4px 0 12px}.jw .ex small{display:block;margin-top:2px}.jkeys .chip small{color:var(--mut);font-weight:600}
 .jnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glassb);border-radius:16px;padding:8px}
+
+/* calm theme: no wave/petal motion, easy on eyes */
+.petal{display:none!important}
+#view>*,.grid>*,.lcgrid>*,.ja,.card,.sheet,.story{animation:none!important}
+.jhi{animation:none!important}
+.land{background:linear-gradient(165deg,var(--c00),var(--c1) 60%,var(--c2))!important}
+.hero{background:linear-gradient(135deg,var(--c0),var(--c2))!important}
+header.top{background-image:none!important}
 </style>
 <style id="mf-modern">
 :root{--mf-radius:18px}
