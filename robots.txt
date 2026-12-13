@@ -3,4 +3,5 @@ Allow: /
 Disallow: /server/
 Disallow: /deploy/
 Disallow: /tools/
+Disallow: /admin.html
 Sitemap: https://manabifly.com/sitemap.xml
