@@ -1,0 +1,25 @@
+{
+  "folders": [
+    { "name": "🌐 ManabiFly Website (kanji-no-kagi)", "path": "." },
+    { "name": "⚙️ ManabiFly Server (manabi-server)", "path": "../manabi-server" }
+  ],
+  "settings": {
+    "files.encoding": "utf8",
+    "editor.wordWrap": "on",
+    "git.autofetch": true,
+    "git.enableSmartCommit": true,
+    "git.confirmSync": false,
+    "files.exclude": { "audio*": true, "**/*.webp": true },
+    "search.exclude": { "audio*": true, "data/tr": true, "books": true }
+  },
+  "extensions": {
+    "recommendations": ["ritwickdey.LiveServer", "github.vscode-pull-request-github", "eamodio.gitlens"]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      { "label": "▶ Website preview (localhost:8811)", "type": "shell", "command": "python -m http.server 8811", "options": { "cwd": "${workspaceFolder:🌐 ManabiFly Website (kanji-no-kagi)}" }, "isBackground": true, "problemMatcher": [] },
+      { "label": "✔ Check server code", "type": "shell", "command": "node --check server/index.js && echo OK", "options": { "cwd": "${workspaceFolder:⚙️ ManabiFly Server (manabi-server)}" }, "problemMatcher": [] }
+    ]
+  }
+}
