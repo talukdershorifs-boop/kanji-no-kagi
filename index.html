@@ -329,6 +329,10 @@ header.top .sp{flex:0 0 0!important;width:0}
 .hero{background:linear-gradient(135deg,var(--c0),var(--c2))!important}
 header.top{background-image:none!important}
 
+/* no wave/shine motion at all */
+.tile:after,.lcard:after{display:none!important}
+*{animation:none!important}
+.spin{animation:sp .8s linear infinite!important}
 /* advanced premium calm theme */
 :root{--r:20px}
 body{letter-spacing:.01em}
