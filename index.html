@@ -1603,22 +1603,43 @@ async function jaasOpen(J,title){const el=document.createElement('div');el.style
 
 /* ============ LiveKit classroom (self-hosted, company/teacher classes) ============ */
 function loadLK(){return new Promise((res,rej)=>{if(window.LivekitClient)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const LK_T={
+ ja:{mic:'マイク',cam:'カメラ',scr:'画面共有',chat:'チャット',set:'設定',leave:'退出',share:'共有',echo:'エコーキャンセル',noise:'ノイズ除去',gain:'自動音量調整',video:'ビデオをオンで開始',res:'カメラ画質',mirror:'自分の映像を反転',lang:'言語',hint:'🎧 エコーを減らすにはヘッドホンを使ってください',perm:'カメラ/マイクを許可してください',fail:'ライブ授業に参加できませんでした。もう一度お試しください。',scrFail:'画面共有できませんでした（iPhone Safariでは使えない場合があります）',msg:'メッセージを入力',you:'あなた',close:'閉じる',on:'オン',off:'オフ'},
+ bn:{mic:'মাইক',cam:'ক্যামেরা',scr:'স্ক্রিন শেয়ার',chat:'চ্যাট',set:'সেটিংস',leave:'বের হোন',share:'শেয়ার',echo:'ইকো বন্ধ (Echo cancellation)',noise:'শব্দ কমানো (Noise suppression)',gain:'অটো ভলিউম (Auto gain)',video:'ভিডিও চালু রেখে শুরু',res:'ক্যামেরার মান',mirror:'নিজের ছবি উল্টো (Mirror)',lang:'ভাষা',hint:'🎧 ইকো কমাতে হেডফোন ব্যবহার করুন',perm:'ক্যামেরা/মাইক অনুমতি দিন',fail:'লাইভ ক্লাসে যোগ দেওয়া যায়নি। আবার চেষ্টা করুন।',scrFail:'স্ক্রিন শেয়ার হয়নি (iPhone Safari-তে নাও চলতে পারে)',msg:'মেসেজ লিখুন',you:'আপনি',close:'বন্ধ করুন',on:'চালু',off:'বন্ধ'},
+ en:{mic:'Mic',cam:'Camera',scr:'Share screen',chat:'Chat',set:'Settings',leave:'Leave',share:'Share',echo:'Echo cancellation',noise:'Noise suppression',gain:'Auto gain control',video:'Start with video on',res:'Camera quality',mirror:'Mirror my preview',lang:'Language',hint:'🎧 Use headphones to reduce echo',perm:'Allow camera/mic',fail:'Could not join live class. Try again.',scrFail:'Screen share failed (may not work on iPhone Safari)',msg:'Type a message',you:'you',close:'Close',on:'On',off:'Off'}};
+function lkSettings(){try{return Object.assign({echo:true,noise:true,gain:true,video:true,res:'720',mirror:true,lang:(typeof LANG!=='undefined'&&LANG==='ja')?'ja':(typeof LANG!=='undefined'&&LANG==='en')?'en':'bn'},JSON.parse(localStorage.getItem('lk_set')||'{}'))}catch(e){return{echo:true,noise:true,gain:true,video:true,res:'720',mirror:true,lang:'bn'}}}
 async function lkOpen(L,title){
+ const S=lkSettings();let T=LK_T[S.lang]||LK_T.bn;
  const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:200;background:#0B1430;display:flex;flex-direction:column;color:#fff';
- el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px"><b class="grow" style="font-size:16px">🎥 ${esc(title||'ManabiFly Live')}</b><span id="lk-n" class="chip">…</span><button class="sm" id="lk-share">🔗 ${esc(A('শেয়ার','Share'))}</button><button class="sm" id="lk-x">✕</button></div>
+ const btn=(id,ic,key,extra)=>`<button id="${id}" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:8px 6px;border-radius:14px;${extra||''}"><span style="font-size:20px">${ic}</span><small data-lk="${key}">${T[key]}</small></button>`;
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px"><b class="grow" style="font-size:16px">🎥 ${esc(title||'ManabiFly Live')}</b><span id="lk-n" class="chip">…</span><button class="sm" id="lk-share">🔗 <span data-lk="share">${T.share}</span></button><button class="sm" id="lk-x">✕</button></div>
  <div id="lk-grid" style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:8px;overflow:auto;align-content:start"></div>
- <div style="display:flex;gap:8px;justify-content:center;padding:10px calc(10px + env(safe-area-inset-bottom))">
-  <button id="lk-mic">🎙️</button><button id="lk-cam">📷</button><button id="lk-scr">🖥️ ${esc(A('স্ক্রিন','Screen'))}</button><button id="lk-chat">💬</button><button id="lk-leave" style="background:#E5484D;color:#fff">📞 ${esc(A('বের হোন','Leave'))}</button></div>
+ <div id="lk-set" style="display:none;background:#111B3D;padding:14px 16px;max-height:46vh;overflow:auto">
+  <b>⚙️ <span data-lk="set">${T.set}</span></b>
+  ${[['echo','echo'],['noise','noise'],['gain','gain'],['video','video'],['mirror','mirror']].map(([k])=>`<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span data-lk="${k}">${T[k]}</span><input type="checkbox" id="lk-s-${k}" ${S[k]?'checked':''} style="width:24px;height:24px"></label>`).join('')}
+  <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><span data-lk="res">${T.res}</span><select id="lk-s-res" style="width:auto">${['360','720','1080'].map(r=>`<option value="${r}" ${S.res===r?'selected':''}>${r}p</option>`).join('')}</select></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><span data-lk="lang">${T.lang}</span><select id="lk-s-lang" style="width:auto"><option value="ja" ${S.lang==='ja'?'selected':''}>🇯🇵 日本語</option><option value="bn" ${S.lang==='bn'?'selected':''}>🇧🇩 বাংলা</option><option value="en" ${S.lang==='en'?'selected':''}>🇬🇧 English</option></select></label>
+  <p style="opacity:.85" data-lk="hint">${T.hint}</p>
+ </div>
+ <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px calc(10px + env(safe-area-inset-bottom))">
+  ${btn('lk-mic','🎙️','mic')}${btn('lk-cam','📷','cam')}${btn('lk-scr','🖥️','scr')}${btn('lk-chat','💬','chat')}${btn('lk-setb','⚙️','set')}${btn('lk-leave','📞','leave','background:#E5484D;color:#fff')}</div>
  <div id="lk-msgs" style="display:none;max-height:30vh;overflow:auto;padding:8px 12px;background:#111B3D"></div>`;
  document.body.appendChild(el);
- const grid=el.querySelector('#lk-grid');let room=null;
+ const grid=el.querySelector('#lk-grid');let room=null,mic=true,cam=S.video,scr=false;
+ const save=()=>localStorage.setItem('lk_set',JSON.stringify(S));
+ const relabel=()=>{T=LK_T[S.lang]||LK_T.bn;el.querySelectorAll('[data-lk]').forEach(n=>{if(T[n.dataset.lk])n.textContent=T[n.dataset.lk]})};
  const tile=(id,name)=>{let d=grid.querySelector('[data-p="'+id+'"]');if(!d){d=document.createElement('div');d.dataset.p=id;d.style.cssText='position:relative;background:#16224D;border-radius:14px;overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center';d.innerHTML='<span style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px;font-size:12px">'+esc(name)+'</span>';grid.appendChild(d)}return d};
  const close=()=>{try{room&&room.disconnect()}catch(e){}el.remove()};
  el.querySelector('#lk-x').onclick=close;el.querySelector('#lk-leave').onclick=close;
+ el.querySelector('#lk-setb').onclick=()=>{const p=el.querySelector('#lk-set');p.style.display=p.style.display==='none'?'block':'none'};
  el.querySelector('#lk-share').onclick=async()=>{const url=location.href.split('#')[0]+'#live';try{await navigator.share({title:'ManabiFly Live',url})}catch(e){try{await navigator.clipboard.writeText(url);toast('🔗 ✓')}catch(_){}}};
+ const audioOpts=()=>({echoCancellation:S.echo,noiseSuppression:S.noise,autoGainControl:S.gain});
+ const resOpts=()=>{const h=+S.res;return{resolution:{width:Math.round(h*16/9),height:h,frameRate:30}}};
+ const applyMirror=()=>{const v=grid.querySelector('[data-p="'+(room?room.localParticipant.identity:'')+'"] video');if(v)v.style.transform=S.mirror?'scaleX(-1)':''};
  try{
-  await loadLK();const LK=window.LivekitClient;room=new LK.Room({adaptiveStream:true,dynacast:true});
-  const attach=(track,pub,participant)=>{if(track.kind==='video'||track.kind==='audio'){const d=tile(participant.identity,participant.name||participant.identity);const m=track.attach();m.style.cssText='width:100%;height:100%;object-fit:cover';if(track.kind==='video')d.prepend(m);else d.appendChild(m)}};
+  await loadLK();const LK=window.LivekitClient;
+  room=new LK.Room({adaptiveStream:true,dynacast:true,audioCaptureDefaults:audioOpts(),videoCaptureDefaults:resOpts()});
+  const attach=(track,pub,participant)=>{if(track.kind==='video'||track.kind==='audio'){const d=tile(participant.identity,participant.name||participant.identity);const m=track.attach();m.style.cssText='width:100%;height:100%;object-fit:cover';if(track.kind==='video'){d.prepend(m);if(participant===room.localParticipant)applyMirror()}else d.appendChild(m)}};
   room.on(LK.RoomEvent.TrackSubscribed,attach);
   room.on(LK.RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(m=>m.remove()));
   room.on(LK.RoomEvent.ParticipantConnected,p=>{tile(p.identity,p.name||p.identity);upd()});
@@ -1626,14 +1647,21 @@ async function lkOpen(L,title){
   room.on(LK.RoomEvent.LocalTrackPublished,pub=>{if(pub.track)attach(pub.track,pub,room.localParticipant)});
   room.on(LK.RoomEvent.DataReceived,(payload,participant)=>{const box=el.querySelector('#lk-msgs');box.style.display='block';box.innerHTML+='<div><b>'+esc(participant?participant.name||'':'')+':</b> '+esc(new TextDecoder().decode(payload))+'</div>';box.scrollTop=box.scrollHeight});
   const upd=()=>{el.querySelector('#lk-n').textContent='👥 '+(room.remoteParticipants.size+1)};
-  await room.connect(L.url,L.token);tile(room.localParticipant.identity,(room.localParticipant.name||'You')+' (you)');upd();
-  await room.localParticipant.enableCameraAndMicrophone().catch(()=>toast('🎙️📷 '+A('ক্যামেরা/মাইক অনুমতি দিন','Allow camera/mic')));
-  let mic=true,cam=true,scr=false;
-  el.querySelector('#lk-mic').onclick=async e=>{mic=!mic;await room.localParticipant.setMicrophoneEnabled(mic);e.target.textContent=mic?'🎙️':'🔇'};
-  el.querySelector('#lk-cam').onclick=async e=>{cam=!cam;await room.localParticipant.setCameraEnabled(cam);e.target.textContent=cam?'📷':'🚫'};
-  el.querySelector('#lk-scr').onclick=async()=>{scr=!scr;await room.localParticipant.setScreenShareEnabled(scr).catch(()=>{scr=false;toast('🖥️ ✕')})};
-  el.querySelector('#lk-chat').onclick=async()=>{const t=prompt(A('মেসেজ লিখুন','Type a message'));if(!t)return;await room.localParticipant.publishData(new TextEncoder().encode(t),{reliable:true});const box=el.querySelector('#lk-msgs');box.style.display='block';box.innerHTML+='<div><b>you:</b> '+esc(t)+'</div>'};
- }catch(e){grid.innerHTML='<p style="text-align:center;margin-top:30vh">⚠️ '+esc(A('লাইভ ক্লাসে যোগ দেওয়া যায়নি। আবার চেষ্টা করুন।','Could not join live class. Try again.'))+'</p>'}
+  await room.connect(L.url,L.token);tile(room.localParticipant.identity,(room.localParticipant.name||T.you)+' ('+T.you+')');upd();
+  try{await room.localParticipant.setMicrophoneEnabled(true,audioOpts());if(cam)await room.localParticipant.setCameraEnabled(true,resOpts())}catch(e){toast('🎙️📷 '+T.perm)}
+  const micBtn=el.querySelector('#lk-mic'),camBtn=el.querySelector('#lk-cam'),scrBtn=el.querySelector('#lk-scr');
+  const paint=()=>{micBtn.querySelector('span').textContent=mic?'🎙️':'🔇';camBtn.querySelector('span').textContent=cam?'📷':'🚫';scrBtn.style.outline=scr?'2px solid #22C55E':''};
+  paint();
+  micBtn.onclick=async()=>{mic=!mic;await room.localParticipant.setMicrophoneEnabled(mic,audioOpts()).catch(()=>{});paint()};
+  camBtn.onclick=async()=>{cam=!cam;await room.localParticipant.setCameraEnabled(cam,resOpts()).catch(()=>{});paint();applyMirror()};
+  scrBtn.onclick=async()=>{try{if(scr){await room.localParticipant.setScreenShareEnabled(false);scr=false}else{try{await room.localParticipant.setScreenShareEnabled(true,{audio:true})}catch(e){await room.localParticipant.setScreenShareEnabled(true)}scr=true}}catch(e){scr=false;toast('🖥️ '+T.scrFail)}paint()};
+  el.querySelector('#lk-chat').onclick=async()=>{const t=prompt(T.msg);if(!t)return;await room.localParticipant.publishData(new TextEncoder().encode(t),{reliable:true});const box=el.querySelector('#lk-msgs');box.style.display='block';box.innerHTML+='<div><b>'+T.you+':</b> '+esc(t)+'</div>'};
+  ['echo','noise','gain'].forEach(k=>{el.querySelector('#lk-s-'+k).onchange=async e=>{S[k]=e.target.checked;save();if(mic){await room.localParticipant.setMicrophoneEnabled(false).catch(()=>{});await room.localParticipant.setMicrophoneEnabled(true,audioOpts()).catch(()=>toast('🎙️ '+T.perm))}}});
+  el.querySelector('#lk-s-video').onchange=async e=>{S.video=e.target.checked;save();cam=S.video;await room.localParticipant.setCameraEnabled(cam,resOpts()).catch(()=>{});paint();applyMirror()};
+  el.querySelector('#lk-s-mirror').onchange=e=>{S.mirror=e.target.checked;save();applyMirror()};
+  el.querySelector('#lk-s-res').onchange=async e=>{S.res=e.target.value;save();if(cam){await room.localParticipant.setCameraEnabled(false).catch(()=>{});await room.localParticipant.setCameraEnabled(true,resOpts()).catch(()=>{});applyMirror()}};
+  el.querySelector('#lk-s-lang').onchange=e=>{S.lang=e.target.value;save();relabel()};
+ }catch(e){grid.innerHTML='<p style="text-align:center;margin-top:30vh">⚠️ '+esc(T.fail)+'</p>'}
 }
 /* ============ Live classes — simple version ============ */
 const isLiveT=(s,d)=>Date.now()>=+s-30*60e3&&(+d===0||Date.now()<=+s+((+d||50)+60)*60e3);
