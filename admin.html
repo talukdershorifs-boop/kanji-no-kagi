@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ManabiFly Admin</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#e2e8f0;--mut:#94a3b8;--acc:#38bdf8;--ok:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:19px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--acc);color:#082f49;font-weight:700}button:hover{border-color:var(--acc)}
+main{padding:18px;max-width:1150px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.card small{color:var(--mut)}.card div{font-size:27px;font-weight:800;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mut)}
+input,select{background:#0b1220;color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:10px;width:100%}
+#login{max-width:380px;margin:9vh auto;background:var(--card);padding:26px;border-radius:16px;border:1px solid var(--line)}
+#login h1{margin:0 0 6px}#login p{color:var(--mut)}#login form{display:grid;gap:11px;margin-top:16px}
+#login button{background:var(--acc);color:#082f49;font-weight:800;padding:12px}.err{color:var(--bad)}.ok{color:var(--ok)}
+pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;font-size:12.5px}.row{display:flex;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+.row input{max-width:320px}.pill{padding:2px 9px;border-radius:99px;background:#0b1220;border:1px solid var(--line);font-size:12px}
+</style></head><body>
+<div id="login"><h1>🛠 ManabiFly Admin</h1><p>Backend admin panel — DEV ID ও password দিয়ে login করুন।</p>
+<form id="lf"><input id="lid" placeholder="DEV ID / email" autocomplete="username" required>
+<input id="lpw" type="password" placeholder="Password" autocomplete="current-password" required>
+<button>Login</button><div id="lerr" class="err"></div></form></div>
+<div id="app" hidden>
+<header><b>🛠 ManabiFly Admin</b><span id="who" class="pill"></span><span id="health" class="pill"></span>
+<nav id="nav"></nav></header><main id="main"></main></div>
+<script>
+const API='https://api.manabifly.com/api';let T=localStorage.getItem('ng_admin_token')||'',ME=null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt=t=>t?new Date(+t).toLocaleString('ja-JP'):'-';
+async function api(p,m='GET',b){const r=await fetch(API+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+const tabs=[['stats','📊 Dashboard'],['users','👥 Users'],['payments','💴 Payments'],['reports','🎫 Reports'],['files','📁 Files'],['audit','🧾 Audit'],['config','⚙️ Config']];
+function nav(cur){$('#nav').innerHTML=tabs.map(t=>`<button class="${t[0]===cur?'on':''}" onclick="show('${t[0]}')">${t[1]}</button>`).join('')+'<button onclick="out()">Logout</button>'}
+function out(){localStorage.removeItem('ng_admin_token');location.reload()}
+async function show(t){nav(t);$('#main').innerHTML='Loading…';try{await V[t]()}catch(e){$('#main').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+const card=(l,v)=>`<div class="card"><small>${l}</small><div>${esc(v)}</div></div>`;
+const V={
+async stats(){const s=await api('/admin/stats');$('#main').innerHTML='<div class="grid">'+
+ card('মোট user',s.users)+card('Student',s.students)+card('Teacher',s.teachers)+card('Pending teacher',s.pending_teachers)+
+ card('Paid',s.paid)+card('Trial',s.trial)+card('আজ নতুন',s.new1)+card('৭ দিনে নতুন',s.new7)+
+ card('আজ active',s.active1)+card('৭ দিনে active',s.active7)+card('Booking',s.bookings)+card('আসন্ন class',s.upcoming)+
+ card('Pending payment',s.pending_payments)+card('Open ticket',s.open_tickets)+card('এ মাসের আয় ¥',s.rev_month)+card('মোট আয় ¥',s.rev_total)+
+ '</div><h3>শেষ ১৪ দিন</h3><table><tr><th>তারিখ</th><th>নতুন user</th><th>Active</th><th>আয় ¥</th></tr>'+
+ s.days.map(d=>`<tr><td>${new Date(d.d).toLocaleDateString('ja-JP')}</td><td>${d.su}</td><td>${d.act}</td><td>${d.rev}</td></tr>`).join('')+'</table>'},
+async users(q=''){const {users}=await api('/admin/users?q='+encodeURIComponent(q));
+ $('#main').innerHTML=`<div class="row"><input id="uq" placeholder="নাম / login খুঁজুন" value="${esc(q)}"><button onclick="V.users(document.getElementById('uq').value)">Search</button></div>
+ <table><tr><th>নাম</th><th>Login</th><th>Role</th><th>Plan</th><th>Sub until</th><th>Active</th><th>শেষ login</th><th>Action</th></tr>`+
+ users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.login)}</td><td><span class="pill">${esc(u.role)}</span></td><td>${esc(u.plan||'free')}</td>
+ <td>${dt(u.sub_until)}</td><td>${u.active?'✅':'⛔'}</td><td>${dt(u.last_seen)}</td>
+ <td><button onclick="tog('${u.id}',${u.active?0:1})">${u.active?'বন্ধ':'চালু'}</button>
+ <button onclick="grant('${u.id}')">Plan দিন</button></td></tr>`).join('')+'</table>'},
+async payments(){const {payments}=await api('/admin/payments');
+ $('#main').innerHTML='<table><tr><th>তারিখ</th><th>User</th><th>ধরন</th><th>Plan/ref</th><th>¥</th><th>Status</th></tr>'+
+ payments.map(p=>`<tr><td>${dt(p.created)}</td><td>${esc(p.name)}<br><small>${esc(p.login)}</small></td><td>${esc(p.kind)}</td><td>${esc(p.ref)}</td><td>${p.amount}</td><td><span class="pill">${esc(p.status)}</span></td></tr>`).join('')+'</table>'},
+async reports(){const j=await api('/admin/reports');const rs=j.reports||j.tickets||[];
+ $('#main').innerHTML='<table><tr><th>তারিখ</th><th>বিষয়</th><th>ধরন</th><th>Status</th></tr>'+
+ rs.map(r=>`<tr><td>${dt(r.created)}</td><td>${esc(r.subject)}</td><td>${esc(r.cat)}</td><td><span class="pill">${esc(r.status||'open')}</span></td></tr>`).join('')+'</table>'},
+async files(){const {files}=await api('/admin/files');
+ $('#main').innerHTML='<table><tr><th>নাম</th><th>ধরন</th><th>Size</th><th>তারিখ</th></tr>'+
+ files.map(f=>`<tr><td>${esc(f.name)}</td><td>${esc(f.mime)}</td><td>${Math.round(f.size/1024)} KB</td><td>${dt(f.created)}</td></tr>`).join('')+'</table>'},
+async audit(){const {audit}=await api('/admin/audit');
+ $('#main').innerHTML='<table><tr><th>সময়</th><th>কে</th><th>কাজ</th><th>কার উপর</th></tr>'+
+ audit.map(a=>`<tr><td>${dt(a.at)}</td><td>${esc(a.actor||a.login||'')}</td><td>${esc(a.action)}</td><td>${esc(a.target||'')}</td></tr>`).join('')+'</table>'},
+async config(){const c=await api('/admin/config');$('#main').innerHTML='<p>Site config (শুধু দেখা যাবে; বদলাতে মূল সাইটের admin tab ব্যবহার করুন)</p><pre>'+esc(JSON.stringify(c,null,2))+'</pre>'}
+};
+async function tog(id,v){if(!confirm(v?'User চালু করবেন?':'User বন্ধ করবেন?'))return;await api('/admin/users/'+id,'PATCH',{active:v});show('users')}
+async function grant(id){const p=prompt('Plan ID লিখুন: basic / pro / ultimate / pro_year / school');if(!p)return;
+ try{await api('/admin/users/'+id,'PATCH',{grant_plan:p.trim()});alert('Plan দেওয়া হয়েছে ✅');show('users')}catch(e){alert(e.message)}}
+async function boot(){const h=await fetch(API+'/health').then(r=>r.json()).catch(()=>null);
+ if(!T)return;try{ME=(await api('/me')).user||await api('/me')}catch(e){T='';localStorage.removeItem('ng_admin_token');return}
+ if(!['admin','dev'].includes(ME.role)){ $('#lerr').textContent='এই account admin নয়।';T='';return}
+ $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=(ME.name||ME.login)+' · '+ME.role;
+ $('#health').innerHTML=h&&h.ok?'<span class="ok">● API চলছে</span>':'<span class="err">● API বন্ধ</span>';show('stats')}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';
+ try{const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({login:$('#lid').value.trim(),password:$('#lpw').value})}).then(x=>x.json());
+ if(!r.token)throw new Error(r.error||'Login হয়নি');T=r.token;localStorage.setItem('ng_admin_token',T);boot()}
+ catch(err){$('#lerr').textContent='Login হয়নি — ID/password মিলছে না।'}};
+boot();
+</script></body></html>
