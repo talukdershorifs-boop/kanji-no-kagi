@@ -3311,5 +3311,15 @@ async function vJobs(sub){if(!['bn','en','ja'].includes(LANG))trFile(LANG);if(LA
   var label=(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,60);if(label)mfTrack('click',label)},true);
 }catch(e){}})();
 </script>
+<script>/* PWA install prompt */
+(function(){var deferred=null;try{if(localStorage.getItem('mf_install_dismissed')||matchMedia('(display-mode: standalone)').matches)return}catch(e){}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;
+var b=document.createElement('button');b.id='mf-install';b.textContent='📲 アプリをインストール · অ্যাপ ইনস্টল করুন · Install app';
+b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;background:#080D24;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.35);max-width:92vw';
+b.onclick=function(){b.remove();if(deferred){deferred.prompt();deferred.userChoice.then(function(c){if(c.outcome!=='accepted')try{localStorage.setItem('mf_install_dismissed','1')}catch(e){}})}};
+var x=document.createElement('span');x.textContent=' ✕';x.onclick=function(ev){ev.stopPropagation();b.remove();try{localStorage.setItem('mf_install_dismissed','1')}catch(e){}};
+b.appendChild(x);document.body.appendChild(b);});
+addEventListener('appinstalled',function(){var b=document.getElementById('mf-install');if(b)b.remove()});})();
+</script>
 </body>
 </html>
