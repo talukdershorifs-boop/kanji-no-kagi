@@ -425,7 +425,8 @@ const tj=k=>((I18.s[k]||{}).ja)||k;
 const D=(k,v)=>`<span class="jl">${esc(LANG==='ja'?tj(k):tj(k))}</span>${LANG==='ja'?`<span class="tl">${esc(((I18.s[k]||{}).en)||'')}</span>`:`<span class="tl">${esc(t(k,v))}</span>`}`;
 const DD=(ja,k)=>`<span class="jl">${esc(ja)}</span><span class="tl">${esc(LANG==='ja'?((I18.s[k]||{}).en||''):t(k))}</span>`;
 /* admin-only wording (internal tool): Bengali when chosen, otherwise English */
-const A=(bn,en)=>LANG==='bn'?bn:en;
+let ORGTR={};fetch('data/orgtr.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{ORGTR=d||{};if(LANG!=='bn'&&LANG!=='en'&&/^#org/.test(location.hash))render()}).catch(()=>{});
+const A=(bn,en,ja)=>LANG==='bn'?bn:LANG==='ja'?(ja||(ORGTR.ja&&ORGTR.ja[en])||en):LANG==='en'?en:((ORGTR[LANG]&&ORGTR[LANG][en])||en);
 const G=()=>LANG==='bn'?0:LANG==='id'?2:1; /* content gloss: 0 Bengali, 1 English, 2 Indonesian */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rb=s=>esc(s).replace(/([^\s\[\]（）()、。「」]+?)\[([^\]]+)\]/g,(m,a,b)=>{const k=a.match(/[一-鿿々〆ヵヶ]+$/);if(!k)return m;return a.slice(0,a.length-k[0].length)+'<ruby>'+k[0]+'<rt>'+b+'</rt></ruby>'});
@@ -1242,7 +1243,7 @@ async function meetCard(box,owner){if(!box)return;let j;try{j=await api('/org/me
  const durLbl=m=>+m.dur>0?m.dur+A(' মিনিট',' min'):'♾️ '+A('আনলিমিটেড','Unlimited')+' 時間無制限';
  const linkOf=m=>location.href.split('#')[0].split('?')[0]+'#meet-'+m.id;
  const row=m=>`<div class="mrow"><div class="grow"><b>${st(m)==='live'?'🔴 ':''}${esc(m.title||'🎥')}</b><div class="mut">${new Date(m.start).toLocaleString([], {month:'short',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(durLbl(m))}${creator&&m.joined!=null?` · 👥 ${m.joined}`:''}</div></div>${st(m)==='live'?`<button class="b-r" data-mj="${esc(m.id)}">🔴 参加 · ${esc(t('join'))}</button>`:st(m)==='soon'?`<span class="chip">⏳ ${esc(A('আসছে','Upcoming'))}</span>`:`<span class="chip">✓ ${esc(A('শেষ','Ended'))} 終了</span>`}${st(m)!=='end'?`<button class="sm" data-mshare="${esc(m.id)}">📤 ${esc(A('লিংক শেয়ার','Share link'))}</button><button class="sm" data-mics="${esc(m.id)}" title="calendar">📅</button>`:''}${creator&&st(m)!=='end'?`<button class="sm" data-me="${esc(m.id)}" title="edit">✏️</button><button class="sm" data-md="${esc(m.id)}">✕</button>`:''}</div>`;
- box.innerHTML=`<h2>🎥 ライブ会議 · Live Meeting <small class="mut">${esc(A('লাইভ মিটিং','Live meeting'))}</small></h2>
+ box.innerHTML=`<h2>🎥 ${esc(A('লাইভ মিটিং','Live Meeting','ライブ会議'))}</h2>
  ${creator?`<label for="mt-inst-t">${esc(A('মিটিংয়ের বিষয় (ঐচ্ছিক)','Meeting title (optional)'))} 会議名</label><input id="mt-inst-t" placeholder="朝礼 / 安全ミーティング / ライブ会議">
  <button class="b-r w100" id="mt-inst" style="margin-top:10px;min-height:64px;font-size:19px;font-weight:900;border-radius:16px">🎥 今すぐ会議を開始<br><small style="font-size:15px">${esc(A('এখনই মিটিং শুরু','Start meeting now'))} · ♾️ ${esc(A('সময়সীমা নেই','No time limit'))}</small></button>
  <h3 style="margin-top:18px">📅 会議を予約 · ${esc(A('আগে থেকে মিটিং ঠিক করুন','Schedule a meeting'))}</h3>
