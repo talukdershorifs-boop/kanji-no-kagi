@@ -319,7 +319,7 @@ header.top .sp{flex:0 0 0!important;width:0}
 .jw.tap,.jd.tap,.chip.tap{animation:jTap .35s}@keyframes jTap{40%{transform:scale(.96)}}
 .cpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:2px 14px}.cpgrid .wide{grid-column:1/-1}.meetgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 12px}.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.mrow .grow{min-width:150px}.rolesel{min-width:158px;width:auto;min-height:42px;padding:6px 8px}.privbox{white-space:normal;line-height:1.65}.privbox b{display:block}
 @media(max-width:560px){.cpgrid,.meetgrid{grid-template-columns:1fr}.rolesel{min-width:140px;width:100%}}
-.orgbar{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 14px;padding:6px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--glassb)}.orgbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mut,#667);text-align:center;transition:background .2s cubic-bezier(.2,.8,.2,1)}.orgbar button i{font-style:normal;font-size:20px}.orgbar button.on{background:#22A274;color:#fff}.orgbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.flgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fl{display:flex;flex-direction:column;gap:6px;padding:10px}.fl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}.fl b{font-size:13px;word-break:break-all}.flpdf{aspect-ratio:1;display:grid;place-items:center;font-size:28px;background:#f2f4fa;border-radius:10px}.kjc{flex:none;width:92px;height:130px;border-radius:14px;background:linear-gradient(160deg,#121C44,#080D24);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;color:#7FE3BC;border:1px solid rgba(127,227,188,.35)}.kjc small{font-size:12px;margin-top:6px;font-weight:700;letter-spacing:.1em}.jdlg{gap:10px}.jd{display:flex!important;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:left;align-items:flex-end}.jd.t{flex-direction:row-reverse}.jd .bub{flex:1;max-width:85%;background:var(--sf);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 12px;box-shadow:var(--sh);transition:all .25s}.jd.t .bub{border-radius:18px 18px 6px 18px;background:rgba(var(--acr),.08);border-color:rgba(var(--acr),.3)}.jd.on .bub{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--acr),.2)}
+.orgbar{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-sizing:border-box;max-width:100%;gap:6px;margin:10px 0 14px;padding:6px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--glassb)}.orgbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mut,#667);text-align:center;transition:background .2s cubic-bezier(.2,.8,.2,1)}.orgbar button i{font-style:normal;font-size:20px}.orgbar button.on{background:#22A274;color:#fff}.orgbar span{white-space:normal;overflow-wrap:anywhere;line-height:1.15;max-width:100%}.orgbar button{min-width:0}.pricon{position:absolute;top:10px;inset-inline-end:10px;width:38px;height:38px;min-height:38px;padding:0;border-radius:12px;font-size:17px;display:grid;place-items:center;z-index:2}.card{position:relative}.attsub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.attsub button{min-width:0;padding:9px 3px;font-size:12px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.attsub button.on{background:var(--c2,#1C2E5E);color:#fff}html,body{overflow-x:hidden;max-width:100%}img,table{max-width:100%}@media(max-width:640px){.orgbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}.orgbar button{font-size:10.5px;padding:7px 1px}.orgbar button i{font-size:18px}}.flgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fl{display:flex;flex-direction:column;gap:6px;padding:10px}.fl img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}.fl b{font-size:13px;word-break:break-all}.flpdf{aspect-ratio:1;display:grid;place-items:center;font-size:28px;background:#f2f4fa;border-radius:10px}.kjc{flex:none;width:92px;height:130px;border-radius:14px;background:linear-gradient(160deg,#121C44,#080D24);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;color:#7FE3BC;border:1px solid rgba(127,227,188,.35)}.kjc small{font-size:12px;margin-top:6px;font-weight:700;letter-spacing:.1em}.jdlg{gap:10px}.jd{display:flex!important;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:left;align-items:flex-end}.jd.t{flex-direction:row-reverse}.jd .bub{flex:1;max-width:85%;background:var(--sf);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 12px;box-shadow:var(--sh);transition:all .25s}.jd.t .bub{border-radius:18px 18px 6px 18px;background:rgba(var(--acr),.08);border-color:rgba(var(--acr),.3)}.jd.on .bub{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--acr),.2)}
 .jplay{width:100%;margin:4px 0 12px}.jw .ex small{display:block;margin-top:2px}.jkeys .chip small{color:var(--mut);font-weight:600}
 .jnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glassb);border-radius:16px;padding:8px}
 
@@ -706,6 +706,7 @@ const tiles=()=>[{h:'#tools',g:'g3',wm:'具',ic:'🧰',ja:'便利ツール',k:'t
 function vHome(){const s=S.st,today=s.day===new Date().toISOString().slice(0,10)?s.today:0,g=Math.min(100,today*5),LR=S.lastRead;
  view.innerHTML=topBanners()+`<div class="hero"><div class="row" style="gap:16px;margin:0"><div class="ring" style="--p:${g}"><i>${g}%</i></div><div class="grow"><div class="sm2">おかえりなさい · ${esc(t('welcome'))}</div><div class="big">${esc(ME.name||'')}</div><div class="sm2">今日の目標 · ${esc(t('goal'))}: ${today}/20</div></div></div>
  <div class="row"><span class="chip">🔥 ${s.run||0} ${esc(t('streak'))}</span><span class="chip">✅ ${s.ok||0}</span><span class="chip">🧠 ${Object.keys(S.wrong).length} ${esc(t('mistakes'))}</span></div>${xpBar()}</div>
+ ${(ME&&ME.org_id)?`<a href="#org" onclick="ORGSEC='att';sessionStorage.setItem('orgsec','att')" class="card" style="display:flex;gap:14px;align-items:center;border:2px solid #22A274;background:linear-gradient(135deg,var(--sf),var(--grS));text-decoration:none"><span style="font-size:42px">🕐</span><span class="grow"><b style="display:block;font-size:20px">出勤・退勤 · ${esc(A('উপস্থিতি','Attendance'))}</b><span class="mut">${esc(A('কাজ শুরু/শেষ, বিরতি, ওভারটাইম ও ছুটির আবেদন — এক জায়গায়','Clock in/out, breaks, overtime and leave requests — all in one place'))}</span></span><span class="chip">▶</span></a>`:''}
  ${empSuiteHTML()}
  ${dueList().length?`<a class="card" href="#srs" style="display:flex;gap:12px;align-items:center;border:2px solid var(--mint)"><span style="font-size:34px">🧠</span><span class="grow"><b style="font-size:17px">毎日の復習 · ${esc(t('srs'))}</b><span class="mut">⏰ ${dueList().length} ${esc(t('due'))}</span></span><span class="chip">▶</span></a>`:''}
  <div id="nextcls"></div><a href="#life" class="card lifebn" style="display:flex;gap:14px;align-items:center"><span style="font-size:46px">🗾</span><span class="grow"><span class="chip red">NEW</span><b style="display:block;font-size:19px;margin-top:4px">日本生活ガイド</b><span style="font-size:13.5px">${esc(t('life'))} · 65 · 🙇 🍣 🛗 🚃 🚨 🗑️ 🏪 🎌</span></span><span style="font-size:26px">›</span></a><h2 style="margin-top:22px">${D('learn')}</h2><div class="grid">${tiles()}</div>`;nextClassCard()}
@@ -1219,7 +1220,7 @@ async function companyProfileCard(box){if(!box)return;
  const bar=()=>`<div class="row sb" style="margin-top:6px"><b>📋 ${esc(A('তথ্য পূরণ','Profile completion'))} 入力完了度</b><b id="cp-pct" style="font-size:20px">${pct}%</b></div><div class="bar2" style="height:13px"><i id="cp-bar" style="width:${pct}%"></i></div><p class="mut" style="margin:6px 0 0">${esc(A('* চিহ্নিত ঘর অবশ্যই পূরণ করতে হবে। বাকি তথ্য দিলে প্রোফাইল সম্পূর্ণ হবে।','Fields marked * are required. Fill in the rest to complete the profile.'))} <span lang="ja">*は必須項目です。</span></p>`;
  box.innerHTML=head+bar()+privHTML(false)+`<div class="cpgrid" style="margin-top:6px">${CP_FIELDS.map(f=>`<div class="${f[7]?'wide':''}"><label for="cp-${f[0]}">${esc(f[1])}${f[5]?' <span style="color:var(--red)">*</span>':''} <small class="mut">${esc(A(f[2],f[3]))}</small></label>${f[4]==='textarea'?`<textarea id="cp-${f[0]}" data-cp="${f[0]}" rows="3" placeholder="${esc(f[6])}" ${editable?'':'disabled'}>${esc(vals[f[0]])}</textarea>`:`<input id="cp-${f[0]}" data-cp="${f[0]}" type="${f[4]}" value="${esc(f[4]==='date'?vals[f[0]].slice(0,10):vals[f[0]])}" placeholder="${esc(f[6])}" ${f[0]==='corporate_number'?'inputmode="numeric" maxlength="13"':''} ${f[4]==='number'?'min="0" inputmode="numeric"':''} ${editable?'':'disabled'}>`}</div>`).join('')}</div>
  ${editable?`<button class="b-p w100" id="cp-save" style="margin-top:14px;min-height:54px;font-size:16.5px">💾 保存 · ${esc(A('সংরক্ষণ করুন','Save company profile'))}</button>`:`<p class="mut" style="margin-top:10px">👁 ${esc(A('শুধু মালিক/অ্যাডমিন/ম্যানেজার এই তথ্য বদলাতে পারেন।','Only the owner/admin/manager can edit this profile.'))}</p>`}
- <button class="w100" id="cp-print" style="margin-top:10px;min-height:50px">🖨️ 会社概要を印刷 · ${esc(A('A4 প্রোফাইল ছাপুন','Print A4 company profile'))}</button>`;
+ <div style="text-align:end;margin-top:10px"><button class="sm" id="cp-print" title="会社概要を印刷 · ${esc(A('A4 প্রোফাইল ছাপুন','Print A4 company profile'))}">🖨️ 会社概要</button></div>`;
  const upd=()=>{pct=calc();const b=box.querySelector('#cp-bar'),p=box.querySelector('#cp-pct');if(b)b.style.width=pct+'%';if(p)p.textContent=pct+'%'};
  box.querySelectorAll('[data-cp]').forEach(el=>el.oninput=()=>{vals[el.dataset.cp]=el.value;upd()});
  const sv=box.querySelector('#cp-save');
@@ -1478,7 +1479,7 @@ async function orgSuite(anchor,owner,members){
  const mk=id=>{const d=document.createElement('div');d.className='card';d.id=id;return d};
  const cards=[];if(owner)cards.push(mk('okpi'),mk('oreport'),mk('oprogress'));cards.push(mk('owk'),mk('osh'),mk('oatt'),mk('oleave'),mk('opay'),mk('osal'),mk('oreq'),mk('osos'),mk('oann2'),mk('oeval'),mk('odc'),mk('orec'),mk('oprofile'),mk('oprint'));if(owner&&!(ME&&ME.org_id))cards.push(mk('oprofiles'),mk('ocsv2'));cards.push(mk('oroles'));
  let ref=anchor;for(const c of cards){ref.after(c);ref=c}
- const tabs=()=>{if(owner)orgTabs()};
+ const tabs=()=>{orgTabs()};
  const dp=v=>{if(v==null||v==='')return null;if(typeof v==='number')return new Date(v);const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);const d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date(v);return isNaN(d)?null:d};
  const fd=v=>{const d=dp(v);return d?d.toLocaleDateString():'—'};
  const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1695,14 +1696,15 @@ async function orgSuite(anchor,owner,members){
  const salDisc=()=>A('⚠️ এটি একটি আনুমানিক হিসাব। কর ও বীমার (স্বাস্থ্য・পেনশন・কর্মসংস্থান) আসল হার অফিসিয়াল নিয়ম অনুযায়ী যাচাই করুন।','⚠️ This is an estimate. Please verify tax and insurance (health / pension / employment) rates against the official rules.');
 
  /* ---- 🕐 attendance clock 出勤・退勤 ---- */
- const headAtt=`<h2>🕐 ${esc(A('উপস্থিতি','Attendance'))} <small class="mut">出勤・退勤</small></h2>`;
+ const headAtt=`<h2 style="padding-inline-end:46px">🕐 ${esc(A('উপস্থিতি','Attendance'))} <small class="mut">出勤・退勤</small></h2><button class="pricon noprint" id="att-print" title="${esc(A('উপস্থিতি শিট ছাপুন','Print attendance sheet'))} 出勤簿" aria-label="Print">🖨️</button>`;
  let attMonth=monthS(),attUser='',attRows=[],attSum=null,attOwner=false,attToday=null,attStatus='';
  const attStatusText=()=>{if(attStatus)return attStatus;const r=attToday;
   if(!r||!r.clock_in)return '⚪ '+A('আজ এখনো কাজে যোগ দেননি','Not clocked in yet today')+' · 未出勤';
   if(r.clock_out)return '✅ '+A('আজকের কাজ শেষ','Finished for today')+' · 退勤 '+tmOf(r.clock_out);
   return '🟢 '+A('কাজ চলছে','Working now')+' · 出勤 '+tmOf(r.clock_in)};
  const rAtt=async()=>{const box=document.getElementById('oatt');if(!box)return;
-  box.innerHTML=headAtt+`<div class="banner b" style="white-space:normal"><span id="att-status">${esc(attStatusText())}</span></div>
+  box.innerHTML=headAtt+`<div class="banner b" style="white-space:normal"><span id="att-status">${esc(attStatusText())}</span> <b id="att-timer" style="font-size:20px;font-variant-numeric:tabular-nums"></b></div>
+  <div class="attsub">${[['clock','🕐 出勤・退勤',A('কাজ শুরু/শেষ','Clock')],['cal','📆 カレンダー',A('ক্যালেন্ডার','Calendar')],['overtime','⏰ 残業申請',A('ওভারটাইম','Overtime claim')],['correction','✏️ 勤怠修正',A('সময় সংশোধন','Correction')],['paid_leave','🏖️ 有給休暇',A('বেতনসহ ছুটি','Paid leave')],['absent','🚫 欠勤届',A('অনুপস্থিতি','Absent')],['half_day','🌓 半日休暇',A('অর্ধদিন ছুটি','Half-day')],['mine','📋 申請一覧',A('আমার আবেদন','My requests')],['month','📊 月次・印刷',A('মাসের হিসাব/প্রিন্ট','Monthly/print')]].map(x=>`<button data-attsub="${x[0]}">${esc(x[1])}<br>${esc(x[2])}</button>`).join('')}</div>
   <div class="row"><input id="att-place" class="grow" placeholder="📍 ${esc(A('জায়গা (যেমন: কারখানা)','Place (e.g. factory)'))} 場所"><input id="att-note" class="grow" placeholder="💬 ${esc(A('নোট (ঐচ্ছিক)','Note (optional)'))} メモ"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
    <button class="b-p" data-clock="in" style="min-height:64px;font-size:19px;font-weight:900">🟢 出勤<br><small style="font-size:13px">${esc(A('কাজ শুরু','Clock in'))}</small></button>
@@ -1712,7 +1714,7 @@ async function orgSuite(anchor,owner,members){
   </div>
   <div class="row"><div class="grow"><label>📅 ${esc(A('মাস','Month'))} 月</label><input type="month" id="att-month" value="${esc(attMonth)}"></div>
   ${owner&&members.length?`<div class="grow"><label>👤 ${esc(A('কর্মী','Employee'))} 従業員</label><select id="att-emp">${myOpts()}</select></div>`:''}
-  <div class="grow"><label>&nbsp;</label><button class="w100" id="att-print">🖨️ ${esc(A('উপস্থিতি শিট ছাপুন','Print attendance sheet'))} 出勤簿</button></div></div>
+</div>
   <div class="row" style="margin-top:12px">
    <button class="grow sm" data-attview="table">📋 ${esc(A('তালিকা','Table'))} 一覧</button>
    <button class="grow sm" data-attview="cal">📆 ${esc(A('ক্যালেন্ডার','Calendar'))} カレンダー</button>
@@ -1728,9 +1730,27 @@ async function orgSuite(anchor,owner,members){
    <button class="b-p w100" id="ws-save" style="margin-top:8px">💾 ${esc(A('সময় সেভ করুন','Save schedule'))} 保存</button>
    <div class="mut" id="ws-note"></div></details>`:''}`;
   const $=id=>box.querySelector('#'+id);
+  box.querySelectorAll('[data-attsub]').forEach(b=>b.onclick=()=>{const k=b.dataset.attsub;
+   box.querySelectorAll('[data-attsub]').forEach(x=>x.classList.toggle('on',x===b));
+   if(k==='clock'){box.scrollIntoView({behavior:'smooth'});return}
+   if(k==='cal'||k==='month'){attView=k==='cal'?'cal':'table';drawCal();const t=$(k==='cal'?'att-cal':'att-list');if(t)t.scrollIntoView({behavior:'smooth'});return}
+   ORGSEC='req';sessionStorage.setItem('orgsec','req');orgTabs();
+   const rk=document.getElementById('req-kind');
+   if(rk&&k!=='mine'){rk.value=k;rk.dispatchEvent(new Event('change'))}
+   const tgt=document.getElementById(k==='mine'?'req-list':'oreq');if(tgt)tgt.scrollIntoView({behavior:'smooth'})});
+  const attMs=v=>{if(v==null||v==='')return 0;if(typeof v==='number')return v;const str=String(v);
+   if(/^\d{1,2}:\d{2}/.test(str)){const d=new Date(),m=str.match(/(\d{1,2}):(\d{2})/);d.setHours(+m[1],+m[2],0,0);return d.getTime()}
+   const d=new Date(str);return isNaN(d)?0:d.getTime()};
+  const tickTimer=()=>{const el=$('att-timer');if(!el){clearInterval(window._attTimer);return}
+   const r=attToday;if(!r||!r.clock_in||r.clock_out){el.textContent='';return}
+   const onBreak=(r.break_start&&!r.break_end)||/休憩中|বিরতি/.test(attStatus||'');
+   let ms=Date.now()-attMs(r.clock_in)-(+r.break_min||0)*60000;if(ms<0)ms=0;
+   const sec=Math.floor(ms/1000);
+   el.textContent='⏱ '+String(Math.floor(sec/3600)).padStart(2,'0')+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')+(onBreak?' ☕ '+A('বিরতিতে','On break'):'')};
+  clearInterval(window._attTimer);window._attTimer=setInterval(tickTimer,1000);tickTimer();
   const loadToday=async()=>{try{const j=await api('/org/attendance'+qs({month:monthS()}));
     attToday=(j.rows||[]).find(r=>String(r.date).slice(0,10)===todayS())||null;
-    const el=$('att-status');if(el)el.textContent=attStatusText()}catch(e){}};
+    const el=$('att-status');if(el)el.textContent=attStatusText();tickTimer()}catch(e){}};
   const load=async()=>{const list=$('att-list');if(!list)return;list.innerHTML=loadP;
    let j;try{j=await api('/org/attendance'+qs({month:attMonth,user_id:attUser}))}
    catch(e){list.innerHTML=fail(e);tabs();return}
@@ -1852,11 +1872,11 @@ async function orgSuite(anchor,owner,members){
     <input id="sal-adj-amt" class="grow" type="number" inputmode="numeric" placeholder="¥ ${esc(A('টাকা (+/−)','Amount (+/−)'))}">
     <button id="sal-adj-add">➕ ${esc(A('যোগ','Add'))}</button></div><div id="sal-adj-list"></div>
     <button class="b-p w100" id="sal-final" style="margin-top:10px;min-height:52px;font-weight:900">✅ ${esc(A('বেতন চূড়ান্ত করুন','Finalize salary'))} 確定</button>`:''}
-   <div class="row" style="margin-top:10px"><button class="grow" id="sal-print">🖨️ ${esc(A('給与明細 ছাপুন (A4)','Print payslip (A4)'))}</button></div>
+   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="sm" id="sal-print" title="${esc(A('給与明細 ছাপুন (A4)','Print payslip (A4)'))}">🖨️ 給与明細</button></div>
    <h3 style="margin:16px 0 4px">📆 ${esc(A('বাৎসরিক সারসংক্ষেপ','Yearly summary'))} 年間給与</h3>
    <div class="row"><div class="grow"><label>${esc(A('বছর','Year'))} 年</label><input type="number" id="sal-year" value="${salYear}" min="2000" max="2100"></div>
     <div class="grow"><label>&nbsp;</label><button class="w100" id="sal-year-go">📆 ${esc(A('দেখুন','Show year'))}</button></div>
-    <div class="grow"><label>&nbsp;</label><button class="w100" id="sal-year-print">🖨️ ${esc(A('বছর ছাপুন','Print year'))}</button></div></div>
+    <div><label>&nbsp;</label><button id="sal-year-print" title="${esc(A('বছর ছাপুন','Print year'))}" style="width:48px">🖨️</button></div></div>
    <div id="sal-year-body"></div>
    ${owner?`<h3 style="margin:16px 0 4px">📥 CSV</h3><div class="row">
     <button class="grow" id="sal-csv-all">⬇️ ${esc(A('সব কর্মীর বেতন CSV','Payroll CSV (all employees)'))}</button>
@@ -2027,7 +2047,7 @@ async function orgSuite(anchor,owner,members){
    ['🪪',+d.expiring_docs||0,A('মেয়াদ শেষ হতে চলা কাগজ','Expiring documents')+' 期限間近の書類']]};
  const rReport=async()=>{const box=document.getElementById('oreport');if(!box)return;
   box.innerHTML=headRep+`<div class="row"><div class="grow"><label>📅 ${esc(A('মাস','Month'))} 月</label><input type="month" id="rep-month" value="${esc(repMonth)}"></div>
-   <div class="grow"><label>&nbsp;</label><button class="w100" id="rep-print">🖨️ ${esc(A('রিপোর্ট ছাপুন','Print report'))} 印刷</button></div></div>
+   <div><label>&nbsp;</label><button id="rep-print" title="${esc(A('রিপোর্ট ছাপুন','Print report'))} 印刷" style="width:48px">🖨️</button></div></div>
    <div id="rep-body">${loadP}</div>`;
   const $=id=>box.querySelector('#'+id);
   const load=async()=>{const body=$('rep-body');if(!body)return;body.innerHTML=loadP;
@@ -2114,7 +2134,7 @@ async function orgSuite(anchor,owner,members){
  /* ---- 🖨️ print settings + print button on every company section ---- */
  const rPrintSet=()=>{const box=document.getElementById('oprint');if(!box)return;const c=printCfg();
   box.innerHTML=`<h2>🖨️ ${esc(A('ছাপানোর সেটিংস','Print settings'))} <small class="mut">印刷設定</small></h2>
-   <p class="mut">${esc(A('প্রতিটি সেকশনের নিচে 🖨️ বোতাম আছে — এই সেটিংস সব ছাপায় কাজ করবে।','Every section has a 🖨️ print button — these settings apply to all printouts.'))}</p>
+   <p class="mut">${esc(A('প্রতিটি সেকশনের কোণায় ছোট 🖨️ বোতাম আছে — এই সেটিংস সব ছাপায় কাজ করবে।','Every section has a small 🖨️ print icon in its corner — these settings apply to all printouts.'))}</p>
    <div class="row"><div class="grow"><label>📄 ${esc(A('কাগজ','Paper'))} 用紙</label><select id="pr-paper">
      ${['A4','A5','Letter'].map(p=>`<option ${c.paper===p?'selected':''}>${p}</option>`).join('')}</select></div>
    <div class="grow"><label>🧭 ${esc(A('দিক','Orientation'))} 向き</label><select id="pr-orient">
@@ -2141,8 +2161,8 @@ async function orgSuite(anchor,owner,members){
   [...ob.children].forEach(el=>{if(!el.classList||!el.classList.contains('card'))return;
    if(el.querySelector(':scope > [data-printsec]'))return;
    if(el.id==='oprint')return;
-   const b=document.createElement('button');b.className='sm noprint';b.dataset.printsec='1';
-   b.style.cssText='margin-top:12px';b.textContent='🖨️ '+A('এই সেকশন ছাপুন','Print this section')+' 印刷';
+   const b=document.createElement('button');b.className='pricon noprint';b.dataset.printsec='1';
+   b.title=A('এই সেকশন ছাপুন','Print this section')+' 印刷';b.setAttribute('aria-label',b.title);b.textContent='🖨️';
    b.onclick=()=>printSection(el);el.appendChild(b)})};
  addPrintBtns();
  if(!window._ngPrintTimer)window._ngPrintTimer=setInterval(()=>{if(document.getElementById('ob'))addPrintBtns()},1500);
@@ -2201,8 +2221,8 @@ async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}<
  $('ocsv').onclick=()=>{const rows=[['name','login','level','xp','streak','accuracy','life_chapters','last_mock','last_seen']].concat(M.map(u=>[u.name,u.login,lvOf(u.xp),u.xp,u.streak,(u.quiz?Math.round(u.ok*100/u.quiz):0)+'%',u.life,u.mock?u.mock.lv+' '+u.mock.p+'%':'',u.last_seen?new Date(u.last_seen).toISOString().slice(0,10):'']));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a2.download='members.csv';a2.click()};setTimeout(orgTabs,0);setTimeout(orgTabs,1200)}
 /* company dashboard: one section at a time, big simple tabs */
 let ORGSEC=sessionStorage.getItem('orgsec')||'home';
-function orgTabs(){const box=document.getElementById('ob');if(!box||!box.querySelector('#ocsv'))return;
- const S=[['home','📊',A('সারসংক্ষেপ','Overview')],['people','👥',A('সদস্য','Members')],['meet','🎥',A('লাইভ মিটিং','Live Meeting')],['company','🏢',A('কোম্পানি তথ্য','Company info')],['work','✅',A('কাজ','Work')],['shift','🗓️',A('শিডিউল','Schedule')],['learn','📋',A('পড়া','Lessons')],['docs','🪪',A('কাগজপত্র','Documents')],['news','📢',A('ঘোষণা','Announce')],['hr','🏖️',A('ছুটি/বেতন','Leave/Pay')],['req','📝',A('আবেদন','Requests')],['att','🕐',A('উপস্থিতি','Attendance')],['sal','💴',A('বেতন হিসাব','Salary')],['rec','🗂️',A('রেকর্ড','Records')],['rep','📈',A('রিপোর্ট','Report')],['sos','🆘','SOS'],['plan','💳',A('চুক্তি','Plan')]];
+function orgTabs(){const box=document.getElementById('ob');if(!box)return;
+ const S=[['home','📊',A('সারসংক্ষেপ','Overview')],['att','🕐',A('উপস্থিতি','Attendance')],['people','👥',A('সদস্য','Members')],['meet','🎥',A('লাইভ মিটিং','Live Meeting')],['company','🏢',A('কোম্পানি তথ্য','Company info')],['work','✅',A('কাজ','Work')],['shift','🗓️',A('শিডিউল','Schedule')],['learn','📋',A('পড়া','Lessons')],['docs','🪪',A('কাগজপত্র','Documents')],['news','📢',A('ঘোষণা','Announce')],['hr','🏖️',A('ছুটি/বেতন','Leave/Pay')],['req','📝',A('আবেদন','Requests')],['sal','💴',A('বেতন হিসাব','Salary')],['rec','🗂️',A('রেকর্ড','Records')],['rep','📈',A('রিপোর্ট','Report')],['sos','🆘','SOS'],['plan','💳',A('চুক্তি','Plan')]];
  const sec=el=>{if(el.id==='okpi')return 'home';if(el.id==='oprogress'||el.id==='oprofile'||el.id==='oprofiles'||el.id==='oeval'||el.id==='ocsv2'||el.id==='oroles')return 'people';if(el.id==='oleave'||el.id==='opay')return 'hr';if(el.id==='oatt')return 'att';if(el.id==='oreq')return 'req';if(el.id==='oprint')return 'home';if(el.id==='osal')return 'sal';if(el.id==='orec')return 'rec';if(el.id==='oreport')return 'rep';if(el.id==='osos')return 'sos';if(el.id==='oann2')return 'news';if(el.id==='owk')return 'work';if(el.id==='osh')return 'shift';if(el.id==='odc')return 'docs';if(el.classList.contains('hero'))return 'home';if(el.id==='omeet')return 'meet';if(el.id==='ocprofile')return 'company';if(el.querySelector('#ocsv,#omn,#ombulk'))return 'people';if(el.querySelector('#oanngo'))return 'news';if(el.querySelector('#tk-go,[data-tw]')||/📋/.test((el.querySelector('h2')||{}).textContent||''))return 'learn';if(el.id==='orenew'||el.querySelector('#ocopy,#oadd,#oren'))return 'plan';return 'home'};
  let bar=document.getElementById('orgbar');if(!bar){bar=document.createElement('div');bar.id='orgbar';bar.className='orgbar';box.prepend(bar)}
  bar.innerHTML=S.map(([k,i,l])=>`<button data-os="${k}" class="${k===ORGSEC?'on':''}"><i>${i}</i><span>${esc(l)}</span></button>`).join('');
