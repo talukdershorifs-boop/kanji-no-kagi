@@ -1,0 +1,1836 @@
+{
+  "id": "gaishoku",
+  "ja": "外食業",
+  "en": "Restaurant & Food Service",
+  "ic": "🍜",
+  "av": [
+    "S",
+    "R"
+  ],
+  "avx": {},
+  "src": "ManabiFly original",
+  "kotoba": [
+    {
+      "n": 1,
+      "t": "接客[せっきゃく]のあいさつ",
+      "en": "Greeting Customers",
+      "goal": "Welcome guests warmly and guide them to a seat.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "いらっしゃいませ",
+          "いらっしゃいませ",
+          "irasshaimase",
+          "welcome (to our shop)",
+          "いらっしゃいませ。何名様[なんめいさま]ですか。",
+          "Welcome. How many people are in your party?",
+          "",
+          ""
+        ],
+        [
+          "お客様[きゃくさま]",
+          "おきゃくさま",
+          "okyakusama",
+          "customer; guest",
+          "お客様[きゃくさま]が入口[いりぐち]で待[ま]っています。",
+          "A customer is waiting at the entrance.",
+          "",
+          ""
+        ],
+        [
+          "席[せき]",
+          "せき",
+          "seki",
+          "seat",
+          "窓[まど]の近[ちか]くの席[せき]が空[あ]いています。",
+          "A seat near the window is available.",
+          "",
+          ""
+        ],
+        [
+          "予約[よやく]",
+          "よやく",
+          "yoyaku",
+          "reservation",
+          "今夜[こんや]の予約[よやく]を確認[かくにん]します。",
+          "I will check tonight's reservations.",
+          "",
+          ""
+        ],
+        [
+          "人数[にんずう]",
+          "にんずう",
+          "ninzuu",
+          "number of people",
+          "人数[にんずう]に合[あ]うテーブルを用意[ようい]します。",
+          "I will prepare a table that fits the number of people.",
+          "",
+          ""
+        ],
+        [
+          "案内[あんない]する",
+          "あんないする",
+          "annai suru",
+          "to guide; to show to",
+          "お客様[きゃくさま]を席[せき]へ案内[あんない]します。",
+          "I will show the customer to a seat.",
+          "",
+          ""
+        ],
+        [
+          "禁煙席[きんえんせき]",
+          "きんえんせき",
+          "kin'enseki",
+          "non-smoking seat",
+          "禁煙席[きんえんせき]は奥[おく]にあります。",
+          "The non-smoking seats are at the back.",
+          "",
+          ""
+        ],
+        [
+          "喫煙席[きつえんせき]",
+          "きつえんせき",
+          "kitsuenseki",
+          "smoking seat",
+          "喫煙席[きつえんせき]は外[そと]の近[ちか]くです。",
+          "The smoking seats are near the outside.",
+          "",
+          ""
+        ],
+        [
+          "待[ま]ち時間[じかん]",
+          "まちじかん",
+          "machijikan",
+          "waiting time",
+          "待[ま]ち時間[じかん]は約[やく]十[じゅっ]分[ぷん]です。",
+          "The waiting time is about ten minutes.",
+          "",
+          ""
+        ],
+        [
+          "笑顔[えがお]",
+          "えがお",
+          "egao",
+          "smile",
+          "笑顔[えがお]であいさつしましょう。",
+          "Let us greet guests with a smile.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 2,
+      "t": "注文[ちゅうもん]を聞[き]く",
+      "en": "Taking Orders",
+      "goal": "Take orders clearly and confirm special requests.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "注文[ちゅうもん]",
+          "ちゅうもん",
+          "chuumon",
+          "order",
+          "注文[ちゅうもん]を伺[うかが]います。",
+          "I will take your order.",
+          "",
+          ""
+        ],
+        [
+          "決[き]まる",
+          "きまる",
+          "kimaru",
+          "to be decided",
+          "お決[き]まりになりましたか。",
+          "Have you decided?",
+          "",
+          ""
+        ],
+        [
+          "おすすめ",
+          "おすすめ",
+          "osusume",
+          "recommendation",
+          "今日[きょう]のおすすめは焼[や]き魚[ざかな]です。",
+          "Today's recommendation is grilled fish.",
+          "",
+          ""
+        ],
+        [
+          "人気[にんき]",
+          "にんき",
+          "ninki",
+          "popular",
+          "この麺[めん]は学生[がくせい]に人気[にんき]です。",
+          "These noodles are popular with students.",
+          "",
+          ""
+        ],
+        [
+          "辛[から]い",
+          "からい",
+          "karai",
+          "spicy",
+          "このソースは少[すこ]し辛[から]いです。",
+          "This sauce is a little spicy.",
+          "",
+          ""
+        ],
+        [
+          "甘[あま]い",
+          "あまい",
+          "amai",
+          "sweet",
+          "甘[あま]い飲[の]み物[もの]が好[す]きです。",
+          "I like sweet drinks.",
+          "",
+          ""
+        ],
+        [
+          "量[りょう]",
+          "りょう",
+          "ryou",
+          "amount; portion",
+          "ご飯[はん]の量[りょう]を減[へ]らせます。",
+          "We can reduce the amount of rice.",
+          "",
+          ""
+        ],
+        [
+          "大盛[おおも]り",
+          "おおもり",
+          "oomori",
+          "large serving",
+          "麺[めん]を大盛[おおも]りにできます。",
+          "You can make the noodles a large serving.",
+          "",
+          ""
+        ],
+        [
+          "少[すくな]め",
+          "すくなめ",
+          "sukuname",
+          "a little less",
+          "塩[しお]は少[すくな]めにしてください。",
+          "Please use a little less salt.",
+          "",
+          ""
+        ],
+        [
+          "追加[ついか]",
+          "ついか",
+          "tsuika",
+          "addition; extra order",
+          "飲[の]み物[もの]の追加[ついか]はいかがですか。",
+          "Would you like an additional drink?",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "t": "メニューを説明[せつめい]する",
+      "en": "Explaining the Menu",
+      "goal": "Describe dishes, sets, and prices on the menu.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "前菜[ぜんさい]",
+          "ぜんさい",
+          "zensai",
+          "appetizer",
+          "前菜[ぜんさい]はサラダです。",
+          "The appetizer is a salad.",
+          "",
+          ""
+        ],
+        [
+          "主菜[しゅさい]",
+          "しゅさい",
+          "shusai",
+          "main dish",
+          "主菜[しゅさい]は鶏肉[とりにく]の料理[りょうり]です。",
+          "The main dish is a chicken dish.",
+          "",
+          ""
+        ],
+        [
+          "麺類[めんるい]",
+          "めんるい",
+          "menrui",
+          "noodle dishes",
+          "麺類[めんるい]は二階[にかい]のメニューにあります。",
+          "Noodle dishes are on the second page of the menu.",
+          "",
+          ""
+        ],
+        [
+          "ご飯物[はんもの]",
+          "ごはんもの",
+          "gohanmono",
+          "rice dishes",
+          "ご飯物[はんもの]には味噌汁[みそしる]が付[つ]きます。",
+          "Rice dishes come with miso soup.",
+          "",
+          ""
+        ],
+        [
+          "飲[の]み物[もの]",
+          "のみもの",
+          "nomimono",
+          "drink",
+          "冷[つめ]たい飲[の]み物[もの]をお持[も]ちします。",
+          "I will bring a cold drink.",
+          "",
+          ""
+        ],
+        [
+          "デザート",
+          "デザート",
+          "dezaato",
+          "dessert",
+          "デザートは果物[くだもの]です。",
+          "The dessert is fruit.",
+          "",
+          ""
+        ],
+        [
+          "セット",
+          "セット",
+          "setto",
+          "set meal",
+          "セットには飲[の]み物[もの]が入[はい]っています。",
+          "The set includes a drink.",
+          "",
+          ""
+        ],
+        [
+          "単品[たんぴん]",
+          "たんぴん",
+          "tanpin",
+          "single item",
+          "この料理[りょうり]は単品[たんぴん]でも注文[ちゅうもん]できます。",
+          "You can order this dish as a single item too.",
+          "",
+          ""
+        ],
+        [
+          "価格[かかく]",
+          "かかく",
+          "kakaku",
+          "price",
+          "価格[かかく]はメニューに書[か]いてあります。",
+          "The price is written on the menu.",
+          "",
+          ""
+        ],
+        [
+          "写真[しゃしん]",
+          "しゃしん",
+          "shashin",
+          "photo",
+          "写真[しゃしん]を見[み]て選[えら]んでください。",
+          "Please look at the photos and choose.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "t": "厨房[ちゅうぼう]の準備[じゅんび]",
+      "en": "Kitchen Preparation",
+      "goal": "Prepare ingredients and cook basic dishes safely.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "仕込[しこ]み",
+          "しこみ",
+          "shikomi",
+          "prep work",
+          "朝[あさ]に野菜[やさい]の仕込[しこ]みをします。",
+          "We prep the vegetables in the morning.",
+          "",
+          ""
+        ],
+        [
+          "切[き]る",
+          "きる",
+          "kiru",
+          "to cut",
+          "玉[たま]ねぎを薄[うす]く切[き]ります。",
+          "Cut the onion thinly.",
+          "",
+          ""
+        ],
+        [
+          "洗[あら]う",
+          "あらう",
+          "arau",
+          "to wash",
+          "野菜[やさい]をよく洗[あら]ってください。",
+          "Please wash the vegetables well.",
+          "",
+          ""
+        ],
+        [
+          "混[ま]ぜる",
+          "まぜる",
+          "mazeru",
+          "to mix",
+          "卵[たまご]と牛乳[ぎゅうにゅう]を混[ま]ぜます。",
+          "Mix the egg and milk.",
+          "",
+          ""
+        ],
+        [
+          "焼[や]く",
+          "やく",
+          "yaku",
+          "to grill; to bake",
+          "肉[にく]をゆっくり焼[や]きます。",
+          "Grill the meat slowly.",
+          "",
+          ""
+        ],
+        [
+          "煮[に]る",
+          "にる",
+          "niru",
+          "to simmer; to boil",
+          "スープを弱火[よわび]で煮[に]ます。",
+          "Simmer the soup over low heat.",
+          "",
+          ""
+        ],
+        [
+          "揚[あ]げる",
+          "あげる",
+          "ageru",
+          "to deep-fry",
+          "ポテトを熱[あつ]い油[あぶら]で揚[あ]げます。",
+          "Deep-fry the potatoes in hot oil.",
+          "",
+          ""
+        ],
+        [
+          "蒸[む]す",
+          "むす",
+          "musu",
+          "to steam",
+          "野菜[やさい]を蒸[む]して柔[やわ]らかくします。",
+          "Steam the vegetables until soft.",
+          "",
+          ""
+        ],
+        [
+          "味見[あじみ]",
+          "あじみ",
+          "ajimi",
+          "tasting",
+          "出[だ]す前[まえ]に味見[あじみ]をします。",
+          "Taste it before serving.",
+          "",
+          ""
+        ],
+        [
+          "在庫[ざいこ]",
+          "ざいこ",
+          "zaiko",
+          "stock; inventory",
+          "米[こめ]の在庫[ざいこ]を確認[かくにん]します。",
+          "Check the rice stock.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "t": "衛生[えいせい]と安全[あんぜん]",
+      "en": "Hygiene and Safety",
+      "goal": "Keep food, hands, and work areas clean and safe.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "手洗[てあら]い",
+          "てあらい",
+          "tearai",
+          "hand washing",
+          "仕事[しごと]の前[まえ]に手洗[てあら]いをします。",
+          "Wash your hands before work.",
+          "",
+          ""
+        ],
+        [
+          "消毒[しょうどく]",
+          "しょうどく",
+          "shoudoku",
+          "disinfection",
+          "テーブルを消毒[しょうどく]してください。",
+          "Please disinfect the table.",
+          "",
+          ""
+        ],
+        [
+          "手袋[てぶくろ]",
+          "てぶくろ",
+          "tebukuro",
+          "gloves",
+          "食品[しょくひん]を触[さわ]る時[とき]は手袋[てぶくろ]を使[つか]います。",
+          "Use gloves when touching food.",
+          "",
+          ""
+        ],
+        [
+          "マスク",
+          "マスク",
+          "masuku",
+          "mask",
+          "厨房[ちゅうぼう]ではマスクを着[つ]けます。",
+          "Wear a mask in the kitchen.",
+          "",
+          ""
+        ],
+        [
+          "帽子[ぼうし]",
+          "ぼうし",
+          "boushi",
+          "hat; cap",
+          "髪[かみ]が出[で]ないように帽子[ぼうし]をかぶります。",
+          "Wear a cap so hair does not show.",
+          "",
+          ""
+        ],
+        [
+          "賞味期限[しょうみきげん]",
+          "しょうみきげん",
+          "shoumikigen",
+          "best-before date",
+          "賞味期限[しょうみきげん]を毎日[まいにち]確認[かくにん]します。",
+          "Check best-before dates every day.",
+          "",
+          ""
+        ],
+        [
+          "冷蔵庫[れいぞうこ]",
+          "れいぞうこ",
+          "reizouko",
+          "refrigerator",
+          "牛乳[ぎゅうにゅう]は冷蔵庫[れいぞうこ]に入[い]れます。",
+          "Put the milk in the refrigerator.",
+          "",
+          ""
+        ],
+        [
+          "温度[おんど]",
+          "おんど",
+          "ondo",
+          "temperature",
+          "冷蔵庫[れいぞうこ]の温度[おんど]を記録[きろく]します。",
+          "Record the refrigerator temperature.",
+          "",
+          ""
+        ],
+        [
+          "ゴミ",
+          "ゴミ",
+          "gomi",
+          "trash",
+          "ゴミは決[き]められた場所[ばしょ]に捨[す]てます。",
+          "Throw trash in the designated place.",
+          "",
+          ""
+        ],
+        [
+          "傷[きず]",
+          "きず",
+          "kizu",
+          "cut; wound",
+          "手[て]に傷[きず]がある時[とき]は店長[てんちょう]に言[い]います。",
+          "Tell the manager if you have a cut on your hand.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "t": "料理[りょうり]を運[はこ]ぶ",
+      "en": "Serving Dishes",
+      "goal": "Carry and serve food and drinks carefully.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "運[はこ]ぶ",
+          "はこぶ",
+          "hakobu",
+          "to carry",
+          "料理[りょうり]を両手[りょうて]で運[はこ]びます。",
+          "Carry dishes with both hands.",
+          "",
+          ""
+        ],
+        [
+          "トレイ",
+          "トレイ",
+          "torei",
+          "tray",
+          "トレイに皿[さら]をのせます。",
+          "Put the plates on a tray.",
+          "",
+          ""
+        ],
+        [
+          "皿[さら]",
+          "さら",
+          "sara",
+          "plate",
+          "熱[あつ]い皿[さら]に気[き]をつけてください。",
+          "Please be careful with the hot plate.",
+          "",
+          ""
+        ],
+        [
+          "箸[はし]",
+          "はし",
+          "hashi",
+          "chopsticks",
+          "新[あたら]しい箸[はし]をお持[も]ちします。",
+          "I will bring new chopsticks.",
+          "",
+          ""
+        ],
+        [
+          "スプーン",
+          "スプーン",
+          "supuun",
+          "spoon",
+          "スプーンは右側[みぎがわ]に置[お]きます。",
+          "Place the spoon on the right side.",
+          "",
+          ""
+        ],
+        [
+          "水[みず]",
+          "みず",
+          "mizu",
+          "water",
+          "お水[みず]をお注[つ]ぎします。",
+          "I will pour some water for you.",
+          "",
+          ""
+        ],
+        [
+          "おしぼり",
+          "おしぼり",
+          "oshibori",
+          "wet towel",
+          "おしぼりをお渡[わた]しします。",
+          "Here is a wet towel.",
+          "",
+          ""
+        ],
+        [
+          "熱[あつ]い",
+          "あつい",
+          "atsui",
+          "hot",
+          "スープが熱[あつ]いので気[き]をつけてください。",
+          "The soup is hot, so please be careful.",
+          "",
+          ""
+        ],
+        [
+          "こぼす",
+          "こぼす",
+          "kobosu",
+          "to spill",
+          "飲[の]み物[もの]をこぼさないように歩[ある]きます。",
+          "Walk carefully so you do not spill the drink.",
+          "",
+          ""
+        ],
+        [
+          "下[さ]げる",
+          "さげる",
+          "sageru",
+          "to clear away",
+          "空[から]の皿[さら]を下[さ]げてもいいですか。",
+          "May I clear the empty plates?",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "t": "会計[かいけい]",
+      "en": "Payment",
+      "goal": "Handle bills, cash, cards, and receipts.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "会計[かいけい]",
+          "かいけい",
+          "kaikei",
+          "bill; payment",
+          "お会計[かいけい]はレジでお願[ねが]いします。",
+          "Please pay at the register.",
+          "",
+          ""
+        ],
+        [
+          "合計[ごうけい]",
+          "ごうけい",
+          "goukei",
+          "total",
+          "合計[ごうけい]は千[せん]五百[ごひゃく]円[えん]です。",
+          "The total is 1,500 yen.",
+          "",
+          ""
+        ],
+        [
+          "現金[げんきん]",
+          "げんきん",
+          "genkin",
+          "cash",
+          "現金[げんきん]で払[はら]えます。",
+          "You can pay in cash.",
+          "",
+          ""
+        ],
+        [
+          "カード",
+          "カード",
+          "kaado",
+          "card",
+          "カードも使[つか]えます。",
+          "Cards are also accepted.",
+          "",
+          ""
+        ],
+        [
+          "お釣[つ]り",
+          "おつり",
+          "otsuri",
+          "change",
+          "お釣[つ]りを確認[かくにん]してください。",
+          "Please check your change.",
+          "",
+          ""
+        ],
+        [
+          "領収書[りょうしゅうしょ]",
+          "りょうしゅうしょ",
+          "ryoushuusho",
+          "receipt",
+          "領収書[りょうしゅうしょ]は必要[ひつよう]ですか。",
+          "Do you need a receipt?",
+          "",
+          ""
+        ],
+        [
+          "割引[わりびき]",
+          "わりびき",
+          "waribiki",
+          "discount",
+          "学生[がくせい]割引[わりびき]があります。",
+          "There is a student discount.",
+          "",
+          ""
+        ],
+        [
+          "税込[ぜいこ]み",
+          "ぜいこみ",
+          "zeikomi",
+          "tax included",
+          "この価格[かかく]は税込[ぜいこ]みです。",
+          "This price includes tax.",
+          "",
+          ""
+        ],
+        [
+          "別々[べつべつ]",
+          "べつべつ",
+          "betsubetsu",
+          "separately",
+          "会計[かいけい]は別々[べつべつ]にできます。",
+          "You can pay separately.",
+          "",
+          ""
+        ],
+        [
+          "レジ",
+          "レジ",
+          "reji",
+          "cash register",
+          "レジの前[まえ]で待[ま]ってください。",
+          "Please wait in front of the register.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "t": "クレーム対応[たいおう]",
+      "en": "Handling Complaints",
+      "goal": "Apologize, listen, and fix problems politely.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "謝[あやま]る",
+          "あやまる",
+          "ayamaru",
+          "to apologize",
+          "まず丁寧[ていねい]に謝[あやま]ります。",
+          "First, apologize politely.",
+          "",
+          ""
+        ],
+        [
+          "間違[まちが]い",
+          "まちがい",
+          "machigai",
+          "mistake",
+          "注文[ちゅうもん]の間違[まちが]いがありました。",
+          "There was a mistake with the order.",
+          "",
+          ""
+        ],
+        [
+          "冷[つめ]たい",
+          "つめたい",
+          "tsumetai",
+          "cold (to touch)",
+          "料理[りょうり]が冷[つめ]たくなっています。",
+          "The dish has become cold.",
+          "",
+          ""
+        ],
+        [
+          "遅[おそ]い",
+          "おそい",
+          "osoi",
+          "slow; late",
+          "料理[りょうり]が遅[おそ]くてすみません。",
+          "Sorry the food is late.",
+          "",
+          ""
+        ],
+        [
+          "汚[きたな]い",
+          "きたない",
+          "kitanai",
+          "dirty",
+          "テーブルが汚[きたな]いです。",
+          "The table is dirty.",
+          "",
+          ""
+        ],
+        [
+          "交換[こうかん]",
+          "こうかん",
+          "koukan",
+          "exchange; replacement",
+          "新[あたら]しい物[もの]と交換[こうかん]します。",
+          "I will exchange it for a new one.",
+          "",
+          ""
+        ],
+        [
+          "作[つく]り直[なお]す",
+          "つくりなおす",
+          "tsukurinaosu",
+          "to remake",
+          "すぐに作[つく]り直[なお]します。",
+          "We will remake it right away.",
+          "",
+          ""
+        ],
+        [
+          "店長[てんちょう]",
+          "てんちょう",
+          "tenchou",
+          "store manager",
+          "店長[てんちょう]を呼[よ]びます。",
+          "I will call the manager.",
+          "",
+          ""
+        ],
+        [
+          "確認[かくにん]",
+          "かくにん",
+          "kakunin",
+          "confirmation; check",
+          "厨房[ちゅうぼう]に確認[かくにん]します。",
+          "I will check with the kitchen.",
+          "",
+          ""
+        ],
+        [
+          "改善[かいぜん]",
+          "かいぜん",
+          "kaizen",
+          "improvement",
+          "サービスを改善[かいぜん]します。",
+          "We will improve our service.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 9,
+      "t": "アレルギーへの対応[たいおう]",
+      "en": "Allergies",
+      "goal": "Ask about allergies and check ingredients carefully.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "アレルギー",
+          "アレルギー",
+          "arerugii",
+          "allergy",
+          "アレルギーはありますか。",
+          "Do you have any allergies?",
+          "",
+          ""
+        ],
+        [
+          "卵[たまご]",
+          "たまご",
+          "tamago",
+          "egg",
+          "この料理[りょうり]には卵[たまご]が入[はい]っています。",
+          "This dish contains egg.",
+          "",
+          ""
+        ],
+        [
+          "牛乳[ぎゅうにゅう]",
+          "ぎゅうにゅう",
+          "gyuunyuu",
+          "milk",
+          "牛乳[ぎゅうにゅう]を使[つか]わない料理[りょうり]もあります。",
+          "Some dishes do not use milk.",
+          "",
+          ""
+        ],
+        [
+          "小麦[こむぎ]",
+          "こむぎ",
+          "komugi",
+          "wheat",
+          "麺[めん]には小麦[こむぎ]が入[はい]っています。",
+          "The noodles contain wheat.",
+          "",
+          ""
+        ],
+        [
+          "そば",
+          "そば",
+          "soba",
+          "buckwheat; soba",
+          "そばのアレルギーは危険[きけん]です。",
+          "A buckwheat allergy can be dangerous.",
+          "",
+          ""
+        ],
+        [
+          "落花生[らっかせい]",
+          "らっかせい",
+          "rakkasei",
+          "peanut",
+          "落花生[らっかせい]を除[のぞ]いて作[つく]れます。",
+          "We can make it without peanuts.",
+          "",
+          ""
+        ],
+        [
+          "えび",
+          "えび",
+          "ebi",
+          "shrimp",
+          "えびが入[はい]っていないか確認[かくにん]します。",
+          "I will check whether it contains shrimp.",
+          "",
+          ""
+        ],
+        [
+          "かに",
+          "かに",
+          "kani",
+          "crab",
+          "かにの成分[せいぶん]に気[き]をつけます。",
+          "We are careful about crab ingredients.",
+          "",
+          ""
+        ],
+        [
+          "成分[せいぶん]",
+          "せいぶん",
+          "seibun",
+          "ingredient; component",
+          "成分[せいぶん]表[ひょう]を見[み]せます。",
+          "I will show you the ingredient list.",
+          "",
+          ""
+        ],
+        [
+          "除[のぞ]く",
+          "のぞく",
+          "nozoku",
+          "to remove; to exclude",
+          "ねぎを除[のぞ]いてください。",
+          "Please leave out the green onions.",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 10,
+      "t": "閉店[へいてん]と掃除[そうじ]",
+      "en": "Closing and Cleaning",
+      "goal": "Close the shop and clean everything for tomorrow.",
+      "bn": "",
+      "gbn": "",
+      "w": [
+        [
+          "閉店[へいてん]",
+          "へいてん",
+          "heiten",
+          "closing (of shop)",
+          "閉店[へいてん]は夜[よる]十時[じゅうじ]です。",
+          "We close at ten at night.",
+          "",
+          ""
+        ],
+        [
+          "ラストオーダー",
+          "ラストオーダー",
+          "rasuto oodaa",
+          "last order",
+          "ラストオーダーは九時半[くじはん]です。",
+          "Last order is at nine thirty.",
+          "",
+          ""
+        ],
+        [
+          "掃除[そうじ]",
+          "そうじ",
+          "souji",
+          "cleaning",
+          "閉店後[へいてんご]に掃除[そうじ]をします。",
+          "We clean after closing.",
+          "",
+          ""
+        ],
+        [
+          "拭[ふ]く",
+          "ふく",
+          "fuku",
+          "to wipe",
+          "テーブルを布[ぬの]で拭[ふ]きます。",
+          "Wipe the table with a cloth.",
+          "",
+          ""
+        ],
+        [
+          "床[ゆか]",
+          "ゆか",
+          "yuka",
+          "floor",
+          "床[ゆか]が濡[ぬ]れているので気[き]をつけます。",
+          "The floor is wet, so be careful.",
+          "",
+          ""
+        ],
+        [
+          "テーブル",
+          "テーブル",
+          "teeburu",
+          "table",
+          "テーブルを元[もと]の場所[ばしょ]に戻[もど]します。",
+          "Put the table back in its place.",
+          "",
+          ""
+        ],
+        [
+          "椅子[いす]",
+          "いす",
+          "isu",
+          "chair",
+          "椅子[いす]をきれいに並[なら]べます。",
+          "Line up the chairs neatly.",
+          "",
+          ""
+        ],
+        [
+          "電気[でんき]",
+          "でんき",
+          "denki",
+          "electricity; lights",
+          "帰[かえ]る前[まえ]に電気[でんき]を消[け]します。",
+          "Turn off the lights before leaving.",
+          "",
+          ""
+        ],
+        [
+          "鍵[かぎ]",
+          "かぎ",
+          "kagi",
+          "key; lock",
+          "鍵[かぎ]をかけたか確認[かくにん]します。",
+          "Check that the door is locked.",
+          "",
+          ""
+        ],
+        [
+          "点検[てんけん]",
+          "てんけん",
+          "tenken",
+          "inspection",
+          "ガスと水道[すいどう]を点検[てんけん]します。",
+          "Inspect the gas and water.",
+          "",
+          ""
+        ]
+      ]
+    }
+  ],
+  "kaiwa": [
+    {
+      "n": 1,
+      "t": "お客様[きゃくさま]を迎[むか]える",
+      "en": "Welcoming Guests",
+      "goal": "Greet guests and seat them.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "いらっしゃいませ。何名様[なんめいさま]ですか。",
+          "irasshaimase. nanmei-sama desu ka.",
+          "Welcome. How many people?",
+          ""
+        ],
+        [
+          "T",
+          "二人[ふたり]です。予約[よやく]していません。",
+          "futari desu. yoyaku shite imasen.",
+          "Two. We do not have a reservation.",
+          ""
+        ],
+        [
+          "M",
+          "禁煙席[きんえんせき]でよろしいですか。",
+          "kin'enseki de yoroshii desu ka.",
+          "Is a non-smoking seat all right?",
+          ""
+        ],
+        [
+          "T",
+          "はい、お願[ねが]いします。",
+          "hai, onegai shimasu.",
+          "Yes, please.",
+          ""
+        ],
+        [
+          "M",
+          "こちらへどうぞ。窓側[まどがわ]の席[せき]です。",
+          "kochira e douzo. madogawa no seki desu.",
+          "This way, please. It is a window seat.",
+          ""
+        ],
+        [
+          "T",
+          "ありがとうございます。",
+          "arigatou gozaimasu.",
+          "Thank you very much.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "何名様[なんめいさま]ですか。",
+          "nanmei-sama desu ka.",
+          "How many people are in your party?",
+          ""
+        ],
+        [
+          "こちらへどうぞ。",
+          "kochira e douzo.",
+          "This way, please.",
+          ""
+        ],
+        [
+          "予約[よやく]はありますか。",
+          "yoyaku wa arimasu ka.",
+          "Do you have a reservation?",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 2,
+      "t": "注文[ちゅうもん]を聞[き]く",
+      "en": "Taking an Order",
+      "goal": "Ask for and confirm an order.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "ご注文[ちゅうもん]はお決[き]まりですか。",
+          "go-chuumon wa okimari desu ka.",
+          "Have you decided on your order?",
+          ""
+        ],
+        [
+          "T",
+          "おすすめは何[なん]ですか。",
+          "osusume wa nan desu ka.",
+          "What do you recommend?",
+          ""
+        ],
+        [
+          "M",
+          "今日[きょう]は焼[や]き魚[ざかな]のセットが人気[にんき]です。",
+          "kyou wa yakizakana no setto ga ninki desu.",
+          "Today the grilled fish set is popular.",
+          ""
+        ],
+        [
+          "T",
+          "では、それを二[ふた]つお願[ねが]いします。",
+          "dewa, sore o futatsu onegai shimasu.",
+          "Then two of those, please.",
+          ""
+        ],
+        [
+          "M",
+          "ご飯[はん]は大盛[おおも]りにしますか。",
+          "gohan wa oomori ni shimasu ka.",
+          "Would you like a large serving of rice?",
+          ""
+        ],
+        [
+          "T",
+          "一[ひと]つだけ大盛[おおも]りでお願[ねが]いします。",
+          "hitotsu dake oomori de onegai shimasu.",
+          "Just one large serving, please.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "ご注文[ちゅうもん]はお決[き]まりですか。",
+          "go-chuumon wa okimari desu ka.",
+          "Have you decided on your order?",
+          ""
+        ],
+        [
+          "おすすめは何[なん]ですか。",
+          "osusume wa nan desu ka.",
+          "What do you recommend?",
+          ""
+        ],
+        [
+          "〜を二[ふた]つお願[ねが]いします。",
+          "~ o futatsu onegai shimasu.",
+          "Two ~, please.",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 3,
+      "t": "メニューを説明[せつめい]する",
+      "en": "Explaining the Menu",
+      "goal": "Explain sets and ingredients.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "メニューをご覧[らん]ください。",
+          "menyuu o goran kudasai.",
+          "Please look at the menu.",
+          ""
+        ],
+        [
+          "T",
+          "このセットには何[なに]が付[つ]きますか。",
+          "kono setto ni wa nani ga tsukimasu ka.",
+          "What comes with this set?",
+          ""
+        ],
+        [
+          "M",
+          "ご飯[はん]と味噌汁[みそしる]とサラダが付[つ]きます。",
+          "gohan to misoshiru to sarada ga tsukimasu.",
+          "It comes with rice, miso soup, and salad.",
+          ""
+        ],
+        [
+          "T",
+          "辛[から]いですか。",
+          "karai desu ka.",
+          "Is it spicy?",
+          ""
+        ],
+        [
+          "M",
+          "少[すこ]し辛[から]いですが、辛[から]さを減[へ]らせます。",
+          "sukoshi karai desu ga, karasa o herasemasu.",
+          "It is a little spicy, but we can make it less spicy.",
+          ""
+        ],
+        [
+          "T",
+          "では、辛[から]さ少[すくな]めでお願[ねが]いします。",
+          "dewa, karasa sukuname de onegai shimasu.",
+          "Then less spicy, please.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "〜には何[なに]が付[つ]きますか。",
+          "~ ni wa nani ga tsukimasu ka.",
+          "What comes with ~?",
+          ""
+        ],
+        [
+          "少[すこ]し辛[から]いです。",
+          "sukoshi karai desu.",
+          "It is a little spicy.",
+          ""
+        ],
+        [
+          "〜少[すくな]めでお願[ねが]いします。",
+          "~ sukuname de onegai shimasu.",
+          "With less ~, please.",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 4,
+      "t": "厨房[ちゅうぼう]で準備[じゅんび]する",
+      "en": "Preparing in the Kitchen",
+      "goal": "Follow prep instructions in the kitchen.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "まず野菜[やさい]を洗[あら]ってください。",
+          "mazu yasai o aratte kudasai.",
+          "First, wash the vegetables.",
+          ""
+        ],
+        [
+          "T",
+          "はい。切[き]り方[かた]はどうしますか。",
+          "hai. kirikata wa dou shimasu ka.",
+          "Yes. How should I cut them?",
+          ""
+        ],
+        [
+          "M",
+          "玉[たま]ねぎは薄[うす]く、人参[にんじん]は小[ちい]さく切[き]ってください。",
+          "tamanegi wa usuku, ninjin wa chiisaku kitte kudasai.",
+          "Cut the onion thinly and the carrot small.",
+          ""
+        ],
+        [
+          "T",
+          "分[わ]かりました。肉[にく]はどうしますか。",
+          "wakarimashita. niku wa dou shimasu ka.",
+          "Understood. What about the meat?",
+          ""
+        ],
+        [
+          "M",
+          "肉[にく]は冷蔵庫[れいぞうこ]から出[だ]して、すぐ焼[や]いてください。",
+          "niku wa reizouko kara dashite, sugu yaite kudasai.",
+          "Take the meat from the refrigerator and grill it right away.",
+          ""
+        ],
+        [
+          "T",
+          "はい、味見[あじみ]もします。",
+          "hai, ajimi mo shimasu.",
+          "Yes, I will taste it too.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "まず〜てください。",
+          "mazu ~te kudasai.",
+          "First, please ~.",
+          ""
+        ],
+        [
+          "切[き]り方[かた]はどうしますか。",
+          "kirikata wa dou shimasu ka.",
+          "How should I cut it?",
+          ""
+        ],
+        [
+          "分[わ]かりました。",
+          "wakarimashita.",
+          "Understood.",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 5,
+      "t": "衛生[えいせい]を確認[かくにん]する",
+      "en": "Checking Hygiene",
+      "goal": "Check hygiene before starting work.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "仕事[しごと]の前[まえ]に手[て]を洗[あら]いましたか。",
+          "shigoto no mae ni te o araimashita ka.",
+          "Did you wash your hands before work?",
+          ""
+        ],
+        [
+          "T",
+          "はい、石[せっ]けんで洗[あら]って消毒[しょうどく]しました。",
+          "hai, sekken de aratte shoudoku shimashita.",
+          "Yes, I washed with soap and disinfected them.",
+          ""
+        ],
+        [
+          "M",
+          "帽子[ぼうし]とマスクも着[つ]けてください。",
+          "boushi to masuku mo tsukete kudasai.",
+          "Please wear a cap and mask too.",
+          ""
+        ],
+        [
+          "T",
+          "手袋[てぶくろ]はいつ替[か]えますか。",
+          "tebukuro wa itsu kaemasu ka.",
+          "When should I change gloves?",
+          ""
+        ],
+        [
+          "M",
+          "食品[しょくひん]が変[か]わる時[とき]と、ゴミを触[さわ]った後[あと]です。",
+          "shokuhin ga kawaru toki to, gomi o sawatta ato desu.",
+          "When the food changes and after touching trash.",
+          ""
+        ],
+        [
+          "T",
+          "分[わ]かりました。温度[おんど]も記録[きろく]します。",
+          "wakarimashita. ondo mo kiroku shimasu.",
+          "Understood. I will record the temperature too.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "手[て]を洗[あら]いましたか。",
+          "te o araimashita ka.",
+          "Did you wash your hands?",
+          ""
+        ],
+        [
+          "〜も着[つ]けてください。",
+          "~ mo tsukete kudasai.",
+          "Please wear ~ too.",
+          ""
+        ],
+        [
+          "いつ替[か]えますか。",
+          "itsu kaemasu ka.",
+          "When should I change it?",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 6,
+      "t": "料理[りょうり]を出[だ]す",
+      "en": "Serving Food",
+      "goal": "Serve dishes and check on guests.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "お待[ま]たせしました。焼[や]き魚[ざかな]のセットです。",
+          "omatase shimashita. yakizakana no setto desu.",
+          "Thank you for waiting. Here is the grilled fish set.",
+          ""
+        ],
+        [
+          "T",
+          "ありがとうございます。",
+          "arigatou gozaimasu.",
+          "Thank you.",
+          ""
+        ],
+        [
+          "M",
+          "皿[さら]が熱[あつ]いので気[き]をつけてください。",
+          "sara ga atsui node ki o tsukete kudasai.",
+          "The plate is hot, so please be careful.",
+          ""
+        ],
+        [
+          "T",
+          "お水[みず]をもう一杯[いっぱい]ください。",
+          "omizu o mou ippai kudasai.",
+          "One more glass of water, please.",
+          ""
+        ],
+        [
+          "M",
+          "はい、すぐにお持[も]ちします。",
+          "hai, sugu ni omochi shimasu.",
+          "Yes, I will bring it right away.",
+          ""
+        ],
+        [
+          "T",
+          "助[たす]かります。",
+          "tasukarimasu.",
+          "That helps, thank you.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "お待[ま]たせしました。",
+          "omatase shimashita.",
+          "Thank you for waiting.",
+          ""
+        ],
+        [
+          "熱[あつ]いので気[き]をつけてください。",
+          "atsui node ki o tsukete kudasai.",
+          "It is hot, so please be careful.",
+          ""
+        ],
+        [
+          "すぐにお持[も]ちします。",
+          "sugu ni omochi shimasu.",
+          "I will bring it right away.",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 7,
+      "t": "会計[かいけい]をする",
+      "en": "Paying the Bill",
+      "goal": "Pay by card and get a receipt.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "お会計[かいけい]は二千[にせん]円[えん]です。",
+          "okaikei wa nisen-en desu.",
+          "Your bill is 2,000 yen.",
+          ""
+        ],
+        [
+          "T",
+          "カードで払[はら]えますか。",
+          "kaado de haraemasu ka.",
+          "Can I pay by card?",
+          ""
+        ],
+        [
+          "M",
+          "はい、こちらにカードを入[い]れてください。",
+          "hai, kochira ni kaado o irete kudasai.",
+          "Yes, please insert your card here.",
+          ""
+        ],
+        [
+          "T",
+          "領収書[りょうしゅうしょ]をお願[ねが]いします。",
+          "ryoushuusho o onegai shimasu.",
+          "A receipt, please.",
+          ""
+        ],
+        [
+          "M",
+          "はい、こちらです。ありがとうございました。",
+          "hai, kochira desu. arigatou gozaimashita.",
+          "Here you are. Thank you very much.",
+          ""
+        ],
+        [
+          "T",
+          "ごちそうさまでした。",
+          "gochisousama deshita.",
+          "Thank you for the meal.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "お会計[かいけい]は〜円[えん]です。",
+          "okaikei wa ~-en desu.",
+          "Your bill is ~ yen.",
+          ""
+        ],
+        [
+          "カードで払[はら]えますか。",
+          "kaado de haraemasu ka.",
+          "Can I pay by card?",
+          ""
+        ],
+        [
+          "領収書[りょうしゅうしょ]をお願[ねが]いします。",
+          "ryoushuusho o onegai shimasu.",
+          "A receipt, please.",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 8,
+      "t": "クレームに答[こた]える",
+      "en": "Responding to a Complaint",
+      "goal": "Apologize and remake a cold dish.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "申[もう]し訳[わけ]ございません。どうしましたか。",
+          "moushiwake gozaimasen. dou shimashita ka.",
+          "I am very sorry. What happened?",
+          ""
+        ],
+        [
+          "T",
+          "スープが冷[つめ]たいです。",
+          "suupu ga tsumetai desu.",
+          "The soup is cold.",
+          ""
+        ],
+        [
+          "M",
+          "すぐに新[あたら]しい物[もの]と交換[こうかん]します。",
+          "sugu ni atarashii mono to koukan shimasu.",
+          "I will exchange it for a new one right away.",
+          ""
+        ],
+        [
+          "T",
+          "お願[ねが]いします。時間[じかん]はかかりますか。",
+          "onegai shimasu. jikan wa kakarimasu ka.",
+          "Please. Will it take long?",
+          ""
+        ],
+        [
+          "M",
+          "五分[ごふん]ほどお待[ま]ちください。店長[てんちょう]にも伝[つた]えます。",
+          "gofun hodo omachi kudasai. tenchou ni mo tsutaemasu.",
+          "Please wait about five minutes. I will tell the manager too.",
+          ""
+        ],
+        [
+          "T",
+          "分[わ]かりました。",
+          "wakarimashita.",
+          "All right.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "申[もう]し訳[わけ]ございません。",
+          "moushiwake gozaimasen.",
+          "I am very sorry.",
+          ""
+        ],
+        [
+          "新[あたら]しい物[もの]と交換[こうかん]します。",
+          "atarashii mono to koukan shimasu.",
+          "I will exchange it for a new one.",
+          ""
+        ],
+        [
+          "少々[しょうしょう]お待[ま]ちください。",
+          "shoushou omachi kudasai.",
+          "Please wait a moment.",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 9,
+      "t": "アレルギーを聞[き]く",
+      "en": "Asking About Allergies",
+      "goal": "Confirm allergies and ingredients.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "アレルギーはありますか。",
+          "arerugii wa arimasu ka.",
+          "Do you have any allergies?",
+          ""
+        ],
+        [
+          "T",
+          "卵[たまご]と牛乳[ぎゅうにゅう]がだめです。",
+          "tamago to gyuunyuu ga dame desu.",
+          "I cannot have egg or milk.",
+          ""
+        ],
+        [
+          "M",
+          "この料理[りょうり]には卵[たまご]が入[はい]っています。",
+          "kono ryouri ni wa tamago ga haitte imasu.",
+          "This dish contains egg.",
+          ""
+        ],
+        [
+          "T",
+          "卵[たまご]なしで作[つく]れますか。",
+          "tamago nashi de tsukuremasu ka.",
+          "Can you make it without egg?",
+          ""
+        ],
+        [
+          "M",
+          "厨房[ちゅうぼう]に確認[かくにん]します。成分[せいぶん]表[ひょう]もお見[み]せします。",
+          "chuubou ni kakunin shimasu. seibunhyou mo omise shimasu.",
+          "I will check with the kitchen and show you the ingredient list.",
+          ""
+        ],
+        [
+          "T",
+          "ありがとうございます。",
+          "arigatou gozaimasu.",
+          "Thank you.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "アレルギーはありますか。",
+          "arerugii wa arimasu ka.",
+          "Do you have any allergies?",
+          ""
+        ],
+        [
+          "〜が入[はい]っています。",
+          "~ ga haitte imasu.",
+          "It contains ~.",
+          ""
+        ],
+        [
+          "〜なしで作[つく]れますか。",
+          "~ nashi de tsukuremasu ka.",
+          "Can you make it without ~?",
+          ""
+        ]
+      ]
+    },
+    {
+      "n": 10,
+      "t": "閉店[へいてん]の準備[じゅんび]",
+      "en": "Closing the Shop",
+      "goal": "Clean and lock up after closing.",
+      "bn": "",
+      "gbn": "",
+      "l": [
+        [
+          "M",
+          "閉店[へいてん]の時間[じかん]です。テーブルを拭[ふ]いてください。",
+          "heiten no jikan desu. teeburu o fuite kudasai.",
+          "It is closing time. Please wipe the tables.",
+          ""
+        ],
+        [
+          "T",
+          "はい。椅子[いす]も並[なら]べます。",
+          "hai. isu mo narabemasu.",
+          "Yes. I will line up the chairs too.",
+          ""
+        ],
+        [
+          "M",
+          "床[ゆか]が濡[ぬ]れていないか確認[かくにん]してください。",
+          "yuka ga nurete inai ka kakunin shite kudasai.",
+          "Check whether the floor is wet.",
+          ""
+        ],
+        [
+          "T",
+          "大丈夫[だいじょうぶ]です。ゴミも出[だ]しました。",
+          "daijoubu desu. gomi mo dashimashita.",
+          "It is fine. I took out the trash too.",
+          ""
+        ],
+        [
+          "M",
+          "ガスと電気[でんき]を点検[てんけん]して、鍵[かぎ]をかけましょう。",
+          "gasu to denki o tenken shite, kagi o kakemashou.",
+          "Let us inspect the gas and lights and lock up.",
+          ""
+        ],
+        [
+          "T",
+          "はい、お疲[つか]れさまでした。",
+          "hai, otsukaresama deshita.",
+          "Yes. Thank you for your hard work today.",
+          ""
+        ]
+      ],
+      "k": [
+        [
+          "閉店[へいてん]の時間[じかん]です。",
+          "heiten no jikan desu.",
+          "It is closing time.",
+          ""
+        ],
+        [
+          "〜を拭[ふ]いてください。",
+          "~ o fuite kudasai.",
+          "Please wipe ~.",
+          ""
+        ],
+        [
+          "鍵[かぎ]をかけましょう。",
+          "kagi o kakemashou.",
+          "Let us lock up.",
+          ""
+        ]
+      ]
+    }
+  ]
+}
