@@ -1380,7 +1380,7 @@ function printProfile(name,data,photo){data=data||{};const w=window.open('','_bl
 async function orgSuite(anchor,owner,members){
  if(!anchor||!anchor.parentNode)return;members=members||[];
  const mk=id=>{const d=document.createElement('div');d.className='card';d.id=id;return d};
- const cards=[];if(owner)cards.push(mk('okpi'),mk('oprogress'));cards.push(mk('owk'),mk('osh'),mk('oleave'),mk('opay'),mk('osos'),mk('oann2'),mk('oeval'),mk('odc'),mk('oprofile'));if(owner&&!(ME&&ME.org_id))cards.push(mk('oprofiles'),mk('ocsv2'));cards.push(mk('oroles'));
+ const cards=[];if(owner)cards.push(mk('okpi'),mk('oreport'),mk('oprogress'));cards.push(mk('owk'),mk('osh'),mk('oatt'),mk('oleave'),mk('opay'),mk('osal'),mk('oreq'),mk('osos'),mk('oann2'),mk('oeval'),mk('odc'),mk('orec'),mk('oprofile'),mk('oprint'));if(owner&&!(ME&&ME.org_id))cards.push(mk('oprofiles'),mk('ocsv2'));cards.push(mk('oroles'));
  let ref=anchor;for(const c of cards){ref.after(c);ref=c}
  const tabs=()=>{if(owner)orgTabs()};
  const dp=v=>{if(v==null||v==='')return null;if(typeof v==='number')return new Date(v);const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);const d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date(v);return isNaN(d)?null:d};
@@ -1575,7 +1575,478 @@ async function orgSuite(anchor,owner,members){
    [A('সিট ও পেমেন্ট','Seats & billing'),'✅','❌','❌'],
    [A('সদস্য যোগ/সরানো, ভূমিকা','Add/remove members, roles'),'✅','❌','❌']].map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div><p class="mut">${esc(A('সদস্য তালিকা থেকে শিক্ষক/ম্যানেজার বানানো যায়।','Make a teacher/manager from the members list.'))}</p>`;tabs()};
 
- await Promise.allSettled([owner?rKpi():Promise.resolve(),owner?rProgress():Promise.resolve(),rWork(),rShift(),rLeave(),rPay(),rSos(),rAnn(),rEval(),rDocs(),rProfile(),owner&&!(ME&&ME.org_id)?rProfiles():Promise.resolve(),owner&&!(ME&&ME.org_id)?rCsv():Promise.resolve(),Promise.resolve(rRoles())]);tabs()}
+ /* ---- phase 3: attendance / salary / Japan records / monthly report ---- */
+ const qs=o=>{const p=new URLSearchParams();Object.entries(o||{}).forEach(([k,v])=>{if(v!==''&&v!=null)p.set(k,v)});const s=p.toString();return s?'?'+s:''};
+ const hm=m=>{m=Math.max(0,Math.round(+m||0));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+ const tmOf=v=>{if(v==null||v==='')return '—';if(typeof v==='number')return new Date(v).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+  const s=String(v),m=s.match(/(\d{1,2}):(\d{2})/);if(/^\d{1,2}:\d{2}/.test(s)&&m)return m[1].padStart(2,'0')+':'+m[2];
+  const d=new Date(s);return isNaN(d)?s:d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false})};
+ const myOpts=()=>`<option value="">👤 ${esc(A('আমি নিজে','Myself'))}</option>${members.map(u=>`<option value="${esc(u.id)}">${esc(u.name||u.login||u.id)}${u.login?' ('+esc(u.login)+')':''}</option>`).join('')}`;
+ const empName=id=>{const u=members.find(x=>String(x.id)===String(id));return u?(u.name||u.login||String(id)):((ME&&ME.name)||A('আমি','Me'))};
+ const dlCsv=(name,rows)=>{const csv=rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ const printCfg=()=>{try{return Object.assign({paper:'A4',orient:'portrait',margin:'normal'},JSON.parse(localStorage.getItem('ng_print')||'{}'))}catch(e){return{paper:'A4',orient:'portrait',margin:'normal'}}};
+ const pageCss=()=>{const c=printCfg(),m=c.margin==='narrow'?'8mm':c.margin==='wide'?'22mm':'14mm';
+  return `@page{size:${c.paper} ${c.orient};margin:${m}}`};
+ const orgName=()=>{const e=document.querySelector('#ob .hero .big');return e?e.textContent.trim():''};
+ const printDoc=(title,inner)=>{const w=window.open('','_blank');if(!w){toast('⚠️ '+A('পপআপ বন্ধ আছে — অনুমতি দিয়ে আবার চেষ্টা করুন','Popup blocked — please allow popups and retry'));return}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${pageCss()}body{font-family:'Hiragino Sans','Noto Sans JP',sans-serif;color:#111;margin:0}header{border-bottom:3px solid #1C2E5E;padding-bottom:10px;margin-bottom:12px}.brand{font-size:20px;font-weight:900;color:#1C2E5E}h1{font-size:20px;margin:4px 0}h1 small{font-size:13px;color:#555}h2{font-size:15px;background:#EEF2FB;padding:6px 10px;margin:16px 0 0;border-left:5px solid #1C2E5E}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #bbb;padding:7px 10px;font-size:13.5px;text-align:left}th{background:#f7f8fc;font-weight:700}.r{text-align:right}.tot td{font-weight:900;background:#EEF2FB}.net{font-size:20px;font-weight:900}.mut{color:#666;font-size:12px}footer{margin-top:16px;font-size:11.5px;color:#666;display:flex;justify-content:space-between;gap:12px}.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.kpi div{border:1px solid #ccc;border-radius:10px;padding:10px}.kpi b{font-size:19px;display:block}.kpi span{color:#555;font-size:12.5px}.sect .card{border:none;box-shadow:none;padding:0}.sect .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}.sect .grow{flex:1;min-width:120px}.sect .chip{border:1px solid #999;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}.sect .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.sect .stat div{border:1px solid #ccc;border-radius:10px;padding:10px}.sect .stat b{font-size:18px;display:block}.sect .mut{color:#666;font-size:12.5px}.sect label{font-size:12.5px;color:#555;font-weight:700;display:block}.sect h2{font-size:17px}.sect h3{font-size:14px;margin:14px 0 4px}.sect summary{font-weight:800}button,.noprint{display:none!important}</style></head><body><header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div class="brand">ManabiFly${orgName()?' · '+esc(orgName()):''}</div><div class="mut">${new Date().toLocaleDateString('ja-JP')}</div></div>${inner.head||''}</header>${inner.body||''}<footer><span>${esc(inner.foot||'')}</span><span>${new Date().toLocaleDateString('ja-JP')}</span></footer></body></html>`);
+  w.document.close();w.focus();setTimeout(()=>{try{w.print()}catch(e){}},350)};
+ const salDisc=()=>A('⚠️ এটি একটি আনুমানিক হিসাব। কর ও বীমার (স্বাস্থ্য・পেনশন・কর্মসংস্থান) আসল হার অফিসিয়াল নিয়ম অনুযায়ী যাচাই করুন।','⚠️ This is an estimate. Please verify tax and insurance (health / pension / employment) rates against the official rules.');
+
+ /* ---- 🕐 attendance clock 出勤・退勤 ---- */
+ const headAtt=`<h2>🕐 ${esc(A('উপস্থিতি','Attendance'))} <small class="mut">出勤・退勤</small></h2>`;
+ let attMonth=monthS(),attUser='',attRows=[],attSum=null,attOwner=false,attToday=null,attStatus='';
+ const attStatusText=()=>{if(attStatus)return attStatus;const r=attToday;
+  if(!r||!r.clock_in)return '⚪ '+A('আজ এখনো কাজে যোগ দেননি','Not clocked in yet today')+' · 未出勤';
+  if(r.clock_out)return '✅ '+A('আজকের কাজ শেষ','Finished for today')+' · 退勤 '+tmOf(r.clock_out);
+  return '🟢 '+A('কাজ চলছে','Working now')+' · 出勤 '+tmOf(r.clock_in)};
+ const rAtt=async()=>{const box=document.getElementById('oatt');if(!box)return;
+  box.innerHTML=headAtt+`<div class="banner b" style="white-space:normal"><span id="att-status">${esc(attStatusText())}</span></div>
+  <div class="row"><input id="att-place" class="grow" placeholder="📍 ${esc(A('জায়গা (যেমন: কারখানা)','Place (e.g. factory)'))} 場所"><input id="att-note" class="grow" placeholder="💬 ${esc(A('নোট (ঐচ্ছিক)','Note (optional)'))} メモ"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+   <button class="b-p" data-clock="in" style="min-height:64px;font-size:19px;font-weight:900">🟢 出勤<br><small style="font-size:13px">${esc(A('কাজ শুরু','Clock in'))}</small></button>
+   <button class="b-d" data-clock="out" style="min-height:64px;font-size:19px;font-weight:900">🔴 退勤<br><small style="font-size:13px">${esc(A('কাজ শেষ','Clock out'))}</small></button>
+   <button data-clock="break_start" style="min-height:56px;font-size:17px;font-weight:800">☕ 休憩開始<br><small style="font-size:13px">${esc(A('বিরতি শুরু','Break start'))}</small></button>
+   <button data-clock="break_end" style="min-height:56px;font-size:17px;font-weight:800">▶ 休憩終了<br><small style="font-size:13px">${esc(A('বিরতি শেষ','Break end'))}</small></button>
+  </div>
+  <div class="row"><div class="grow"><label>📅 ${esc(A('মাস','Month'))} 月</label><input type="month" id="att-month" value="${esc(attMonth)}"></div>
+  ${owner&&members.length?`<div class="grow"><label>👤 ${esc(A('কর্মী','Employee'))} 従業員</label><select id="att-emp">${myOpts()}</select></div>`:''}
+  <div class="grow"><label>&nbsp;</label><button class="w100" id="att-print">🖨️ ${esc(A('উপস্থিতি শিট ছাপুন','Print attendance sheet'))} 出勤簿</button></div></div>
+  <div class="row" style="margin-top:12px">
+   <button class="grow sm" data-attview="table">📋 ${esc(A('তালিকা','Table'))} 一覧</button>
+   <button class="grow sm" data-attview="cal">📆 ${esc(A('ক্যালেন্ডার','Calendar'))} カレンダー</button>
+   <button class="grow sm" data-attview="team">👥 ${esc(A('সবারটা','Team'))} 全員</button></div>
+  <div id="att-list">${loadP}</div><div id="att-cal"></div>
+  ${owner?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;padding:8px 0">⏰ ${esc(A('নির্ধারিত কাজের সময় (ম্যানেজার)','Scheduled work time (manager)'))} 勤務時間設定</summary>
+   <div class="row">${members.length?`<div class="grow"><label>👤 ${esc(A('কর্মী','Employee'))}</label><select id="ws-emp">${myOpts()}</select></div>`:''}
+   <div class="grow"><label>出勤 ${esc(A('শুরু','Start'))}</label><input type="time" id="ws-start" value="08:00"></div>
+   <div class="grow"><label>退勤 ${esc(A('শেষ','End'))}</label><input type="time" id="ws-end" value="17:00"></div>
+   <div class="grow"><label>☕ ${esc(A('বিরতি (মিনিট)','Break (min)'))} 休憩</label><input type="number" id="ws-break" value="60" min="0"></div></div>
+   <label>${esc(A('কাজের দিন','Workdays'))} 勤務曜日</label>
+   <div class="row" style="flex-wrap:wrap">${['日','月','火','水','木','金','土'].map((d,i)=>`<label style="display:inline-flex;align-items:center;gap:5px;margin:4px 8px 4px 0;font-weight:800"><input type="checkbox" data-wsd="${i}" style="width:auto" ${i>0&&i<6?'checked':''}>${d}</label>`).join('')}</div>
+   <button class="b-p w100" id="ws-save" style="margin-top:8px">💾 ${esc(A('সময় সেভ করুন','Save schedule'))} 保存</button>
+   <div class="mut" id="ws-note"></div></details>`:''}`;
+  const $=id=>box.querySelector('#'+id);
+  const loadToday=async()=>{try{const j=await api('/org/attendance'+qs({month:monthS()}));
+    attToday=(j.rows||[]).find(r=>String(r.date).slice(0,10)===todayS())||null;
+    const el=$('att-status');if(el)el.textContent=attStatusText()}catch(e){}};
+  const load=async()=>{const list=$('att-list');if(!list)return;list.innerHTML=loadP;
+   let j;try{j=await api('/org/attendance'+qs({month:attMonth,user_id:attUser}))}
+   catch(e){list.innerHTML=fail(e);tabs();return}
+   attRows=j.rows||[];attSum=j.summary||null;attOwner=!!j.owner||owner;
+   const s=attSum||{};
+   const rows=attRows.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+   list.innerHTML=`<div class="stat" style="margin-top:12px">
+     <div><b>📅 ${+s.days||rows.length}</b><span>${esc(A('কাজের দিন','Work days'))} 出勤日数</span></div>
+     <div><b>🕐 ${hm(s.total_min)}</b><span>${esc(A('মোট সময়','Total hours'))} 総時間</span></div>
+     <div><b>⏰ ${hm(s.overtime_min)}</b><span>${esc(A('ওভারটাইম','Overtime'))} 残業</span></div>
+     <div><b${+s.late_days?' style="color:var(--red)"':''}>🐢 ${+s.late_days||0}</b><span>${esc(A('দেরি করা দিন','Late days'))} 遅刻</span></div></div>
+    ${rows.length?`<div style="overflow-x:auto;margin-top:10px"><table class="tb" style="min-width:560px"><tr><th>📅 ${esc(A('তারিখ','Date'))}</th><th>出勤</th><th>退勤</th><th>☕ ${esc(A('বিরতি','Break'))}</th><th>🕐 ${esc(A('সময়','Hours'))}</th><th>⏰ ${esc(A('ওভারটাইম','OT'))}</th><th></th>${attOwner?'<th></th>':''}</tr>
+     ${rows.map(r=>`<tr><td><b>${esc(fd(r.date))}</b>${attUser===''&&r.name?`<br><span class="mut">${esc(r.name)}</span>`:''}${r.place?`<br><span class="mut">📍 ${esc(r.place)}</span>`:''}${r.note?`<br><span class="mut">💬 ${esc(r.note)}</span>`:''}</td>
+      <td>${esc(tmOf(r.clock_in))}</td><td>${esc(tmOf(r.clock_out))}</td><td>${+r.break_min||0}${esc(A('মি.','m'))}</td>
+      <td><b>${hm(r.work_min)}</b></td><td>${+r.overtime_min?hm(r.overtime_min):'—'}</td>
+      <td>${r.late?`<span class="chip red">🐢 ${esc(A('দেরি','Late'))} 遅刻</span>`:''}</td>
+      ${attOwner?`<td><button class="sm" data-atted="${esc(r.id)}">✏️</button></td>`:''}</tr>`).join('')}</table></div>`
+    :`<p class="mut" style="margin-top:10px">${esc(A('এই মাসে কোনো উপস্থিতি নেই','No attendance this month'))}</p>`}`;
+   list.querySelectorAll('[data-atted]').forEach(b=>b.onclick=async()=>{const r=attRows.find(x=>String(x.id)===b.dataset.atted);if(!r)return;
+    const ci=prompt(A('出勤 সময় (HH:MM)','Clock-in time (HH:MM)'),tmOf(r.clock_in)==='—'?'':tmOf(r.clock_in));if(ci==null)return;
+    const co=prompt(A('退勤 সময় (HH:MM)','Clock-out time (HH:MM)'),tmOf(r.clock_out)==='—'?'':tmOf(r.clock_out));if(co==null)return;
+    const br=prompt(A('বিরতি (মিনিট)','Break (minutes)'),String(+r.break_min||0));if(br==null)return;
+    const nt=prompt(A('নোট','Note'),r.note||'');if(nt==null)return;
+    try{await api('/org/attendance/'+encodeURIComponent(r.id),{method:'PATCH',body:{clock_in:ci.trim(),clock_out:co.trim(),break_min:+br||0,note:nt.trim()}});
+     toast('✏️ ✓');attStatus='';load();loadToday()}catch(e){toast(errMsg(e))}});
+   drawCal();tabs()};
+  box.querySelectorAll('[data-clock]').forEach(b=>b.onclick=async()=>{const act=b.dataset.clock;
+   box.querySelectorAll('[data-clock]').forEach(x=>x.disabled=true);
+   try{const j=await api('/org/attendance/clock',{method:'POST',body:{action:act,note:$('att-note').value.trim(),place:$('att-place').value.trim()}});
+    const lab={in:'🟢 出勤 ✓',out:'🔴 退勤 ✓',break_start:'☕ 休憩開始 ✓',break_end:'▶ 休憩終了 ✓'}[act]||'✓';
+    toast(lab);
+    attStatus=act==='in'?'🟢 '+A('কাজ চলছে','Working now')+' · 出勤 '+tmOf((j.record||{}).clock_in||Date.now())
+     :act==='break_start'?'☕ '+A('বিরতিতে আছেন','On break')+' · 休憩中'
+     :act==='break_end'?'🟢 '+A('কাজ চলছে','Working now')+' · 勤務中'
+     :'✅ '+A('আজকের কাজ শেষ','Finished for today')+' · 退勤 '+tmOf((j.record||{}).clock_out||Date.now());
+    if(j.status&&typeof j.status==='string')attStatus+=' ('+j.status+')';
+    const el=$('att-status');if(el)el.textContent=attStatusText();
+    load();loadToday();
+   }catch(e){toast(errMsg(e))}
+   box.querySelectorAll('[data-clock]').forEach(x=>x.disabled=false)});
+  $('att-month').onchange=e=>{attMonth=e.target.value||monthS();load()};
+  const ae=$('att-emp');if(ae){ae.value=attUser;ae.onchange=()=>{attUser=ae.value;load()}}
+  $('att-print').onclick=()=>{const s=attSum||{};const rows=attRows.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+   printDoc('出勤簿 '+attMonth,{head:`<h1>出勤簿 <small>${esc(A('উপস্থিতি শিট','Attendance sheet'))}</small></h1><div><b>${esc(empName(attUser))}</b> · ${esc(attMonth)}</div>`,
+    body:`<table><tr><th>日付 ${esc(A('তারিখ','Date'))}</th><th>出勤</th><th>退勤</th><th>休憩（分）</th><th>勤務時間</th><th>残業</th><th>遅刻</th><th>メモ</th></tr>
+     ${rows.map(r=>`<tr><td>${esc(String(r.date).slice(0,10))}</td><td>${esc(tmOf(r.clock_in))}</td><td>${esc(tmOf(r.clock_out))}</td><td class="r">${+r.break_min||0}</td><td class="r">${hm(r.work_min)}</td><td class="r">${+r.overtime_min?hm(r.overtime_min):'—'}</td><td>${r.late?'遅刻':''}</td><td>${esc([r.place,r.note].filter(Boolean).join(' / '))}</td></tr>`).join('')||'<tr><td colspan="8">—</td></tr>'}
+     <tr class="tot"><td>${esc(A('মোট','Total'))} 合計</td><td colspan="3">${+s.days||rows.length} ${esc(A('দিন','days'))}</td><td class="r">${hm(s.total_min)}</td><td class="r">${hm(s.overtime_min)}</td><td>${+s.late_days||0}</td><td></td></tr></table>`,
+    foot:A('ManabiFly উপস্থিতি শিট','ManabiFly attendance sheet')})};
+  let attView='table',attTeam=null,attTeamMonth='';
+  const attBadges=r=>`${r.late?`<span class="chip red" style="font-size:10.5px;padding:1px 6px">遅刻</span> `:''}${r.early?`<span class="chip gold" style="font-size:10.5px;padding:1px 6px">早退</span> `:''}${r.absent?`<span class="chip red" style="font-size:10.5px;padding:1px 6px">欠勤</span> `:''}${r.half?`<span class="chip blue" style="font-size:10.5px;padding:1px 6px">半休</span>`:''}`;
+  const drawCal=async()=>{const el=$('att-cal');if(!el)return;
+   box.querySelectorAll('[data-attview]').forEach(b=>b.classList.toggle('b-p',b.dataset.attview===attView));
+   const list=$('att-list');if(list)list.style.display=attView==='table'?'':'none';
+   if(attView==='table'){el.innerHTML='';return}
+   if(attView==='team'){
+    if(attTeamMonth!==attMonth){el.innerHTML=loadP;
+     try{const j=await api('/org/attendance'+qs({month:attMonth}));attTeam=j.rows||[]}catch(e){el.innerHTML=fail(e);attTeam=[]}
+     attTeamMonth=attMonth}
+    const byDate={};(attTeam||[]).forEach(r=>{const d=String(r.date).slice(0,10);(byDate[d]=byDate[d]||[]).push(r)});
+    const dates=Object.keys(byDate).sort();
+    el.innerHTML=dates.length?dates.map(d=>`<div style="border-bottom:1px solid var(--line);padding:9px 0"><b>📅 ${esc(fd(d))}</b>
+      ${byDate[d].map(r=>`<div class="row" style="align-items:center;padding:4px 0;margin-top:0"><span class="grow">👤 ${esc(r.name||'—')}</span><span class="chip">🕐 ${esc(tmOf(r.clock_in))}–${esc(tmOf(r.clock_out))}</span>${attBadges(r)}</div>`).join('')}</div>`).join('')
+     :`<p class="mut" style="margin-top:10px">${esc(A('এই মাসে সবার কোনো উপস্থিতি নেই','No team attendance this month'))}</p>`;
+    return}
+   const [y,mo]=attMonth.split('-').map(Number);if(!y||!mo){el.innerHTML='';return}
+   const first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate(),byDate={};
+   attRows.forEach(r=>{const d=String(r.date).slice(0,10);if(!byDate[d])byDate[d]=r});
+   let cells='';for(let i=0;i<first.getDay();i++)cells+='<div></div>';
+   for(let d=1;d<=days;d++){const ds=attMonth+'-'+String(d).padStart(2,'0'),r=byDate[ds],wd=new Date(y,mo-1,d).getDay();
+    cells+=`<div style="border:1px solid var(--line);border-radius:10px;padding:5px;min-height:64px;min-width:0;overflow:hidden;${ds===todayS()?'background:var(--grS);border-color:var(--ac)':''}">
+     <b style="font-size:13px;${wd===0?'color:var(--red)':wd===6?'color:var(--blue)':''}">${d}</b>
+     ${r?`<div style="font-size:11px;line-height:1.5">🕐 ${esc(tmOf(r.clock_in))}<br>– ${esc(tmOf(r.clock_out))}${r.work_min?`<br><b>${hm(r.work_min)}</b>`:''}</div><div>${attBadges(r)}</div>`:''}</div>`}
+   el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;text-align:center">
+     ${['日','月','火','水','木','金','土'].map((d,i)=>`<b style="font-size:12.5px;${i===0?'color:var(--red)':i===6?'color:var(--blue)':''}">${d}</b>`).join('')}${cells}</div>
+    <p class="mut" style="margin-top:8px">🐢 遅刻 ${esc(A('দেরি','Late'))} · 早退 ${esc(A('আগে যাওয়া','Left early'))} · 欠勤 ${esc(A('অনুপস্থিত','Absent'))} · 半休 ${esc(A('অর্ধদিন','Half day'))}</p>`};
+  box.querySelectorAll('[data-attview]').forEach(b=>b.onclick=()=>{attView=b.dataset.attview;drawCal()});
+  if(owner){const wsUid=()=>{const e=$('ws-emp');return (e&&e.value)||(ME&&ME.id)||''};
+   const toMin=v=>{const p=String(v||'').split(':');return p.length===2?+p[0]*60+ +p[1]:null};
+   const toTm=m=>m==null?'':String(Math.floor(+m/60)%24).padStart(2,'0')+':'+String(+m%60).padStart(2,'0');
+   const loadWs=async()=>{try{const j=await api('/org/work-schedule'+qs({user_id:wsUid()}));const sc=j.schedule||j;
+     if(sc&&sc.start_min!=null){$('ws-start').value=toTm(sc.start_min);$('ws-end').value=toTm(sc.end_min);
+      $('ws-break').value=sc.break_min==null?60:sc.break_min;
+      const wd=Array.isArray(sc.workdays)?sc.workdays.map(Number):[1,2,3,4,5];
+      box.querySelectorAll('[data-wsd]').forEach(c=>c.checked=wd.includes(+c.dataset.wsd));
+      $('ws-note').textContent='⏰ '+toTm(sc.start_min)+'–'+toTm(sc.end_min)}
+     else $('ws-note').textContent=A('এখনো সময় ঠিক করা হয়নি','No schedule set yet')}
+    catch(e){const n=$('ws-note');if(n)n.textContent='⚠️ '+errMsg(e)}};
+   const we=$('ws-emp');if(we)we.onchange=loadWs;
+   const wsv=$('ws-save');if(wsv)wsv.onclick=async()=>{const sm=toMin($('ws-start').value),em=toMin($('ws-end').value);
+    if(sm==null||em==null||em<=sm){toast('🕐 '+A('শুরু ও শেষের সময় ঠিক করুন','Set a valid start and end time'));return}
+    const workdays=[...box.querySelectorAll('[data-wsd]')].filter(c=>c.checked).map(c=>+c.dataset.wsd);
+    try{await api('/org/work-schedule',{method:'PUT',body:{user_id:wsUid(),start_min:sm,end_min:em,break_min:+$('ws-break').value||0,workdays}});
+     toast('⏰ ✓ '+A('কাজের সময় সেভ হয়েছে','Schedule saved'));loadWs()}catch(e){toast(errMsg(e))}};
+   loadWs()}
+  load();loadToday();tabs()};
+
+ /* ---- 💴 monthly salary sheet 給与明細 ---- */
+ const headSal=`<h2>💴 ${esc(A('মাসিক বেতনের হিসাব','Monthly salary sheet'))} <small class="mut">給与明細</small></h2>`;
+ let salMonth=monthS(),salUser='',salData=null,salAdj=[],salYear=new Date().getFullYear(),salYearData=null;
+ const SETF=[['hourly_wage','時給',A('ঘণ্টা প্রতি মজুরি (¥)','Hourly wage (¥)')],['monthly_base','月給・基本給',A('মাসিক মূল বেতন (¥)','Monthly base (¥)')],
+  ['overtime_mult','残業倍率',A('ওভারটাইম গুণ (যেমন 1.25)','Overtime multiplier (e.g. 1.25)')],['night_mult','深夜倍率',A('রাতের গুণ (যেমন 1.25)','Night multiplier (e.g. 1.25)')],
+  ['holiday_mult','休日倍率',A('ছুটির দিনের গুণ (যেমন 1.35)','Holiday multiplier (e.g. 1.35)')],['transport','交通費',A('যাতায়াত ভাতা (¥)','Transport allowance (¥)')],
+  ['dorm_fee','寮費',A('ডরমিটরি ফি কাটা (¥)','Dorm fee deduction (¥)')],['other_allow','その他手当',A('অন্যান্য ভাতা (¥)','Other allowance (¥)')],
+  ['other_deduct','その他控除',A('অন্যান্য কাটা (¥)','Other deduction (¥)')],['health_pct','健康保険 %',A('স্বাস্থ্য বীমা %','Health insurance %')],
+  ['pension_pct','厚生年金 %',A('পেনশন %','Pension %')],['employment_pct','雇用保険 %',A('কর্মসংস্থান বীমা %','Employment insurance %')],
+  ['tax_pct','所得税 %',A('আয়কর %','Income tax %')]];
+ const salLinesHTML=d=>`<table class="tb" style="margin-top:10px"><tr><th>${esc(A('বিবরণ','Item'))} 項目</th><th style="text-align:right">${esc(A('টাকা','Amount'))} 金額</th></tr>
+  ${(d.lines||[]).map(l=>`<tr><td>${esc(l.label||'—')}${l.formula||l.note?`<br><span class="mut" style="font-size:12px">🧮 ${esc(l.formula||l.note)}</span>`:''}</td><td style="text-align:right;${+l.amount<0?'color:var(--red);font-weight:800':''}">${yen(l.amount)}</td></tr>`).join('')||'<tr><td colspan="2" class="mut">—</td></tr>'}
+  <tr><td><b>${esc(A('মোট আয়','Gross'))} 総支給額</b></td><td style="text-align:right"><b>${yen(d.gross)}</b></td></tr>
+  <tr><td><b>${esc(A('মোট কাটা','Deductions'))} 控除合計</b></td><td style="text-align:right;color:var(--red)"><b>−${yen(Math.abs(+d.deductions||0))}</b></td></tr>
+  <tr><td><b style="font-size:17px">${esc(A('হাতে পাবেন','Net pay'))} 差引支給額</b></td><td style="text-align:right"><b style="font-size:19px">${yen(d.net)}</b></td></tr></table>`;
+ const rSal=async()=>{const box=document.getElementById('osal');if(!box)return;
+  box.innerHTML=headSal+`<div class="row"><div class="grow"><label>📅 ${esc(A('মাস','Month'))} 月</label><input type="month" id="sal-month" value="${esc(salMonth)}"></div>
+   ${owner&&members.length?`<div class="grow"><label>👤 ${esc(A('কর্মী','Employee'))} 従業員</label><select id="sal-emp">${myOpts()}</select></div>`:''}</div>
+   ${owner?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;padding:8px 0">⚙️ ${esc(A('বেতনের সেটিংস (ম্যানেজার)','Salary settings (manager)'))} 給与設定</summary>
+    <div id="sal-set">${loadP}</div></details>`:''}
+   <div id="sal-body">${loadP}</div>
+   ${owner?`<div class="row" style="margin-top:12px"><input id="sal-adj-label" class="grow" placeholder="✏️ ${esc(A('সমন্বয়ের নাম (যেমন: বোনাস)','Adjustment label (e.g. Bonus)'))} 調整">
+    <input id="sal-adj-amt" class="grow" type="number" inputmode="numeric" placeholder="¥ ${esc(A('টাকা (+/−)','Amount (+/−)'))}">
+    <button id="sal-adj-add">➕ ${esc(A('যোগ','Add'))}</button></div><div id="sal-adj-list"></div>
+    <button class="b-p w100" id="sal-final" style="margin-top:10px;min-height:52px;font-weight:900">✅ ${esc(A('বেতন চূড়ান্ত করুন','Finalize salary'))} 確定</button>`:''}
+   <div class="row" style="margin-top:10px"><button class="grow" id="sal-print">🖨️ ${esc(A('給与明細 ছাপুন (A4)','Print payslip (A4)'))}</button></div>
+   <h3 style="margin:16px 0 4px">📆 ${esc(A('বাৎসরিক সারসংক্ষেপ','Yearly summary'))} 年間給与</h3>
+   <div class="row"><div class="grow"><label>${esc(A('বছর','Year'))} 年</label><input type="number" id="sal-year" value="${salYear}" min="2000" max="2100"></div>
+    <div class="grow"><label>&nbsp;</label><button class="w100" id="sal-year-go">📆 ${esc(A('দেখুন','Show year'))}</button></div>
+    <div class="grow"><label>&nbsp;</label><button class="w100" id="sal-year-print">🖨️ ${esc(A('বছর ছাপুন','Print year'))}</button></div></div>
+   <div id="sal-year-body"></div>
+   ${owner?`<h3 style="margin:16px 0 4px">📥 CSV</h3><div class="row">
+    <button class="grow" id="sal-csv-all">⬇️ ${esc(A('সব কর্মীর বেতন CSV','Payroll CSV (all employees)'))}</button>
+    <button class="grow" id="sal-csv-bank">🏦 ${esc(A('ব্যাংক ট্রান্সফার তালিকা CSV','Bank transfer list CSV'))}</button></div>
+    <div class="row"><button class="b-g grow" id="sal-monthend" style="min-height:52px;font-weight:900">📦 ${esc(A('মাস-শেষ এক্সপোর্ট (উপস্থিতি + বেতন CSV ও সব ছাপুন)','Month-end export (attendance + salary CSV & print all)'))} 月末出力</button></div>`:''}
+   <p class="mut" style="margin-top:12px">${esc(salDisc())}</p>`;
+  const $=id=>box.querySelector('#'+id);
+  const drawAdj=()=>{const el=$('sal-adj-list');if(!el)return;
+   el.innerHTML=salAdj.length?salAdj.map((a,i)=>`<div class="row" style="align-items:center;border-bottom:1px solid var(--line);padding:8px 0"><span class="grow">✏️ ${esc(a.label)}</span><b style="${a.amount<0?'color:var(--red)':''}">${yen(a.amount)}</b><button class="sm b-r" data-adjd="${i}">✕</button></div>`).join(''):'';
+   el.querySelectorAll('[data-adjd]').forEach(b=>b.onclick=()=>{salAdj.splice(+b.dataset.adjd,1);drawAdj()})};
+  const loadSettings=async()=>{const el=$('sal-set');if(!el)return;el.innerHTML=loadP;
+   let st={};try{const j=await api('/org/salary-settings'+qs({user_id:salUser}));st=j.settings||{}}catch(e){el.innerHTML=fail(e);return}
+   el.innerHTML=`<div class="row"><div class="grow"><label>${esc(A('ধরন','Mode'))} 形態</label><select id="set-mode">
+     <option value="hourly" ${st.mode!=='monthly'?'selected':''}>時給 ${esc(A('ঘণ্টা হিসাব','Hourly'))}</option>
+     <option value="monthly" ${st.mode==='monthly'?'selected':''}>月給 ${esc(A('মাসিক','Monthly'))}</option></select></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px">
+    ${SETF.map(f=>`<div><label>${esc(f[1])} · ${esc(f[2])}</label><input type="number" inputmode="decimal" step="any" id="set-${f[0]}" value="${st[f[0]]==null?'':esc(st[f[0]])}" placeholder="${f[0].endsWith('_mult')?(f[0]==='holiday_mult'?'1.35':'1.25'):'0'}"></div>`).join('')}
+    </div><button class="b-p w100" id="set-save" style="margin-top:12px">💾 ${esc(A('সেটিংস সেভ করুন','Save settings'))} 保存</button>`;
+   $('set-save').onclick=async()=>{const settings={mode:$('set-mode').value};
+    for(const f of SETF){const v=parseFloat($('set-'+f[0]).value);
+     settings[f[0]]=isNaN(v)?(f[0]==='holiday_mult'?1.35:f[0].endsWith('_mult')?1.25:0):v}
+    try{await api('/org/salary-settings',{method:'PUT',body:{user_id:salUser||(ME&&ME.id)||'',settings}});
+     toast('💾 ✓');load()}catch(e){toast(errMsg(e))}}};
+  const load=async()=>{const body=$('sal-body');if(!body)return;body.innerHTML=loadP;
+   let d;try{d=await api('/org/salary'+qs({month:salMonth,user_id:salUser}))}
+   catch(e){body.innerHTML=fail(e);salData=null;tabs();return}
+   salData=d;
+   body.innerHTML=`<div class="row" style="align-items:center;margin-top:12px"><b class="grow" style="font-size:17px">👤 ${esc(d.name||empName(salUser))} · ${esc(d.month||salMonth)}</b>
+     <span class="chip ${d.status==='final'||d.status==='finalized'?'':'gold'}">${d.status==='final'||d.status==='finalized'?'✅ '+esc(A('চূড়ান্ত','Final'))+' 確定':'📝 '+esc(A('খসড়া','Draft'))+' 仮計算'}</span></div>
+    <div class="stat" style="margin-top:10px">
+     <div><b>📅 ${+d.days||0}</b><span>${esc(A('কাজের দিন','Days'))} 出勤日数</span></div>
+     <div><b>🕐 ${(+d.work_hours||0).toLocaleString()}</b><span>${esc(A('কাজের ঘণ্টা','Work hours'))} 勤務時間</span></div>
+     <div><b>⏰ ${(+d.overtime_hours||0).toLocaleString()}</b><span>${esc(A('ওভারটাইম ঘণ্টা','Overtime h'))} 残業</span></div>
+     <div><b>🌙 ${(+d.night_hours||0).toLocaleString()}</b><span>${esc(A('রাতের ঘণ্টা','Night h'))} 深夜</span></div>
+     <div><b>🎌 ${(+d.holiday_hours||0).toLocaleString()}</b><span>${esc(A('ছুটির দিনের ঘণ্টা','Holiday h'))} 休日</span></div></div>
+    <div style="overflow-x:auto">${salLinesHTML(d)}</div>
+    ${d.disclaimer?`<p class="mut" style="margin-top:8px">⚠️ ${esc(d.disclaimer)}</p>`:''}`;
+   tabs()};
+  const loadYear=async()=>{const el=$('sal-year-body');if(!el)return;el.innerHTML=loadP;
+   let j;try{j=await api('/org/salary/year'+qs({year:salYear,user_id:salUser}))}
+   catch(e){el.innerHTML=fail(e);salYearData=null;return}
+   salYearData=j;const t=j.total||{};
+   el.innerHTML=`<div style="overflow-x:auto;margin-top:8px"><table class="tb" style="min-width:420px"><tr><th>📅 ${esc(A('মাস','Month'))}</th><th style="text-align:right">${esc(A('মোট আয়','Gross'))}</th><th style="text-align:right">${esc(A('কাটা','Deductions'))}</th><th style="text-align:right">${esc(A('হাতে','Net'))}</th></tr>
+    ${(j.months||[]).map(m=>`<tr><td><b>${esc(m.month)}</b></td><td style="text-align:right">${yen(m.gross)}</td><td style="text-align:right">−${yen(Math.abs(+m.deductions||0))}</td><td style="text-align:right"><b>${yen(m.net)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="mut">—</td></tr>'}
+    <tr><td><b>${esc(A('বছরের মোট','Year total'))} 年間合計</b></td><td style="text-align:right"><b>${yen(t.gross)}</b></td><td style="text-align:right"><b>−${yen(Math.abs(+t.deductions||0))}</b></td><td style="text-align:right"><b>${yen(t.net)}</b></td></tr></table></div>`};
+  $('sal-month').onchange=e=>{salMonth=e.target.value||monthS();salAdj=[];drawAdj();load()};
+  const se=$('sal-emp');if(se){se.value=salUser;se.onchange=()=>{salUser=se.value;salAdj=[];drawAdj();load();loadSettings();salYearData=null;const yb=$('sal-year-body');if(yb)yb.innerHTML=''}}
+  if(owner){drawAdj();
+   $('sal-adj-add').onclick=()=>{const label=$('sal-adj-label').value.trim(),amount=+$('sal-adj-amt').value||0;
+    if(!label||!amount){toast('✏️ '+A('নাম ও টাকা লিখুন','Enter a label and amount'));return}
+    salAdj.push({label,amount});$('sal-adj-label').value='';$('sal-adj-amt').value='';drawAdj()};
+   $('sal-final').onclick=async()=>{if(!confirm('✅ '+A('এই মাসের বেতন চূড়ান্ত করবেন?','Finalize this month\u2019s salary?')))return;
+    try{await api('/org/salary/finalize',{method:'POST',body:{month:salMonth,user_id:salUser||(ME&&ME.id)||'',adjustments:salAdj}});
+     toast('✅ '+A('চূড়ান্ত হয়েছে','Finalized'));salAdj=[];drawAdj();load()}catch(e){toast(errMsg(e))}};
+   const fetchAll=async btn=>{const list=members.length?members:[{id:'',name:(ME&&ME.name)||'Me'}];const out=[];
+    if(btn)btn.disabled=true;
+    for(const u of list){try{const d=await api('/org/salary'+qs({month:salMonth,user_id:u.id}));out.push({u,d})}catch(e){out.push({u,d:null})}}
+    if(btn)btn.disabled=false;return out};
+   $('sal-csv-all').onclick=async e=>{const all=await fetchAll(e.currentTarget);
+    dlCsv('payroll-'+salMonth+'.csv',[['name','month','days','work_hours','overtime_hours','night_hours','holiday_hours','gross','deductions','net','status']]
+     .concat(all.map(({u,d})=>d?[d.name||u.name||'',d.month||salMonth,d.days||0,d.work_hours||0,d.overtime_hours||0,d.night_hours||0,d.holiday_hours||0,d.gross||0,d.deductions||0,d.net||0,d.status||'']
+      :[u.name||'',salMonth,'','','','','','','','','error'])))};
+   $('sal-csv-bank').onclick=async e=>{const all=await fetchAll(e.currentTarget);const prof={};
+    try{const j=await api('/org/profiles');(j.profiles||[]).forEach(x=>prof[String(x.user_id)]=pfData(x))}catch(err){}
+    dlCsv('bank-transfer-'+salMonth+'.csv',[['name','net','bank_name','bank_branch','account_last4']]
+     .concat(all.map(({u,d})=>{const p=prof[String(u.id)]||{};
+      return [((d&&d.name)||u.name||''),d?(d.net||0):'',p.bank_name||'',p.bank_branch||'',p.account_last4||'']})))};
+   $('sal-monthend').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;toast('📦 '+A('মাস-শেষ হিসাব তৈরি হচ্ছে…','Building month-end export…'));
+    const all=await fetchAll(null);const rows=[['name','month','salary_days','work_hours','overtime_hours','attendance_days','total_min','overtime_min','late_days','gross','deductions','net','status']];const secs=[];
+    for(const {u,d} of all){let at=null;try{at=await api('/org/attendance'+qs({month:salMonth,user_id:u.id}))}catch(err){}
+     const sm=(at&&at.summary)||{};
+     rows.push([(d&&d.name)||u.name||'',salMonth,d?d.days||0:'',d?d.work_hours||0:'',d?d.overtime_hours||0:'',sm.days||0,sm.total_min||0,sm.overtime_min||0,sm.late_days||0,d?d.gross||0:'',d?d.deductions||0:'',d?d.net||0:'',d?d.status||'':'error']);
+     secs.push(`<h2>👤 ${esc((d&&d.name)||u.name||'—')} · ${esc(salMonth)}</h2>
+      <p class="mut">📅 ${esc(A('উপস্থিতি','Attendance'))} 出勤 ${+sm.days||0}${esc(A('দিন','d'))} · 🕐 ${hm(sm.total_min)} · ⏰ ${esc(A('ওভারটাইম','OT'))} ${hm(sm.overtime_min)} · 🐢 ${esc(A('দেরি','Late'))} ${+sm.late_days||0}</p>
+      ${d?`<table><tr><th>項目 ${esc(A('বিবরণ','Item'))}</th><th class="r">金額</th></tr>
+       ${(d.lines||[]).map(l=>`<tr><td>${esc(l.label||'—')}${l.formula||l.note?`<br><span class="mut">🧮 ${esc(l.formula||l.note)}</span>`:''}</td><td class="r">${yen(l.amount)}</td></tr>`).join('')}
+       <tr class="tot"><td>総支給額 ${esc(A('মোট আয়','Gross'))}</td><td class="r">${yen(d.gross)}</td></tr>
+       <tr class="tot"><td>控除合計 ${esc(A('মোট কাটা','Deductions'))}</td><td class="r">−${yen(Math.abs(+d.deductions||0))}</td></tr>
+       <tr class="tot"><td>差引支給額 ${esc(A('হাতে পাবেন','Net'))}</td><td class="r net">${yen(d.net)}</td></tr></table>`
+      :`<p class="mut">⚠️ ${esc(A('বেতনের হিসাব পাওয়া যায়নি','Salary unavailable'))}</p>`}`)}
+    dlCsv('month-end-'+salMonth+'.csv',rows);
+    printDoc('月末出力 '+salMonth,{head:`<h1>月末出力 <small>${esc(A('মাস-শেষ: উপস্থিতি + বেতন (সব কর্মী)','Month-end: attendance + salary (all employees)'))}</small></h1><div><b>${esc(salMonth)}</b></div>`,
+     body:secs.join('')+`<p class="mut" style="margin-top:12px">${esc(salDisc())}</p>`,
+     foot:A('ManabiFly মাস-শেষ এক্সপোর্ট','ManabiFly month-end export')});
+    btn.disabled=false};
+  }
+  $('sal-print').onclick=()=>{const d=salData;if(!d){toast('💴 '+A('আগে বেতনের হিসাব লোড করুন','Load the salary first'));return}
+   printDoc('給与明細 '+(d.month||salMonth),{head:`<h1>給与明細書 <small>${esc(A('বেতনের বিবরণী','Salary statement'))}</small></h1>
+     <div style="font-size:16px"><b>${esc(d.name||empName(salUser))}</b> 様 · ${esc(d.month||salMonth)}${d.status==='final'||d.status==='finalized'?' · 確定':' · 仮計算'}</div>`,
+    body:`<div class="kpi"><div><b>${+d.days||0}</b><span>出勤日数 ${esc(A('কাজের দিন','Days'))}</span></div>
+     <div><b>${(+d.work_hours||0).toLocaleString()}h</b><span>勤務時間 ${esc(A('কাজের ঘণ্টা','Work hours'))}</span></div>
+     <div><b>${(+d.overtime_hours||0).toLocaleString()}h</b><span>残業 ${esc(A('ওভারটাইম','Overtime'))}</span></div>
+     <div><b>${(+d.night_hours||0).toLocaleString()}h</b><span>深夜 ${esc(A('রাতের কাজ','Night'))}</span></div>
+     <div><b>${(+d.holiday_hours||0).toLocaleString()}h</b><span>休日 ${esc(A('ছুটির দিন','Holiday'))}</span></div></div>
+     <table><tr><th>項目 ${esc(A('বিবরণ','Item'))}</th><th class="r">金額 ${esc(A('টাকা','Amount'))}</th></tr>
+     ${(d.lines||[]).map(l=>`<tr><td>${esc(l.label||'—')}${l.formula||l.note?`<br><span class="mut">🧮 ${esc(l.formula||l.note)}</span>`:''}</td><td class="r">${yen(l.amount)}</td></tr>`).join('')}
+     <tr class="tot"><td>総支給額 ${esc(A('মোট আয়','Gross'))}</td><td class="r">${yen(d.gross)}</td></tr>
+     <tr class="tot"><td>控除合計 ${esc(A('মোট কাটা','Deductions'))}</td><td class="r">−${yen(Math.abs(+d.deductions||0))}</td></tr>
+     <tr class="tot"><td>差引支給額 ${esc(A('হাতে পাবেন','Net pay'))}</td><td class="r net">${yen(d.net)}</td></tr></table>
+     <p class="mut" style="margin-top:12px">${esc(d.disclaimer||salDisc())}</p>`,
+    foot:A('ManabiFly 給与明細','ManabiFly salary statement')})};
+  $('sal-year-go').onclick=()=>{salYear=+$('sal-year').value||new Date().getFullYear();loadYear()};
+  $('sal-year-print').onclick=async()=>{salYear=+$('sal-year').value||salYear;if(!salYearData)await loadYear();
+   const j=salYearData;if(!j){toast('📆 '+A('আগে বছরের হিসাব লোড করুন','Load the year first'));return}const t=j.total||{};
+   printDoc('年間給与 '+salYear,{head:`<h1>年間給与一覧 <small>${esc(A('বাৎসরিক বেতন','Yearly salary'))}</small></h1><div><b>${esc(empName(salUser))}</b> · ${salYear}</div>`,
+    body:`<table><tr><th>月 ${esc(A('মাস','Month'))}</th><th class="r">総支給額</th><th class="r">控除合計</th><th class="r">差引支給額</th></tr>
+     ${(j.months||[]).map(m=>`<tr><td>${esc(m.month)}</td><td class="r">${yen(m.gross)}</td><td class="r">−${yen(Math.abs(+m.deductions||0))}</td><td class="r">${yen(m.net)}</td></tr>`).join('')||'<tr><td colspan="4">—</td></tr>'}
+     <tr class="tot"><td>年間合計 ${esc(A('বছরের মোট','Year total'))}</td><td class="r">${yen(t.gross)}</td><td class="r">−${yen(Math.abs(+t.deductions||0))}</td><td class="r">${yen(t.net)}</td></tr></table>
+     <p class="mut" style="margin-top:12px">${esc(salDisc())}</p>`,
+    foot:A('ManabiFly বাৎসরিক বেতন','ManabiFly yearly salary')})};
+  load();if(owner)loadSettings();tabs()};
+
+ /* ---- 🗂️ Japan records ---- */
+ const headRec=`<h2>🗂️ ${esc(A('জাপানের রেকর্ড','Japan records'))} <small class="mut">記録</small></h2>`;
+ const RECK=[['contract','契約',A('চুক্তি','Contract')],['training','研修',A('প্রশিক্ষণ','Training')],['exam','試験 JLPT/JFT',A('পরীক্ষা JLPT/JFT','Exam JLPT/JFT')],
+  ['health','健康診断',A('স্বাস্থ্য পরীক্ষা','Health check')],['dorm','寮',A('ডরমিটরি','Dormitory')],['family','家族',A('পরিবার','Family')],
+  ['qualification','資格',A('যোগ্যতা / সার্টিফিকেট','Qualification')],['remittance','送金',A('দেশে টাকা পাঠানো','Remittance')]];
+ const reckLab=k=>{const f=RECK.find(x=>x[0]===k);return f?f[1]+' · '+f[2]:(k||'—')};
+ let recUser='';
+ const rRec=async()=>{const box=document.getElementById('orec');if(!box)return;
+  box.innerHTML=headRec+`<div class="row">
+   ${owner&&members.length?`<div class="grow"><label>👤 ${esc(A('কর্মী','Employee'))} 従業員</label><select id="rec-emp"><option value="">👥 ${esc(A('সবাই','Everyone'))}</option>${ME&&ME.id?`<option value="${esc(ME.id)}">👤 ${esc(A('আমি নিজে','Myself'))}</option>`:''}${members.map(u=>`<option value="${esc(u.id)}">${esc(u.name||u.login||u.id)}</option>`).join('')}</select></div>`:''}
+   <div class="grow"><label>🗂️ ${esc(A('ধরন','Kind'))} 種類</label><select id="rec-kind">${RECK.map(k=>`<option value="${k[0]}">${esc(k[1])} · ${esc(k[2])}</option>`).join('')}</select></div></div>
+   <input id="rec-title" style="margin-top:10px" placeholder="✏️ ${esc(A('শিরোনাম (যেমন: JLPT N3 পাস)','Title (e.g. JLPT N3 passed)'))} タイトル">
+   <textarea id="rec-detail" rows="3" style="margin-top:8px" placeholder="💬 ${esc(A('বিস্তারিত','Detail'))} 詳細"></textarea>
+   <div class="row"><div class="grow"><label>📅 ${esc(A('মেয়াদ শেষ (যদি থাকে)','Expiry date (if any)'))} 期限</label><input type="date" id="rec-expiry"></div>
+   <div class="grow"><label>&nbsp;</label><button class="b-p w100" id="rec-go">➕ ${esc(A('রেকর্ড যোগ করুন','Add record'))} 追加</button></div></div>
+   <div id="rec-list">${loadP}</div>`;
+  const $=id=>box.querySelector('#'+id);
+  const badge=x=>{const d=dp(x.expiry);if(!d)return '';const n=Math.round((d-dp(todayS()))/864e5);
+   if(n<0)return `<span class="chip red">⛔ ${esc(A('মেয়াদ শেষ','Expired'))} ${-n}d</span>`;
+   if(n<=30)return `<span class="chip red">🔴 ${n} ${esc(A('দিন বাকি','days left'))}</span>`;
+   if(n<=90)return `<span class="chip gold">🟠 ${n} ${esc(A('দিন বাকি','days left'))}</span>`;
+   return `<span class="chip">🟢 ${n} ${esc(A('দিন বাকি','days left'))}</span>`};
+  const detailOf=x=>{let d=x.data;if(d==null)return '';if(typeof d==='string'){try{const p=JSON.parse(d);if(p&&typeof p==='object')d=p;else return d}catch(e){return d}}
+   if(typeof d==='object')return d.detail||d.text||d.note||Object.entries(d).map(([k,v])=>k+': '+v).join('\n');return String(d)};
+  const load=async()=>{const list=$('rec-list');if(!list)return;list.innerHTML=loadP;
+   let j;try{j=await api('/org/records'+qs({user_id:recUser}))}
+   catch(e){list.innerHTML=fail(e);tabs();return}
+   const L=(j.records||[]).slice().sort((a,b)=>(((dp(a.expiry)||{}).getTime?.()??Infinity)-((dp(b.expiry)||{}).getTime?.()??Infinity)));
+   list.innerHTML=L.length?`<div style="margin-top:6px">${L.map(x=>`<div class="row" style="align-items:flex-start;border-bottom:1px solid var(--line);padding:10px 0">
+     <div class="grow"><span class="chip blue">🗂️ ${esc(reckLab(x.kind))}</span> <b>${esc(x.title||'—')}</b>
+     <div class="mut">${x.name?'👤 '+esc(x.name)+' · ':''}${x.expiry?'📅 '+esc(fd(x.expiry))+' ':''}${badge(x)}</div>
+     ${detailOf(x)?`<div style="white-space:pre-line;margin-top:4px">${esc(detailOf(x))}</div>`:''}</div>
+     <button class="sm b-r" data-recd="${esc(x.id)}">✕</button></div>`).join('')}</div>`
+    :`<p class="mut" style="margin-top:10px">${esc(A('এখনো কোনো রেকর্ড নেই','No records yet'))}</p>`;
+   list.querySelectorAll('[data-recd]').forEach(b=>b.onclick=async()=>{if(!confirm('✕ ?'))return;
+    try{await api('/org/records/'+encodeURIComponent(b.dataset.recd),{method:'DELETE'});toast('🗑️ ✓');load()}catch(e){toast(errMsg(e))}});
+   tabs()};
+  const re=$('rec-emp');if(re){re.value=recUser;re.onchange=()=>{recUser=re.value;load()}}
+  $('rec-go').onclick=async()=>{const title=$('rec-title').value.trim();
+   if(!title){toast('✏️ '+A('শিরোনাম লিখুন','Enter a title'));return}
+   if(owner&&members.length&&!recUser){toast('👤 '+A('আগে কর্মী বেছে নিন (সবাই নয়)','Choose one employee first (not Everyone)'));return}
+   try{await api('/org/records',{method:'POST',body:{user_id:recUser||(ME&&ME.id)||'',kind:$('rec-kind').value,title,
+     data:$('rec-detail').value.trim(),expiry:$('rec-expiry').value||null}});
+    toast('🗂️ ✓');$('rec-title').value='';$('rec-detail').value='';$('rec-expiry').value='';load()}catch(e){toast(errMsg(e))}};
+  load();tabs()};
+
+ /* ---- 📊 monthly company report ---- */
+ const headRep=`<h2>📊 ${esc(A('মাসিক কোম্পানি রিপোর্ট','Monthly company report'))} <small class="mut">月次レポート</small></h2>`;
+ let repMonth=monthS(),repData=null;
+ const repCells=d=>{const a=d.attendance||{},p=d.payroll||{},l=d.leave||{};
+  return [['👥',+d.members||0,A('সদস্য','Members')+' メンバー'],['⚡',+d.active7d||0,A('৭ দিনে সক্রিয়','Active in 7 days')+' 週間アクティブ'],
+   ['📅',+a.days||0,A('উপস্থিতির দিন','Attendance days')+' 出勤日数'],['🕐',hm(a.total_min),A('মোট কাজের সময়','Total work time')+' 総勤務時間'],
+   ['⏰',hm(a.overtime_min),A('ওভারটাইম','Overtime')+' 残業'],['💴',+p.count||0,A('বেতন তৈরি','Payrolls')+' 給与件数'],
+   ['💰',yen(p.gross),A('মোট বেতন (গ্রস)','Payroll gross')+' 総支給額'],['🏦',yen(p.net),A('মোট হাতে দেওয়া','Payroll net')+' 差引支給額'],
+   ['🏖️',+l.pending||0,A('ছুটি অপেক্ষায়','Leave pending')+' 休暇申請中'],['✅',+l.approved||0,A('ছুটি অনুমোদিত','Leave approved')+' 休暇承認'],
+   ['🪪',+d.expiring_docs||0,A('মেয়াদ শেষ হতে চলা কাগজ','Expiring documents')+' 期限間近の書類']]};
+ const rReport=async()=>{const box=document.getElementById('oreport');if(!box)return;
+  box.innerHTML=headRep+`<div class="row"><div class="grow"><label>📅 ${esc(A('মাস','Month'))} 月</label><input type="month" id="rep-month" value="${esc(repMonth)}"></div>
+   <div class="grow"><label>&nbsp;</label><button class="w100" id="rep-print">🖨️ ${esc(A('রিপোর্ট ছাপুন','Print report'))} 印刷</button></div></div>
+   <div id="rep-body">${loadP}</div>`;
+  const $=id=>box.querySelector('#'+id);
+  const load=async()=>{const body=$('rep-body');if(!body)return;body.innerHTML=loadP;
+   let d;try{d=await api('/org/report'+qs({month:repMonth}))}
+   catch(e){body.innerHTML=fail(e);repData=null;tabs();return}
+   repData=d;
+   body.innerHTML=`<div class="stat" style="margin-top:12px">${repCells(d).map(c=>`<div><b>${c[0]} ${esc(c[1])}</b><span>${esc(c[2])}</span></div>`).join('')}</div>`;
+   tabs()};
+  $('rep-month').onchange=e=>{repMonth=e.target.value||monthS();load()};
+  $('rep-print').onclick=()=>{const d=repData;if(!d){toast('📊 '+A('আগে রিপোর্ট লোড করুন','Load the report first'));return}
+   printDoc('月次レポート '+(d.month||repMonth),{head:`<h1>月次レポート <small>${esc(A('মাসিক কোম্পানি রিপোর্ট','Monthly company report'))}</small></h1><div><b>${esc(d.month||repMonth)}</b></div>`,
+    body:`<div class="kpi">${repCells(d).map(c=>`<div><b>${c[0]} ${esc(c[1])}</b><span>${esc(c[2])}</span></div>`).join('')}</div>`,
+    foot:A('ManabiFly মাসিক রিপোর্ট','ManabiFly monthly report')})};
+  load();tabs()};
+ /* ---- 📝 employee requests 申請 ---- */
+ const headReq=`<h2>📝 ${esc(A('কর্মীর আবেদন','Employee requests'))} <small class="mut">申請</small></h2>`;
+ const REQK=[['correction','🕐 勤怠修正',A('উপস্থিতি সংশোধন','Attendance correction')],['overtime','⏰ 残業申請',A('ওভারটাইম আবেদন','Overtime claim')],
+  ['paid_leave','🏖️ 有給休暇',A('বেতনসহ ছুটি','Paid leave')],['half_day','🌓 半日休暇',A('অর্ধদিন ছুটি','Half-day leave')],['absent','🚫 欠勤届',A('অনুপস্থিতির কারণ','Absence notice')]];
+ const reqLab=k=>{const f=REQK.find(x=>x[0]===k);return f?f[1]+' · '+f[2]:(k||'—')};
+ let reqUser='';
+ const rReq=async()=>{const box=document.getElementById('oreq');if(!box)return;
+  box.innerHTML=headReq+`<div id="req-paid" class="banner b" style="white-space:normal">🏖️ ${esc(A('有給 ছুটির বাকি দিন লোড হচ্ছে…','Loading paid-leave balance…'))} 有給残日数</div>
+   ${owner&&members.length?`<div class="row"><div class="grow"><label>👤 ${esc(A('কর্মী (ছুটির হিসাব / তালিকা)','Employee (leave balance / list)'))}</label><select id="req-emp">${myOpts()}</select></div></div>`:''}
+   <div class="row"><div class="grow"><label>📝 ${esc(A('আবেদনের ধরন','Request kind'))} 種類</label><select id="req-kind">${REQK.map(k=>`<option value="${k[0]}">${esc(k[1])} · ${esc(k[2])}</option>`).join('')}</select></div>
+   <div class="grow"><label>📅 ${esc(A('তারিখ','Date'))} 日付</label><input type="date" id="req-date" value="${todayS()}"></div></div>
+   <div id="req-fields"></div>
+   <textarea id="req-reason" rows="2" style="margin-top:8px" placeholder="💬 ${esc(A('কারণ / বিস্তারিত','Reason / detail'))} 理由"></textarea>
+   <button class="b-p w100" id="req-go" style="margin-top:10px;min-height:52px;font-weight:900">📨 ${esc(A('আবেদন পাঠান','Send request'))} 申請する</button>
+   <h3 style="margin:16px 0 4px">📋 ${esc(A('আবেদনের তালিকা','Requests'))} 申請一覧</h3><div id="req-list">${loadP}</div>`;
+  const $=id=>box.querySelector('#'+id);
+  const fields=()=>{const k=$('req-kind').value,el=$('req-fields');
+   if(k==='correction')el.innerHTML=`<div class="row"><div class="grow"><label>出勤 ${esc(A('সঠিক শুরুর সময়','Correct clock-in'))}</label><input type="time" id="req-in"></div>
+     <div class="grow"><label>退勤 ${esc(A('সঠিক শেষের সময়','Correct clock-out'))}</label><input type="time" id="req-out"></div>
+     <div class="grow"><label>${esc(A('কারণ','Reason'))} 理由</label><select id="req-why"><option value="forgot">忘れ · ${esc(A('ভুলে গেছি','Forgot to clock'))}</option><option value="error">間違い · ${esc(A('ভুল হয়েছে','Mistake / error'))}</option></select></div></div>`;
+   else if(k==='overtime')el.innerHTML=`<div class="row"><div class="grow"><label>⏰ ${esc(A('ওভারটাইম ঘণ্টা','Overtime hours'))} 残業時間</label><input type="number" id="req-hours" min="0" step="0.5" placeholder="2"></div></div>`;
+   else if(k==='paid_leave')el.innerHTML=`<div class="row"><div class="grow"><label>🏖️ ${esc(A('কত দিন','Days'))} 日数</label><input type="number" id="req-days" min="0.5" step="0.5" value="1"></div></div>`;
+   else if(k==='half_day')el.innerHTML=`<div class="row"><div class="grow"><label>🌓 ${esc(A('কোন অর্ধেক','Which half'))} 午前・午後</label><select id="req-half"><option value="am">午前 · ${esc(A('সকাল','Morning (AM)'))}</option><option value="pm">午後 · ${esc(A('বিকেল','Afternoon (PM)'))}</option></select></div></div>`;
+   else el.innerHTML=`<div class="row"><div class="grow"><label>🚫 ${esc(A('অনুপস্থিতির কারণ','Absence reason'))} 欠勤理由</label><select id="req-abs">
+     ${['病気','体調不良','家族','交通','私用','無断','その他'].map(x=>`<option>${x}</option>`).join('')}</select></div></div>`};
+  const loadPaid=async()=>{const el=$('req-paid');if(!el)return;
+   try{const j=await api('/org/paid-leave'+qs({user_id:reqUser}));const p=j.paid_leave||j;
+    el.innerHTML=`🏖️ <b>${esc(A('有給 ছুটি','Paid leave'))} 有給休暇</b> · ${esc(A('পেয়েছেন','Granted'))} 付与 <b>${p.granted==null?'—':p.granted}</b>${esc(A('দিন','d'))} · ${esc(A('ব্যবহার','Used'))} 使用 <b>${p.used==null?'—':p.used}</b>${esc(A('দিন','d'))} · <b>${esc(A('বাকি','Remaining'))} 有給残日数 ${p.remaining==null?'—':p.remaining}</b>${esc(A('দিন','d'))}`}
+   catch(e){el.innerHTML='🏖️ '+esc(A('有給 ছুটির হিসাব এখন পাওয়া যাচ্ছে না','Paid-leave balance unavailable right now'))+' 有給残日数 —'}};
+  const detailTxt=x=>{let d=x.detail;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return d}}
+   if(!d||typeof d!=='object')return '';
+   const parts=[];if(d.clock_in)parts.push('出勤 '+d.clock_in);if(d.clock_out)parts.push('退勤 '+d.clock_out);
+   if(d.hours!=null)parts.push('⏰ '+d.hours+'h');if(d.days!=null)parts.push('🏖️ '+d.days+A('দিন','d'));
+   if(d.half)parts.push(d.half==='am'?'午前 AM':'午後 PM');if(d.reason_kind)parts.push(d.reason_kind==='forgot'?'忘れ':'間違い');
+   if(d.absent_reason)parts.push(d.absent_reason);
+   return parts.length?parts.join(' · '):Object.entries(d).map(([k,v])=>k+': '+v).join(' · ')};
+  const load=async()=>{const list=$('req-list');if(!list)return;list.innerHTML=loadP;
+   let j;try{j=await api('/org/requests')}
+   catch(e){list.innerHTML=fail(e);tabs();return}
+   let L=j.requests||[];
+   if(owner&&reqUser)L=L.filter(x=>String(x.user_id)===String(reqUser));
+   const STC={pending:['gold','⏳',A('অপেক্ষায়','Pending')+' 申請中'],approved:['','✅',A('অনুমোদিত','Approved')+' 承認'],rejected:['red','❌',A('বাতিল','Rejected')+' 却下']};
+   list.innerHTML=L.length?L.map(x=>{const st=STC[x.status]||STC.pending;return `<div class="row" style="align-items:flex-start;border-bottom:1px solid var(--line);padding:10px 0">
+     <div class="grow"><b>${esc(reqLab(x.kind))}</b> <span class="chip ${st[0]}">${st[1]} ${esc(st[2])}</span>
+     <div class="mut">${x.name?'👤 '+esc(x.name)+' · ':''}📅 ${esc(fd(x.date))}${detailTxt(x)?' · '+esc(detailTxt(x)):''}</div>
+     ${x.reason?`<div style="white-space:pre-line">💬 ${esc(x.reason)}</div>`:''}</div>
+     ${owner&&(!x.status||x.status==='pending')?`<span><button class="sm b-p" data-reqa="${esc(x.id)}">✅ ${esc(A('অনুমোদন','Approve'))}</button> <button class="sm b-r" data-reqr="${esc(x.id)}">✕ ${esc(A('বাতিল','Reject'))}</button></span>`:''}
+     </div>`}).join('')
+    :`<p class="mut">${esc(A('কোনো আবেদন নেই','No requests yet'))}</p>`;
+   const patch=(id,status)=>async()=>{try{await api('/org/requests/'+encodeURIComponent(id),{method:'PATCH',body:{status}});
+     toast(status==='approved'?'✅':'✕');load();loadPaid()}catch(e){toast(errMsg(e))}};
+   list.querySelectorAll('[data-reqa]').forEach(b=>b.onclick=patch(b.dataset.reqa,'approved'));
+   list.querySelectorAll('[data-reqr]').forEach(b=>b.onclick=patch(b.dataset.reqr,'rejected'));
+   tabs()};
+  $('req-kind').onchange=fields;fields();
+  const re=$('req-emp');if(re){re.value=reqUser;re.onchange=()=>{reqUser=re.value;loadPaid();load()}}
+  $('req-go').onclick=async()=>{const kind=$('req-kind').value,date=$('req-date').value;
+   if(!date){toast('📅 '+A('তারিখ দিন','Choose a date'));return}
+   const detail={};let reason=$('req-reason').value.trim();
+   if(kind==='correction'){detail.clock_in=($('req-in')||{}).value||'';detail.clock_out=($('req-out')||{}).value||'';detail.reason_kind=($('req-why')||{}).value||'forgot';
+    if(!detail.clock_in&&!detail.clock_out){toast('🕐 '+A('সঠিক সময় দিন','Enter the correct time'));return}}
+   else if(kind==='overtime'){detail.hours=+$('req-hours').value||0;if(!detail.hours){toast('⏰ '+A('ঘণ্টা লিখুন','Enter hours'));return}}
+   else if(kind==='paid_leave')detail.days=+$('req-days').value||1;
+   else if(kind==='half_day')detail.half=$('req-half').value;
+   else{detail.absent_reason=$('req-abs').value;reason=detail.absent_reason+(reason?' · '+reason:'')}
+   try{await api('/org/requests',{method:'POST',body:{kind,date,detail,reason}});
+    toast('📨 ✓ '+A('আবেদন পাঠানো হয়েছে','Request sent'));$('req-reason').value='';load();loadPaid()}catch(e){toast(errMsg(e))}};
+  loadPaid();load();tabs()};
+
+ /* ---- 🖨️ print settings + print button on every company section ---- */
+ const rPrintSet=()=>{const box=document.getElementById('oprint');if(!box)return;const c=printCfg();
+  box.innerHTML=`<h2>🖨️ ${esc(A('ছাপানোর সেটিংস','Print settings'))} <small class="mut">印刷設定</small></h2>
+   <p class="mut">${esc(A('প্রতিটি সেকশনের নিচে 🖨️ বোতাম আছে — এই সেটিংস সব ছাপায় কাজ করবে।','Every section has a 🖨️ print button — these settings apply to all printouts.'))}</p>
+   <div class="row"><div class="grow"><label>📄 ${esc(A('কাগজ','Paper'))} 用紙</label><select id="pr-paper">
+     ${['A4','A5','Letter'].map(p=>`<option ${c.paper===p?'selected':''}>${p}</option>`).join('')}</select></div>
+   <div class="grow"><label>🧭 ${esc(A('দিক','Orientation'))} 向き</label><select id="pr-orient">
+     <option value="portrait" ${c.orient!=='landscape'?'selected':''}>${esc(A('লম্বা','Portrait'))} 縦</option>
+     <option value="landscape" ${c.orient==='landscape'?'selected':''}>${esc(A('চওড়া','Landscape'))} 横</option></select></div>
+   <div class="grow"><label>↔️ ${esc(A('মার্জিন','Margins'))} 余白</label><select id="pr-margin">
+     <option value="narrow" ${c.margin==='narrow'?'selected':''}>${esc(A('কম','Narrow'))} 狭い</option>
+     <option value="normal" ${c.margin!=='narrow'&&c.margin!=='wide'?'selected':''}>${esc(A('সাধারণ','Normal'))} 普通</option>
+     <option value="wide" ${c.margin==='wide'?'selected':''}>${esc(A('বেশি','Wide'))} 広い</option></select></div></div>`;
+  const save=()=>{try{localStorage.setItem('ng_print',JSON.stringify({paper:box.querySelector('#pr-paper').value,
+    orient:box.querySelector('#pr-orient').value,margin:box.querySelector('#pr-margin').value}))}catch(e){}
+   toast('🖨️ ✓')};
+  box.querySelectorAll('select').forEach(s=>s.onchange=save);tabs()};
+ const printSection=card=>{const clone=card.cloneNode(true);
+  clone.querySelectorAll('button,input[type=file],script,.noprint,[data-printsec]').forEach(e=>e.remove());
+  clone.querySelectorAll('input,select,textarea').forEach(e=>{const v=e.tagName==='SELECT'?(e.options[e.selectedIndex]||{}).text||'':e.value||'';
+   const sp=document.createElement('span');sp.textContent=v||'—';sp.style.cssText='display:inline-block;border:1px solid #ccc;border-radius:6px;padding:4px 8px;min-width:70px';e.replaceWith(sp)});
+  clone.querySelectorAll('details').forEach(d=>d.open=true);
+  clone.querySelectorAll('[style]').forEach(e=>{if(e.style.display==='none')e.remove()});
+  const h=(card.querySelector('h2')||{}).textContent||A('কোম্পানি','Company');
+  printDoc(h.trim(),{head:`<h1>${esc(h.trim())}</h1>`,body:`<div class="sect">${clone.innerHTML}</div>`,
+   foot:A('ManabiFly কোম্পানি পাতা','ManabiFly company page')})};
+ const addPrintBtns=()=>{const ob=document.getElementById('ob');if(!ob)return;
+  [...ob.children].forEach(el=>{if(!el.classList||!el.classList.contains('card'))return;
+   if(el.querySelector(':scope > [data-printsec]'))return;
+   if(el.id==='oprint')return;
+   const b=document.createElement('button');b.className='sm noprint';b.dataset.printsec='1';
+   b.style.cssText='margin-top:12px';b.textContent='🖨️ '+A('এই সেকশন ছাপুন','Print this section')+' 印刷';
+   b.onclick=()=>printSection(el);el.appendChild(b)})};
+ addPrintBtns();
+ if(!window._ngPrintTimer)window._ngPrintTimer=setInterval(()=>{if(document.getElementById('ob'))addPrintBtns()},1500);
+ await Promise.allSettled([owner?rKpi():Promise.resolve(),owner?rReport():Promise.resolve(),owner?rProgress():Promise.resolve(),rWork(),rShift(),rAtt(),rLeave(),rPay(),rSal(),rReq(),rSos(),rAnn(),rEval(),rDocs(),rRec(),rProfile(),Promise.resolve(rPrintSet()),owner&&!(ME&&ME.org_id)?rProfiles():Promise.resolve(),owner&&!(ME&&ME.org_id)?rCsv():Promise.resolve(),Promise.resolve(rRoles())]);tabs()}
 async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}</h1><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
  try{j=await api('/org')}catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`;return}
  if(!j.org){box.innerHTML=(j.member?`<div class="card">✅ ${esc(j.member.name)} · ${new Date(j.member.until).toLocaleDateString()}</div><div class="card" id="omeet"></div>`:'')+await orgCalcCard();bindOrgCalc();if(j.member){const tch=ME&&ME.org_role==='teacher';meetCard(document.getElementById('omeet'),tch);const tc=document.createElement('div');tc.className='card';document.getElementById('omeet').after(tc);orgTasks(tc,tch);orgSuite(tc,tch,[])}return}
@@ -1619,8 +2090,8 @@ async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}<
 /* company dashboard: one section at a time, big simple tabs */
 let ORGSEC=sessionStorage.getItem('orgsec')||'home';
 function orgTabs(){const box=document.getElementById('ob');if(!box||!box.querySelector('#ocsv'))return;
- const S=[['home','📊',A('সারসংক্ষেপ','Overview')],['people','👥',A('সদস্য','Members')],['meet','📅',A('মিটিং','Meetings')],['work','✅',A('কাজ','Work')],['shift','🗓️',A('শিডিউল','Schedule')],['learn','📋',A('পড়া','Lessons')],['docs','🪪',A('কাগজপত্র','Documents')],['news','📢',A('ঘোষণা','Announce')],['hr','🏖️',A('ছুটি/বেতন','Leave/Pay')],['sos','🆘','SOS'],['plan','💳',A('চুক্তি','Plan')]];
- const sec=el=>{if(el.id==='okpi')return 'home';if(el.id==='oprogress'||el.id==='oprofile'||el.id==='oprofiles'||el.id==='oeval'||el.id==='ocsv2'||el.id==='oroles')return 'people';if(el.id==='oleave'||el.id==='opay')return 'hr';if(el.id==='osos')return 'sos';if(el.id==='oann2')return 'news';if(el.id==='owk')return 'work';if(el.id==='osh')return 'shift';if(el.id==='odc')return 'docs';if(el.classList.contains('hero'))return 'home';if(el.id==='omeet')return 'meet';if(el.querySelector('#ocsv,#omn,#ombulk'))return 'people';if(el.querySelector('#oanngo'))return 'news';if(el.querySelector('#tk-go,[data-tw]')||/📋/.test((el.querySelector('h2')||{}).textContent||''))return 'learn';if(el.id==='orenew'||el.querySelector('#ocopy,#oadd,#oren'))return 'plan';return 'home'};
+ const S=[['home','📊',A('সারসংক্ষেপ','Overview')],['people','👥',A('সদস্য','Members')],['meet','📅',A('মিটিং','Meetings')],['work','✅',A('কাজ','Work')],['shift','🗓️',A('শিডিউল','Schedule')],['learn','📋',A('পড়া','Lessons')],['docs','🪪',A('কাগজপত্র','Documents')],['news','📢',A('ঘোষণা','Announce')],['hr','🏖️',A('ছুটি/বেতন','Leave/Pay')],['req','📝',A('আবেদন','Requests')],['att','🕐',A('উপস্থিতি','Attendance')],['sal','💴',A('বেতন হিসাব','Salary')],['rec','🗂️',A('রেকর্ড','Records')],['rep','📈',A('রিপোর্ট','Report')],['sos','🆘','SOS'],['plan','💳',A('চুক্তি','Plan')]];
+ const sec=el=>{if(el.id==='okpi')return 'home';if(el.id==='oprogress'||el.id==='oprofile'||el.id==='oprofiles'||el.id==='oeval'||el.id==='ocsv2'||el.id==='oroles')return 'people';if(el.id==='oleave'||el.id==='opay')return 'hr';if(el.id==='oatt')return 'att';if(el.id==='oreq')return 'req';if(el.id==='oprint')return 'home';if(el.id==='osal')return 'sal';if(el.id==='orec')return 'rec';if(el.id==='oreport')return 'rep';if(el.id==='osos')return 'sos';if(el.id==='oann2')return 'news';if(el.id==='owk')return 'work';if(el.id==='osh')return 'shift';if(el.id==='odc')return 'docs';if(el.classList.contains('hero'))return 'home';if(el.id==='omeet')return 'meet';if(el.querySelector('#ocsv,#omn,#ombulk'))return 'people';if(el.querySelector('#oanngo'))return 'news';if(el.querySelector('#tk-go,[data-tw]')||/📋/.test((el.querySelector('h2')||{}).textContent||''))return 'learn';if(el.id==='orenew'||el.querySelector('#ocopy,#oadd,#oren'))return 'plan';return 'home'};
  let bar=document.getElementById('orgbar');if(!bar){bar=document.createElement('div');bar.id='orgbar';bar.className='orgbar';box.prepend(bar)}
  bar.innerHTML=S.map(([k,i,l])=>`<button data-os="${k}" class="${k===ORGSEC?'on':''}"><i>${i}</i><span>${esc(l)}</span></button>`).join('');
  [...box.children].forEach(el=>{if(el===bar)return;el.style.display=sec(el)===ORGSEC?'':'none'});
