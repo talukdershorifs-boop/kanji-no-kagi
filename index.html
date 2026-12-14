@@ -517,6 +517,60 @@ img,svg,video{max-width:100%}
 <link rel="preconnect" href="https://api.manabifly.com" crossorigin>
 <link rel="dns-prefetch" href="https://api.manabifly.com">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"ManabiFly","url":"https://manabifly.com/","logo":"https://manabifly.com/icon-192.png","email":"support@manabifly.com"},{"@type":"WebSite","name":"ManabiFly","url":"https://manabifly.com/","inLanguage":["ja","bn","en"]},{"@type":"Course","name":"Japanese for SSW, TITP and Caregiving","description":"JLPT N5-N1, JFT-Basic, caregiving Japanese, kanji and live classes in 33 languages.","provider":{"@type":"Organization","name":"ManabiFly","sameAs":"https://manabifly.com/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ManabiFly কী?","acceptedAnswer":{"@type":"Answer","text":"ManabiFly হলো জাপানি ভাষা শেখার প্ল্যাটফর্ম — JLPT, JFT-Basic,介護 (caregiving), kanji ও live class, নিজের ভাষায়।"}},{"@type":"Question","name":"কার জন্য ManabiFly?","acceptedAnswer":{"@type":"Answer","text":"SSW ও TITP trainee, caregiving worker এবং জাপানে কাজ করতে চান এমন সবার জন্য।"}}]}]}</script>
+<style id="mf-glass">
+/* ManabiFly — iOS Liquid Glass. Same indigo/vermilion colours, frosted glass surfaces. */
+:root,[data-theme]{--bg:#EEF1F8;--sf:rgba(255,255,255,.66);--sf2:rgba(255,255,255,.5);--ink:#1C1C1E;--ink2:rgba(60,60,67,.72);--mut:rgba(60,60,67,.62);--line:rgba(255,255,255,.65);--glass:rgba(255,255,255,.58);--glassb:rgba(255,255,255,.7);--r:24px;--sh:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),0 12px 36px -14px rgba(28,46,94,.28)}
+html.dark{--bg:#0B0E1A;--sf:rgba(38,42,64,.55);--sf2:rgba(255,255,255,.08);--ink:#F5F5F7;--ink2:rgba(235,235,245,.72);--mut:rgba(235,235,245,.6);--line:rgba(255,255,255,.16);--glass:rgba(28,32,52,.55);--glassb:rgba(255,255,255,.18);--sh:inset 0 1px 0 rgba(255,255,255,.22),0 16px 40px -16px rgba(0,0,0,.75)}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Noto Sans JP","Noto Sans Bengali",system-ui,sans-serif;letter-spacing:-.01em}
+body{background:
+ radial-gradient(560px 380px at 8% -4%,rgba(90,200,250,.34),transparent 65%),
+ radial-gradient(520px 360px at 96% 6%,rgba(255,120,110,.26),transparent 65%),
+ radial-gradient(640px 460px at 50% 108%,rgba(88,86,214,.30),transparent 68%),
+ linear-gradient(180deg,#F4F6FC,#E9EDF7 55%,#EEF0F8);background-attachment:fixed;color:var(--ink)}
+html.dark body{background:
+ radial-gradient(560px 380px at 8% -4%,rgba(10,132,255,.30),transparent 65%),
+ radial-gradient(520px 360px at 96% 6%,rgba(255,69,58,.20),transparent 65%),
+ radial-gradient(640px 460px at 50% 108%,rgba(94,92,230,.34),transparent 68%),
+ linear-gradient(180deg,#10142A,#0B0E1A);background-attachment:fixed}
+h1,h2,.secth h2,.hsec h2,.hero .big{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Noto Sans JP","Noto Sans Bengali",sans-serif;letter-spacing:-.02em;font-weight:800}
+.glass,.card,.tile,.qrow a,.orgbar,.fcard,.hgreet,.seg,.stat>div,.kpi>div{
+ background:var(--sf)!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid var(--glassb)!important;border-radius:24px!important;box-shadow:var(--sh)!important}
+.tile,.qrow a{border-radius:22px!important}
+.card{padding:20px}
+header.top,.top{background:rgba(27,42,74,.52)!important;-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border-bottom:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 34px -20px rgba(20,30,70,.55)}
+nav.tab{background:var(--glass)!important;-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border-top:1px solid var(--glassb);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -14px 34px -22px rgba(28,46,94,.45)}
+html.dark nav.tab{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -14px 34px -22px rgba(0,0,0,.8)}
+nav.tab a.on{color:#007AFF}html.dark nav.tab a.on{color:#0A84FF}
+.drw{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border-right:1px solid var(--glassb);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),18px 0 44px -22px rgba(20,30,70,.5)}
+.drw-hd{background:rgba(27,42,74,.55);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.3)}
+.drw a.on{background:rgba(0,122,255,.14);color:#007AFF}
+.hero,.lhero,.liveentry{background:linear-gradient(145deg,rgba(51,80,127,.72),rgba(27,42,74,.78))!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.38);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 20px 44px -20px rgba(27,42,74,.65)}
+.liveentry.on,.livebn{background:linear-gradient(145deg,rgba(200,40,35,.78),rgba(127,29,29,.82))!important;border:1px solid rgba(255,255,255,.4);border-radius:26px;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+button{border-radius:16px!important;background:var(--sf2);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid var(--glassb);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);color:var(--ink)}
+.b-p,.b-d{background:rgba(0,122,255,.92)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px -12px rgba(0,122,255,.8)!important}
+.b-r{background:rgba(255,59,48,.92)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+.b-g{background:rgba(255,149,0,.94)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+input,select,textarea{border-radius:16px!important;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid var(--glassb);color:var(--ink)}
+html.dark input,html.dark select,html.dark textarea{background:rgba(255,255,255,.1)}
+input:focus,select:focus,textarea:focus{outline:2px solid #007AFF}
+.chip{background:var(--sf2);border:1px solid var(--glassb);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.orgbar button.on,.attsub button.on{background:rgba(0,122,255,.92);color:#fff;border-radius:16px}
+.toast{background:rgba(28,28,30,.72)!important;color:#fff!important;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.28);border-radius:20px}
+.sheet,.pop,.dd{background:var(--glass)!important;-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid var(--glassb)}
+/* reading stays mostly solid for comfort */
+.txt,.conv,.story,.gram,.gnote{font-size:17.5px;line-height:1.95;color:var(--ink)}
+.jd .bub{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.8);border-radius:20px 20px 20px 6px;box-shadow:0 8px 22px -14px rgba(28,46,94,.35);color:#1C1C1E}
+.jd.t .bub{background:rgba(0,122,255,.13);border-color:rgba(0,122,255,.22);border-radius:20px 20px 6px 20px}
+html.dark .jd .bub{background:rgba(44,48,72,.92);color:#F5F5F7;border-color:rgba(255,255,255,.16)}
+html.dark .jd.t .bub{background:rgba(10,132,255,.24)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .card,.tile,.qrow a,.orgbar,.fcard,.hgreet,nav.tab,.drw{background:rgba(255,255,255,.96)!important}
+ html.dark .card,html.dark .tile,html.dark nav.tab,html.dark .drw{background:rgba(30,34,54,.97)!important}
+ header.top,.top{background:rgba(27,42,74,.97)!important}}
+@media(max-width:640px){.card{border-radius:22px!important;padding:17px}.tile{border-radius:20px!important}body{background-attachment:scroll}}
+@media print{body{background:#fff}.card,.tile{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff!important;box-shadow:none!important}}
+</style>
 </head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;font-family:sans-serif">
