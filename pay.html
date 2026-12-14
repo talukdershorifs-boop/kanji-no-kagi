@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ManabiFly — প্ল্যান ও পেমেন্ট / Plans & Payment</title>
+<meta name="description" content="ManabiFly subscription plans. Japan: bank transfer / card. Bangladesh: bKash / Nagad.">
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{--navy:#12264f;--pink:#e91e63;--ink:#16233f;--bg:#f4f6fb;--card:#fff;--line:#dbe2ef;--mut:#5a6a86}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Hiragino Kaku Gothic ProN",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:18px 20px;display:flex;gap:12px;align-items:center}
+header img{width:44px;height:44px;border-radius:12px}header h1{font-size:22px;margin:0}header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:880px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(18,38,79,.06)}
+h2{margin:0 0 12px;font-size:20px;color:var(--navy)}label{display:block;font-weight:700;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+button{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:800;cursor:pointer;width:100%}
+button.pink{background:var(--pink)}button:disabled{opacity:.55}.row{display:flex;gap:10px}.row>*{flex:1}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plan{border:2px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.plan.best{border-color:var(--pink)}.plan h3{margin:0 0 6px;color:var(--navy)}.price{font-size:28px;font-weight:900;color:var(--navy)}
+.mut{color:var(--mut);font-size:14px;line-height:1.6}.msg{padding:12px;border-radius:12px;margin:12px 0;display:none;line-height:1.6}
+.ok{background:#e6f7ec;border:1px solid #9ad7ae}.err{background:#fdecec;border:1px solid #f2a9a9}.info{background:#eaf0ff;border:1px solid #b9c9f5}
+.badge{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}a{color:var(--navy);font-weight:700}
+</style></head><body>
+<header><img src="/icon-192.png" alt="ManabiFly"><div><h1>ManabiFly পেমেন্ট</h1><p>学んで、世界へ羽ばたこう · Plans &amp; Payment</p></div></header>
+<main>
+<div id="msg" class="msg"></div>
+
+<section class="card" id="loginCard">
+<h2>🔐 আগে লগইন করুন / Log in first</h2>
+<p class="mut">ManabiFly অ্যাকাউন্ট দিয়ে লগইন করুন। পেমেন্ট হলেই সেই অ্যাকাউন্টেই subscription চালু হবে — website ও app দুটোতেই ব্যবহার করা যাবে।<br>
+Log in with your ManabiFly account. Your subscription activates on that account, usable on web and app.</p>
+<label>ইমেইল / ID</label><input id="login" autocomplete="username" placeholder="you@example.com">
+<label>পাসওয়ার্ড / Password</label><input id="password" type="password" autocomplete="current-password">
+<div style="height:14px"></div><button id="loginBtn">লগইন / Log in</button>
+<p class="mut">অ্যাকাউন্ট নেই? <a href="https://manabifly.com/">manabifly.com</a>-এ ফ্রি অ্যাকাউন্ট খুলুন।</p>
+</section>
+
+<section class="card" id="meCard" style="display:none">
+<h2>👤 আমার subscription</h2><div id="meInfo" class="mut"></div>
+<div style="height:10px"></div><div class="row"><button id="refreshBtn">🔄 অবস্থা দেখুন</button><button id="logoutBtn" style="background:#fff;color:var(--navy);border:1.5px solid var(--line)">লগআউট</button></div>
+<div id="myPayments" class="mut" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+<h2>💎 প্ল্যান বেছে নিন / Choose a plan</h2>
+<p class="mut" id="regionInfo">দেশ অনুযায়ী দাম দেখানো হচ্ছে…</p>
+<div class="plans" id="plans"></div>
+<p class="mut">🔁 <b>অটো-নবায়ন (auto-renew):</b> কার্ডে (Stripe) পেমেন্ট চালু হলে মেয়াদ শেষে নিজে নিজে নবায়ন হবে, যেকোনো সময় বন্ধ করা যাবে। বিকাশ/নগদ/ব্যাংক ট্রান্সফারে অটো-নবায়ন হয় না — মেয়াদ শেষের আগে আবার পেমেন্ট করলেই দিন যোগ হবে, বাকি দিন নষ্ট হবে না।<br>
+Card payments auto-renew once Stripe is enabled; bKash/Nagad/bank are one-time and simply add days.</p>
+</section>
+
+<section class="card" id="payCard" style="display:none">
+<h2>📲 পেমেন্ট করুন</h2><div id="payInfo" class="mut"></div>
+<label>পদ্ধতি / Method</label><select id="method"></select>
+<div id="methodInfo" class="msg info"></div>
+<div id="senderWrap"><label>আপনার বিকাশ/নগদ নম্বর</label><input id="sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+<label>TrxID / রসিদ নম্বর</label><input id="txn" placeholder="যেমন: 9HX7K2ABCD">
+<div style="height:14px"></div><button class="pink" id="submitBtn">✓ পেমেন্ট করেছি, যাচাই করুন</button>
+<p class="mut">যাচাই হলেই subscription নিজে চালু হয়ে যাবে ও notification পাবেন। ভুল TrxID দিলে চালু হবে না।</p>
+</section>
+
+<p class="mut" style="text-align:center"><a href="https://manabifly.com/privacy.html">Privacy</a> · <a href="https://manabifly.com/terms.html">Terms</a> · <a href="https://manabifly.com/">manabifly.com</a></p>
+</main>
+<footer>© ManabiFly · নিরাপদ পেমেন্ট / Secure payment</footer>
+<script>
+const API='https://api.manabifly.com/api';
+let token=localStorage.getItem('mf_pay_token')||'', me=null, plansData=null, currentPay=null;
+const $=id=>document.getElementById(id);
+function show(text,kind){const m=$('msg');m.textContent=text;m.className='msg '+(kind||'info');m.style.display='block';m.scrollIntoView({behavior:'smooth',block:'center'});}
+async function api(path,opt){opt=opt||{};const r=await fetch(API+path,{method:opt.method||'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
+ let j=null;try{j=await r.json()}catch(e){} if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status)); return j;}
+function dur(d){return d>=365?'১ বছর / 1 year':d>=180?'৬ মাস / 6 months':d>=90?'৩ মাস / 3 months':d+' দিন / days';}
+async function loadPlans(){plansData=await api('/plans');const bd=plansData.region==='BD';
+ $('regionInfo').textContent=bd?'🇧🇩 বাংলাদেশ — বিকাশ / নগদ (৳)':'🇯🇵 日本 / Japan — 銀行振込・カード (¥)';
+ $('plans').innerHTML='';
+ (plansData.plans||[]).filter(p=>p.amount>0).forEach(p=>{const div=document.createElement('div');div.className='plan'+(p.best?' best':'');
+  div.innerHTML='<h3></h3><div class="price"></div><p class="mut"></p>';
+  div.querySelector('h3').textContent=p.name+(p.best?' ⭐':'');
+  div.querySelector('.price').textContent=(plansData.symbol||'¥')+Number(p.amount).toLocaleString();
+  div.querySelector('p').textContent=dur(p.days);
+  const b=document.createElement('button');b.textContent='এই প্ল্যান নিন';if(p.best)b.className='pink';
+  b.onclick=()=>buy(p);div.appendChild(b);$('plans').appendChild(div);});}
+async function loadMe(){if(!token)return;try{const j=await api('/me');me=j.user;
+ $('loginCard').style.display='none';$('meCard').style.display='block';
+ const until=me.sub_until&&me.sub_until>Date.now()?new Date(me.sub_until).toLocaleDateString():'—';
+ $('meInfo').textContent=(me.name||me.login)+' · প্ল্যান: '+(me.plan||'free')+' · মেয়াদ: '+until+' · অবস্থা: '+(me.access||'');
+ const mp=await api('/payments/mine');
+ $('myPayments').innerHTML=(mp.payments||[]).slice(0,5).map(p=>'• '+p.ref+' — '+(p.currency==='BDT'?'৳':'¥')+p.amount+' — '+p.status).join('<br>');
+ }catch(e){token='';localStorage.removeItem('mf_pay_token');}}
+async function buy(p){if(!token){show('আগে উপরে লগইন করুন / Please log in first','err');window.scrollTo({top:0,behavior:'smooth'});return;}
+ try{const j=await api('/subscribe',{method:'POST',body:{plan:p.id}});
+  if(j.url){location.href=j.url;return;}
+  currentPay=j;$('payCard').style.display='block';
+  $('payInfo').textContent=(j.symbol||'')+j.amount+' · '+(j.plan&&j.plan.name||p.name)+' — নিচের পদ্ধতিতে টাকা পাঠিয়ে TrxID দিন।';
+  const sel=$('method');sel.innerHTML='';
+  (j.methods||[]).forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;o.dataset.info=m.info||'';sel.appendChild(o);});
+  onMethod();$('payCard').scrollIntoView({behavior:'smooth'});
+ }catch(e){show('⚠️ '+e.message,'err');}}
+function onMethod(){const sel=$('method');const o=sel.options[sel.selectedIndex];
+ const info=o?o.dataset.info:'';$('methodInfo').textContent=info;$('methodInfo').style.display=info?'block':'none';
+ $('senderWrap').style.display=['bkash','nagad'].includes(sel.value)?'block':'none';}
+$('method').onchange=onMethod;
+$('loginBtn').onclick=async()=>{$('loginBtn').disabled=true;
+ try{const j=await api('/login',{method:'POST',body:{login:$('login').value.trim(),password:$('password').value}});
+  token=j.token;localStorage.setItem('mf_pay_token',token);show('✅ লগইন হয়েছে। এখন প্ল্যান বেছে নিন।','ok');await loadMe();
+ }catch(e){show('⚠️ লগইন হয়নি: '+e.message,'err');}$('loginBtn').disabled=false;};
+$('logoutBtn').onclick=()=>{token='';me=null;localStorage.removeItem('mf_pay_token');location.reload();};
+$('refreshBtn').onclick=loadMe;
+$('submitBtn').onclick=async()=>{if(!currentPay)return;$('submitBtn').disabled=true;
+ try{await api('/payments/'+currentPay.ref+'/submit',{method:'POST',body:{method:$('method').value,txn:$('txn').value.trim(),sender:$('sender').value.trim()}});
+  show('✅ পাঠানো হয়েছে! যাচাই হলেই subscription নিজে চালু হবে।','ok');await loadMe();
+ }catch(e){show('⚠️ '+e.message,'err');}$('submitBtn').disabled=false;};
+if(new URLSearchParams(location.search).get('paid'))show('✅ পেমেন্ট সম্পন্ন! subscription চালু হতে একটু সময় লাগতে পারে — নিচে অবস্থা দেখুন।','ok');
+loadPlans().catch(e=>show('⚠️ প্ল্যান লোড হয়নি: '+e.message,'err'));loadMe();
+</script></body></html>
