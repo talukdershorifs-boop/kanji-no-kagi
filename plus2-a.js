@@ -564,10 +564,7 @@ function injectPlus(){
     card('#aichat','🗣️',A('AI-এর সাথে জাপানি বলুন','Speak Japanese with AI','AI会話練習'),
       A('দৃশ্য বেছে মুখে বলুন — ভুল শুধরে দেবে, বাংলা সাহায্যও আছে',
         'Pick a scene and speak — mistakes corrected, Bengali help included','場面を選んで話そう'))
-   +card('#kanjiwrite','✍️',A('কাঞ্জি লেখা অনুশীলন','Kanji writing practice','漢字を書く練習'),
-      A('আঙুলে লিখুন, stroke order শিখুন, যাচাই করুন',
-        'Draw with your finger, learn stroke order, get checked','なぞって書いてチェック'))
-   +card('#report','📋',A('আমার অগ্রগতি রিপোর্ট','My progress report','学習レポート'),
+      +card('#report','📋',A('আমার অগ্রগতি রিপোর্ট','My progress report','学習レポート'),
       A('XP, streak, মক ফল — এক পেজে, শেয়ার করা যায়',
         'XP, streak, mock results — one page, easy to share','XP・連続・模試結果を1ページに'))
    +card('#refer2','🎁',A('বন্ধুকে আমন্ত্রণ','Invite friends','友達招待'),

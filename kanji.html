@@ -255,7 +255,7 @@ body.reelon{overflow:hidden}
 <header>
  <div class="top"><a href="./" style="display:flex;align-items:center;gap:8px;text-decoration:none"><span style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:4px 10px;font:800 13px sans-serif">‹ ManabiFly</span><span class="logo">漢字マスター</span></a><label for="langsel" style="color:#fff;font-size:13px;opacity:.9">🌐 ভাষা</label><select id="langsel" aria-label="Language" style="min-height:34px;padding:2px 8px;border-radius:10px;background:#fff;color:#14262c"></select>
   <div class="stats" style="display:none"><div><b id="sDue">0</b>আজ বাকি</div><div><b id="sLearn">0</b>শেখা</div><div><b id="sMaster">0</b>পাকা</div><div><b id="sStreak">0</b>দিন টানা</div><div><b id="sXp">0</b>XP</div></div></div>
- <nav id="nav"><a href="#home">🏯 <span class="kh">কাঞ্জি হোম</span></a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
+ <nav id="nav"><a href="#home">🏯 <span class="kh">কাঞ্জি হোম</span></a><a href="#today">🃏 আজকের কার্ড</a><a href="#ladder">🪜 কাঞ্জির সিঁড়ি</a><a href="#games">🎮 খেলা</a><a href="#write">✍️ লেখা</a><a href="./kanjiwrite">🖐️ হাতে লেখা</a><a href="#quiz">✏️ কুইজ</a><a href="#learn">📚 শেখো</a><a href="#all">📖 সব কাঞ্জি</a><a href="#families">🔑 পরিবার</a><a href="#test">🏆 টেস্ট</a><a href="#progress">📈 অগ্রগতি</a></nav>
 </header>
 <main id="view"></main>
 <div class="toast" id="toast"></div>
@@ -791,7 +791,8 @@ function vKHome(){const P=(b,e,i)=>LANG==='bn'?b:LANG==='id'?i:e;const vals=Obje
  const T=[['#reel','🎬',P('কাঞ্জি রিল — একটা একটা করে','Kanji reels — one by one','Reel kanji — satu per satu'),P('দাগ আঁকা, উচ্চারণ, উদাহরণ — নিজে থেকে চলে','Stroke animation, readings, examples — auto-play','Animasi goresan, bacaan, contoh — otomatis'),'#E11D48'],['#today','🃏',P('আজকের কার্ড','Today’s cards','Kartu hari ini'),P('প্রতিদিন কয়েকটা নতুন কাঞ্জি আর পুরনোগুলোর রিভিশন','A few new kanji plus review each day','Beberapa kanji baru + ulangan setiap hari'),'#F59E0B'],
  ['#learn','📚',P('ধাপে ধাপে শেখো','Learn step by step','Belajar bertahap'),P('N5 থেকে N1 লেভেল অনুযায়ী','By JLPT level N5→N1','Per level N5→N1'),'#2563EB'],
  ['#write','✍️',P('লেখা অনুশীলন','Writing practice','Latihan menulis'),P('আঙুল দিয়ে লিখে স্ট্রোক অর্ডার শেখো','Trace with your finger, learn stroke order','Tulis dengan jari, urutan goresan'),'#16A34A'],
- ['#games','🎮',P('খেলা','Games','Permainan'),P('মজার খেলায় মুখস্থ','Memorise through games','Hafal lewat permainan'),'#DB2777'],
+ ['./kanjiwrite','🖐️',P('হাতে লেখা কাঞ্জি','Handwriting kanji','Tulis kanji dengan tangan'),P('আঙুলে লিখুন, stroke order শিখুন, যাচাই করুন','Draw with your finger, learn stroke order, get checked','Gambar dengan jari, urutan goresan, diperiksa'),'#0E7490'],
+  ['#games','🎮',P('খেলা','Games','Permainan'),P('মজার খেলায় মুখস্থ','Memorise through games','Hafal lewat permainan'),'#DB2777'],
  ['#quiz','✏️',P('কুইজ','Quiz','Kuis'),P('অর্থ ও উচ্চারণ যাচাই','Check meanings & readings','Uji arti & bacaan'),'#7C3AED'],
  ['#test','🏆',P('লেভেল টেস্ট','Level test','Tes level'),P('নিজের লেভেল জানো','Find your level','Ketahui levelmu'),'#B45309'],
  ['#ladder','🪜',P('কাঞ্জির সিঁড়ি','Kanji ladder','Tangga kanji'),P('সহজ থেকে কঠিন ক্রমে','Easy to hard, one by one','Dari mudah ke sulit'),'#0891B2'],
