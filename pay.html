@@ -113,4 +113,4 @@ $('submitBtn').onclick=async()=>{if(!currentPay)return;$('submitBtn').disabled=t
  }catch(e){show('⚠️ '+e.message,'err');}$('submitBtn').disabled=false;};
 if(new URLSearchParams(location.search).get('paid'))show('✅ পেমেন্ট সম্পন্ন! subscription চালু হতে একটু সময় লাগতে পারে — নিচে অবস্থা দেখুন।','ok');
 loadPlans().catch(e=>show('⚠️ প্ল্যান লোড হয়নি: '+e.message,'err'));loadMe();
-</script></body></html>
+</script><script>fetch('https://api.manabifly.com/api/config').then(r=>r.json()).then(c=>{if(c.payments_enabled!==true){document.body.innerHTML='<div style="font-family:sans-serif;text-align:center;padding:60px 20px"><div style="font-size:56px">🎁</div><h1>এখন সবকিছু ফ্রি / Everything is free now</h1><p>Payment option এখন বন্ধ। <a href="https://manabifly.com">manabifly.com</a>-এ signup করুন, admin approve করলেই সব ফ্রি ব্যবহার করতে পারবেন।</p></div>'}}).catch(()=>{})</script></body></html>
