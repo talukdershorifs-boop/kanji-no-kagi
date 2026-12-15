@@ -651,21 +651,37 @@ function qGuess(){const fs=FAMS.filter(f=>!f.rad&&f.on!=='—');for(let t=0;t<40
 function speedRun(){const p=gpool();Q={kind:'game',list:Array.from({length:120},()=>{const x=rnd(p);const others=shuffle(ITEMS.filter(y=>y.k!==x.k&&y.m!==x.m)).slice(0,3);return {k:x.k,big:x.k,cls:'qk',ask:'অর্থ কী? (দ্রুত!)',ans:x.m,opts:shuffle([x.m,...others.map(y=>y.m)])}}),i:0,ok:0,t0:Date.now(),wrong:[],deadline:Date.now()+60000};drawQ()}
 
 
-/* ---------- all kanji browser ---------- */
-let AF={lv:'all',st:'all',srt:'stroke',q:''};
-function vAll(){const st=k=>{const c=S.cards[k];return !c||!c.b?'new':c.b>=4?'mas':'lrn'};
- let L=ITEMS.slice();if(AF.lv!=='all')L=L.filter(x=>x.lv===AF.lv);if(AF.st!=='all')L=L.filter(x=>st(x.k)===AF.st);if(AF.q)L=L.filter(x=>x.k.includes(AF.q)||x.m.includes(AF.q)||x.on.includes(AF.q)||x.kun.includes(AF.q));
- L.sort(AF.srt==='stroke'?(a,b)=>(a.s||0)-(b.s||0):AF.srt==='level'?(a,b)=>LV.indexOf(a.lv)-LV.indexOf(b.lv):(a,b)=>(a.on>b.on?1:-1));
- const cnt={new:0,lrn:0,mas:0};ITEMS.forEach(x=>cnt[st(x.k)]++);
- view.innerHTML=`<div class="panel"><h2>📖 সব কাঞ্জি (${bn(ITEMS.length)})</h2><div class="big3" style="margin:8px 0"><div><b>${bn(cnt.new)}</b>নতুন</div><div><b>${bn(cnt.lrn)}</b>শেখা</div><div><b>${bn(cnt.mas)}</b>পাকা</div></div>
- <div class="row"><select id="afl"><option value="all">সব লেভেল</option>${LV.map(l=>`<option ${AF.lv===l?'selected':''}>${l}</option>`).join('')}</select>
- <select id="afs"><option value="all">সব অবস্থা</option><option value="new" ${AF.st==='new'?'selected':''}>নতুন</option><option value="lrn" ${AF.st==='lrn'?'selected':''}>শেখা</option><option value="mas" ${AF.st==='mas'?'selected':''}>পাকা</option></select>
- <select id="afo"><option value="stroke" ${AF.srt==='stroke'?'selected':''}>স্ট্রোক অনুযায়ী</option><option value="level" ${AF.srt==='level'?'selected':''}>লেভেল অনুযায়ী</option><option value="on" ${AF.srt==='on'?'selected':''}>উচ্চারণ অনুযায়ী</option></select></div>
- <input type="search" id="afq" placeholder="কাঞ্জি, উচ্চারণ বা অর্থ" value="${esc(AF.q)}" style="margin-top:8px">
- <p class="muted">${bn(L.length)}টি দেখাচ্ছে • 🟩 পাকা 🟨 শেখা ⬜ নতুন • চাপ দিলে শুনবে ও বিস্তারিত খুলবে</p>
- <div class="kgrid">${L.map(x=>`<div class="kc ${st(x.k)}" data-open="${esc(x.k)}"><span class="kk">${esc(x.k)}</span><span class="ks">${esc(x.lv)}・${bn(x.s||0)}</span><span class="km">${esc(x.m)}</span></div>`).join('')}</div></div>`;
- const g=id=>document.getElementById(id);g('afl').onchange=e=>{AF.lv=e.target.value;vAll()};g('afs').onchange=e=>{AF.st=e.target.value;vAll()};g('afo').onchange=e=>{AF.srt=e.target.value;vAll()};
- let qt;g('afq').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{AF.q=e.target.value.trim();vAll();const q=g('afq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},350)}}
+/* ---------- all kanji browser: complete JLPT N5-N1 segments ---------- */
+let AF={lv:'N5',st:'all',srt:'freq',q:'',n:240};
+async function vAll(){
+ view.innerHTML=`<div class="panel"><p class="muted">⏳ ${T('JLPT-এর সব কাঞ্জি লোড হচ্ছে…','Loading all JLPT kanji…','Memuat semua kanji JLPT…')}</p></div>`;
+ try{await allLoad()}catch(e){view.innerHTML=`<div class="panel">${T('ইন্টারনেট সংযোগ লাগবে (প্রথমবার)।','Internet needed (first time).','Perlu internet (pertama kali).')}</div>`;return}
+ if(!location.hash.startsWith('#all'))return;
+ const JLPT=ALL.filter(r=>r[1]>=1&&r[1]<=5);
+ const counts=LV.map((l,i)=>JLPT.filter(r=>r[1]===i+1).length);
+ const st=k=>{const c=S.cards[k];if(c&&c.b>=4)return'mas';if((c&&c.b>0)||(S.xk||{})[k])return'lrn';return'new'};
+ let L=AF.lv==='all'?JLPT.slice():JLPT.filter(r=>r[1]===LV.indexOf(AF.lv)+1);
+ if(AF.st!=='all')L=L.filter(r=>st(r[0])===AF.st);
+ if(AF.q){const q=AF.q.toLowerCase();L=JLPT.filter(r=>r[0].includes(AF.q)||r[3].toLowerCase().includes(q)||r[4].includes(AF.q)||r[5].includes(AF.q)||meanOf(r).toLowerCase().includes(q));if(AF.st!=='all')L=L.filter(r=>st(r[0])===AF.st)}
+ L.sort(AF.srt==='stroke'?(a,b)=>a[2]-b[2]||a[6]-b[6]:AF.srt==='on'?(a,b)=>(a[4]>b[4]?1:-1):AF.srt==='level'?(a,b)=>a[1]-b[1]||a[6]-b[6]:(a,b)=>a[6]-b[6]);
+ const cnt={new:0,lrn:0,mas:0};JLPT.forEach(r=>cnt[st(r[0])]++);
+ const seg=(v,label,n)=>`<button class="${AF.lv===v?'pri':''}" data-lv="${v}" style="flex:1;min-width:92px">${label}<br><small>${bn(n)} ${T('টি','kanji','kanji')}</small></button>`;
+ view.innerHTML=`<div class="panel"><h2>📖 ${T('JLPT-এর সব কাঞ্জি','All JLPT kanji','Semua kanji JLPT')} (${bn(JLPT.length)})</h2>
+ <p class="muted">${T('লেভেল অনুযায়ী আলাদা ভাগ: N5 থেকে N1 পর্যন্ত প্রতিটা লেভেলের সব কাঞ্জি। কোনোটা বাদ নেই।','Segmented by level: every kanji for each level from N5 to N1. Nothing omitted.','Terbagi per level: semua kanji tiap level dari N5 sampai N1. Tidak ada yang terlewat.')}</p>
+ <div class="big3" style="margin:8px 0"><div><b>${bn(cnt.new)}</b>${T('নতুন','new','baru')}</div><div><b>${bn(cnt.lrn)}</b>${T('শেখা','learned','dipelajari')}</div><div><b>${bn(cnt.mas)}</b>${T('পাকা','mastered','dikuasai')}</div></div>
+ <div class="row" style="gap:6px">${LV.map((l,i)=>seg(l,l,counts[i])).join('')}${seg('all',T('সব JLPT','All JLPT','Semua JLPT'),JLPT.length)}</div>
+ <div class="row" style="margin-top:8px">
+ <select id="afs"><option value="all">${T('সব অবস্থা','All status','Semua status')}</option><option value="new" ${AF.st==='new'?'selected':''}>${T('নতুন','New','Baru')}</option><option value="lrn" ${AF.st==='lrn'?'selected':''}>${T('শেখা','Learned','Dipelajari')}</option><option value="mas" ${AF.st==='mas'?'selected':''}>${T('পাকা','Mastered','Dikuasai')}</option></select>
+ <select id="afo"><option value="freq" ${AF.srt==='freq'?'selected':''}>${T('বেশি ব্যবহৃত আগে','Most useful first','Paling berguna dulu')}</option><option value="stroke" ${AF.srt==='stroke'?'selected':''}>${T('স্ট্রোক অনুযায়ী','By strokes','Menurut goresan')}</option><option value="level" ${AF.srt==='level'?'selected':''}>${T('লেভেল অনুযায়ী','By level','Menurut level')}</option><option value="on" ${AF.srt==='on'?'selected':''}>${T('উচ্চারণ অনুযায়ী','By reading','Menurut bacaan')}</option></select></div>
+ <input type="search" id="afq" placeholder="${T('সব JLPT কাঞ্জিতে খুঁজুন: কাঞ্জি, উচ্চারণ বা অর্থ','Search all JLPT kanji: kanji, reading or meaning','Cari semua kanji JLPT: kanji, bacaan atau arti')}" value="${esc(AF.q)}" style="margin-top:8px">
+ <p class="muted">${AF.q?T('খোঁজার ফল','Search results','Hasil pencarian'):esc(AF.lv==='all'?T('সব JLPT','All JLPT','Semua JLPT'):AF.lv)}: ${bn(L.length)}${T('টি',' kanji',' kanji')} • 🟩 ${T('পাকা','mastered','dikuasai')} 🟨 ${T('শেখা','learned','dipelajari')} ⬜ ${T('নতুন','new','baru')} • ${T('চাপ দিলে বিস্তারিত খুলবে','tap for details','ketuk untuk detail')}</p>
+ <div class="kgrid">${L.slice(0,AF.n).map(r=>`<div class="kc ${st(r[0])}" data-x="${esc(r[0])}" style="cursor:pointer"><span class="kk">${esc(r[0])}</span><span class="ks">${LV[r[1]-1]}・${bn(r[2])}</span><span class="km">${esc(meanOf(r).split(/[,،;]/)[0].slice(0,24))}</span></div>`).join('')}</div>
+ ${L.length>AF.n?`<button id="afm" class="pri" style="width:100%;margin-top:10px">${T('আরও দেখাও','Show more','Tampilkan lagi')} (${bn(L.length-AF.n)})</button>`:''}</div>`;
+ view.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{AF.lv=b.dataset.lv;AF.q='';AF.n=240;vAll()});
+ view.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>openX(e.dataset.x));
+ const g=id=>document.getElementById(id);g('afs').onchange=e=>{AF.st=e.target.value;AF.n=240;vAll()};g('afo').onchange=e=>{AF.srt=e.target.value;vAll()};
+ const m=g('afm');if(m)m.onclick=()=>{AF.n+=480;vAll()};
+ let qt;g('afq').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{AF.q=e.target.value.trim();AF.n=240;vAll().then(()=>{const q=g('afq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}})},350)}}
 function heatHTML(){const t=today();let cells='';for(let i=41;i>=0;i--){const d=addDays(t,-i),n=(S.days||{})[d]||0;const lv=n===0?0:n<10?1:n<25?2:n<50?3:4;cells+=`<div class="hm h${lv}" title="${d}: ${n}"></div>`}
  return `<div class="panel"><h2>📅 ৬ সপ্তাহের অনুশীলন</h2><div class="hmg">${cells}</div><p class="muted">যত গাঢ় সবুজ, সেদিন তত বেশি অনুশীলন। প্রতিদিন অন্তত একটা ঘর সবুজ রাখো!</p></div>`}
 function backupHTML(){return `<div class="panel"><h2>💾 অগ্রগতি ব্যাকআপ / অন্য ফোনে নেওয়া</h2><p class="muted">"কপি" চেপে কোডটা নিজের LINE/নোটে রেখে দিন। নতুন ফোনে কোডটা পেস্ট করে "রিস্টোর" চাপুন।</p><textarea id="bk" style="min-height:60px;font-size:12px"></textarea><div class="row" style="margin-top:6px"><button id="bkc">📋 কপি</button><button id="bkr">♻️ রিস্টোর</button><span class="muted" id="bkm"></span></div></div>`}
