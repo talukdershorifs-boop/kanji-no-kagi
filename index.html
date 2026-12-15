@@ -19,6 +19,18 @@ var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count
 });})();
 </script>
 
+<base href="/">
+<script>/* Clean URLs: /grammar instead of /#grammar (hash kept internally, address bar clean) */
+(function(){var R=/^[a-z][a-z0-9-]*$/;
+function clean(r){return(!r||r==='home')?'/':'/'+r}
+function rewrite(){var r=location.hash.slice(1);if(r.indexOf('reset=')===0)return;if(r&&!R.test(r))return;try{history.replaceState(null,'',clean(r)+location.search)}catch(e){}}
+function fromPath(){var r=location.pathname.replace(/^\//,'').replace(/\/$/,'');if(r&&R.test(r)&&location.hash!=='#'+r){location.hash=r;return true}return false}
+addEventListener('hashchange',function(){setTimeout(rewrite,0)});
+addEventListener('popstate',function(){if(!fromPath()){var r=location.pathname.replace(/^\//,'');if(!r&&location.hash)location.hash='home'}});
+if(location.pathname!=='/'&&!fromPath()){}
+else if(location.hash)setTimeout(rewrite,0);
+window.__mfClean=clean;})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ManabiFly — 学んで、世界へ羽ばたこう</title>
 <link rel="manifest" href="manifest.json">
