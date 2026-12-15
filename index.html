@@ -1673,7 +1673,7 @@ const CP_FIELDS=[
  ['representative','代表者名','প্রতিনিধির নাম (ঐচ্ছিক)','Representative (optional)','text',0,'']];
 const CP_ALIAS={company_name:['company_name','name','company'],furigana:['furigana','kana','name_kana'],representative:['representative','representative_name','president','ceo'],industry:['industry','sector','business_type'],corporate_number:['corporate_number','corporate_no','houjin_bango','company_number'],postal_code:['postal_code','zip','zip_code','postcode'],address:['address'],phone:['phone','tel','telephone'],fax:['fax'],email:['email','mail'],website:['website','url','homepage','web'],founded:['founded','founded_date','established','established_date'],capital:['capital'],employees:['employees','employee_count','staff_count','headcount'],contact_name:['contact_name','contact','person_in_charge'],department:['department','dept','division'],contact_title:['contact_title','title','position'],billing_info:['billing_info','billing','invoice_info','billing_address']};
 const cpVal=(prof,k)=>{for(const a of (CP_ALIAS[k]||[k]))if(prof&&prof[a]!=null&&prof[a]!=='')return String(prof[a]);return ''};
-async function companyProfileCard(box){if(!box)return;if(mgmtDevOnly()){box.remove();return}
+async function companyProfileCard(box){if(!box)return;
  const head=`<h2>🏢 会社情報 <small class="mut">${esc(A('কোম্পানির প্রোফাইল','Company profile'))}</small></h2>`;
  box.innerHTML=head+`<p class="mut">${esc(t('loading'))}</p>`;
  let j;try{j=await api('/org/company-profile')}catch(e){box.innerHTML=head+`<p class="mut">⚠️ ${esc(errMsg(e))}</p>`;return}
