@@ -53,9 +53,21 @@ function render(){const v=document.querySelector('#view')||document.querySelecto
  #ono-root button{display:inline-flex!important;align-items:center;justify-content:center}
  .ono-hero{background:linear-gradient(135deg,#101E4B,#1C2E5E 55%,#C2255C);color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:14px}
  .ono-hero h1{color:#fff!important;margin:0 0 6px;font-size:32px}.ono-hero p{margin:0;opacity:.95;color:#fff!important}
- .ono-cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
- .ono-cat{display:inline-flex;align-items:center;flex:0 0 auto;border:1.5px solid var(--line,#D8DEE9);background:var(--sf,#fff);color:var(--ink,#17203A);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
- .ono-cat.on{background:#1C2E5E;color:#fff;border-color:#1C2E5E}
+ .ono-cathead{font-size:21px;font-weight:900;color:#1C2E5E;margin:4px 0 4px}
+ .ono-catsub{color:#68738A;margin:0 0 12px;font-size:14.5px}
+ .ono-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin-bottom:18px}
+ .ono-cat{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;border:2.5px solid var(--line,#D8DEE9);background:var(--sf,#fff);color:var(--ink,#17203A);border-radius:18px;padding:16px 10px 14px;cursor:pointer;min-height:118px;box-shadow:0 2px 8px rgba(16,30,75,.05)}
+ .ono-cat .ono-cat-ico{font-size:40px;line-height:1.1}
+ .ono-cat .ono-cat-name{font-weight:900;font-size:16px;line-height:1.35}
+ .ono-cat .ono-cat-count{font-size:13px;font-weight:800;color:#C2255C;background:#FDE7EF;border-radius:999px;padding:2px 12px}
+ .ono-cat.on{background:#1C2E5E;color:#fff;border-color:#C2255C;border-width:3.5px;box-shadow:0 6px 18px rgba(28,46,94,.35)}
+ .ono-cat.on .ono-cat-count{background:#C2255C;color:#fff}
+ .ono-cat .ono-cat-check{display:none;position:absolute;top:8px;right:10px;font-size:19px}
+ .ono-cat.on .ono-cat-check{display:block}
+ .ono-selhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#EEF2FB;border:2px solid #C9D5F2;border-radius:14px;padding:11px 14px;margin:14px 0 6px}
+ .ono-selhead b{font-size:18px;color:#1C2E5E}
+ .ono-clear{border:none;background:#C2255C;color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;cursor:pointer}
+ @media(max-width:560px){.ono-cats{grid-template-columns:1fr 1fr;gap:10px}.ono-cat{min-height:112px;padding:14px 8px 12px}.ono-cat .ono-cat-ico{font-size:38px}.ono-cat .ono-cat-name{font-size:15.5px}}
  .ono-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
  .ono-card{background:var(--sf,#fff);border:1px solid var(--line,#E2E8F0);border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(16,30,75,.06)}
  .ono-pic{height:104px;display:flex;align-items:center;justify-content:center}.ono-pic span{font-size:58px;line-height:1}
@@ -75,19 +87,21 @@ function render(){const v=document.querySelector('#view')||document.querySelecto
  <div class="ono-hero"><h1>💬 オノマトペ</h1>
  <p>${esc(L('দৈনন্দিন জীবনের শব্দ-ছবি — ছবি দেখে, উদাহরণ শুনে সহজে শিখুন','Everyday sound-and-feeling words — learn easily with pictures and examples','日常のオノマトペを絵と例で学ぼう'))}</p>
  <p style="margin-top:8px"><b>${DATA.length}</b> ${esc(L('টি শব্দ','words','語'))} · ${Object.keys(CATS).length} ${esc(L('টি বিভাগ','categories','カテゴリ'))} · ✅ ${kn} ${esc(L('টি শেখা','learned','覚えた'))}</p></div>
+ <h2 class="ono-cathead">👇 ${esc(L('বিভাগ বেছে নিন','Choose a category','カテゴリを選ぶ'))}</h2>
+ <p class="ono-catsub">${esc(L('যে বিভাগে চাপ দেবেন, শুধু সেই বিভাগের শব্দগুলোই নিচে দেখাবে','Tap a category and only its words will show below','カテゴリを押すと、その言葉だけが下に出ます'))}</p>
+ <div class="ono-cats"><button class="ono-cat ${state.cat==='all'?'on':''}" data-ono-cat="all" aria-pressed="${state.cat==='all'}"><span class="ono-cat-check">✅</span><span class="ono-cat-ico">🌈</span><span class="ono-cat-name">${esc(L('সব বিভাগ','All categories','全部'))}</span><span class="ono-cat-count">${DATA.length} ${esc(L('টি শব্দ','words','語'))}</span></button>
+ ${Object.entries(CATS).map(([k,c])=>`<button class="ono-cat ${state.cat===k?'on':''}" data-ono-cat="${k}" aria-pressed="${state.cat===k}"><span class="ono-cat-check">✅</span><span class="ono-cat-ico">${c[0]}</span><span class="ono-cat-name">${esc(isBn()?c[1]:isJa()?c[3]:c[2])}</span><span class="ono-cat-count">${DATA.filter(d=>d[4]===k).length} ${esc(L('টি শব্দ','words','語'))}</span></button>`).join('')}</div>
  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:6px">
   <input id="ono-q" value="${esc(state.q)}" placeholder="🔎 ${esc(L('খুঁজুন: どきどき / dokidoki / ধুকধুক','Search: どきどき / dokidoki','検索'))}" style="flex:1;min-width:210px">
   <button class="btn" id="ono-quiz-btn">✏️ ${esc(L('কুইজ (১০টি)','Quiz (10)','クイズ'))}</button></div>
- <div class="ono-cats"><button class="ono-cat ${state.cat==='all'?'on':''}" data-ono-cat="all">🌈 ${esc(L('সব','All','全部'))} (${DATA.length})</button>
- ${Object.entries(CATS).map(([k,c])=>`<button class="ono-cat ${state.cat===k?'on':''}" data-ono-cat="${k}">${c[0]} ${esc(isBn()?c[1]:isJa()?c[3]:c[2])} (${DATA.filter(d=>d[4]===k).length})</button>`).join('')}</div>
  <div id="ono-quiz">${quizHTML()}</div>
- <p class="mut">${list.length} ${esc(L('টি শব্দ দেখানো হচ্ছে','words','語'))}</p>
+ ${state.cat!=='all'?`<div class="ono-selhead" id="ono-selhead"><b>${CATS[state.cat][0]} ${esc(isBn()?CATS[state.cat][1]:isJa()?CATS[state.cat][3]:CATS[state.cat][2])}</b><span>${list.length} ${esc(L('টি শব্দ','words','語'))}</span><button class="ono-clear" data-ono-cat="all">✕ ${esc(L('সব দেখুন','Show all','全部見る'))}</button></div>`:`<p class="mut">${list.length} ${esc(L('টি শব্দ দেখানো হচ্ছে','words','語'))}</p>`}
  <div class="ono-grid">${list.slice(0,state.shown).map(card).join('')||'<div class="card">—</div>'}</div>
  ${list.length>state.shown?`<button class="btn" id="ono-more" style="width:100%;margin-top:14px;padding:13px">${esc(L('আরও দেখুন','Show more','もっと見る'))} (${list.length-state.shown})</button>`:''}
  </div>`;
  const q=document.getElementById('ono-q');
  q.oninput=()=>{state.q=q.value;state.shown=60;const pos=q.selectionStart;render();const nq=document.getElementById('ono-q');nq.focus();try{nq.setSelectionRange(pos,pos)}catch(e){}};
- v.querySelectorAll('[data-ono-cat]').forEach(b=>b.onclick=()=>{state.cat=b.dataset.onoCat;state.shown=60;render()});
+ v.querySelectorAll('[data-ono-cat]').forEach(b=>b.onclick=()=>{state.cat=b.dataset.onoCat;state.shown=60;render();const t=document.getElementById('ono-selhead')||document.getElementById('ono-q');if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth',block:'start'})});
  v.querySelectorAll('[data-ono-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();try{say(b.dataset.onoSay)}catch(err){}});
  v.querySelectorAll('[data-ono-known]').forEach(b=>b.onclick=()=>{let a=known();const w=b.dataset.onoKnown;
   a=a.includes(w)?a.filter(x=>x!==w):[...a,w];localStorage.setItem('mf_ono_known',JSON.stringify(a));render()});
