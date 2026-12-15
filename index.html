@@ -2744,14 +2744,18 @@ async function vVoices(){if(!isStaff()){location.hash='#home';return}const D2=aw
 
 /* ============ auto-translate any remaining English text into the chosen language ============ */
 const TRX={orig:new WeakMap(),q:new Map(),cache:{},lang:'',tm:null,busy:false,tries:0};
-const trOn=()=>!['bn','en','ja'].includes(LANG);
+const trOn=()=>LANG!=='bn'; /* bn is source for grammar; en/ja/other translate bn strings, others also English UI */
 let TRF={};function trFile(L){if(TRF[L]||['bn','en','ja'].includes(L))return;TRF[L]=fetch('data/tr/'+L+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRF[L]=d;if(LANG===L){TRX.known=null;trApply(document.body)}}).catch(()=>{TRF[L]={}})}
 let TRM=null;fetch('data/tr/_manual.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRM=d;if(trOn()){TRX.known=null;trApply(document.body)}}).catch(()=>{TRM={}});
 const trLook=s=>{const m=TRM&&TRM[LANG];if(m&&m[s])return m[s];const f=TRF[LANG];return (f&&typeof f==='object'&&!f.then&&f[s])||TRX.cache[s]};
 function trLoad(){trFile(LANG);if(TRX.lang===LANG&&TRX.known&&TRX.known.size>50)return;TRX.lang=LANG;TRX.cache=ls.get('ng_tr_'+LANG,{})||{};TRX.tries=0;TRX.known=new Set();try{for(const v of Object.values((I18&&I18.s)||{}))if(v&&v[LANG])TRX.known.add(String(v[LANG]).trim())}catch(e){}TRX.knownC=new Set([...TRX.known].map(trCore));if(!(I18&&I18.s))TRX.known=null}
 const trSkip=n=>{const p=n.parentElement;return !p||p.closest('script,style,textarea,input,select,code,[translate=no],.brand,.jj,.kgrid b,svg')};
 const trCore=s=>s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D0-9.,:;·•|/+\-–—()!?%→›‹▶✓✕]/gu,'').replace(/\s+/g,' ').trim();
-const trNeed=s=>{const x=s.trim(),c=trCore(x);return c.length>=3&&!/^[A-Z ]+$/.test(c)&&x.length>=3&&x.length<=500&&/[A-Za-z]{3,}/.test(x)&&!/[぀-ヿ一-鿿ঀ-৿]/.test(x)&&!/^(ManabiFly|TRIAL|DEV|XP|JLPT|JFT|LINE|PDF|OK|NG|REC)\b/.test(x)&&!/^[A-Z0-9 .:+\-·/]+$/.test(x)&&!/^https?:/.test(x)};
+const trNeed=s=>{const x=s.trim(),c=trCore(x);if(x.length<3||x.length>900||/^https?:/.test(x))return false;
+ const hasBn=/[ঀ-৿]/.test(x),hasEn=/[A-Za-z]{3,}/.test(x);
+ if(hasBn)return LANG!=='bn'&&c.length>=2; /* grammar explanations etc: Bengali source -> chosen language */
+ if(LANG==='en'||LANG==='ja'||LANG==='bn')return false; /* English UI already fine for en/ja */
+ return c.length>=3&&!/^[A-Z ]+$/.test(c)&&hasEn&&!/[぀-ヿ一-鿿]/.test(x)&&!/^(ManabiFly|TRIAL|DEV|XP|JLPT|JFT|LINE|PDF|OK|NG|REC)\b/.test(x)&&!/^[A-Z0-9 .:+\-·/]+$/.test(x)};
 function trApply(root){if(!trOn()||!root||typeof I18==='undefined'||!I18||!I18.s)return;trLoad();const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const miss=[];
  while(n=w.nextNode()){if(trSkip(n))continue;let src=TRX.orig.get(n);if(src===undefined){if(!trNeed(n.nodeValue)||(TRX.known&&(TRX.known.has(n.nodeValue.trim())||TRX.knownC.has(trCore(n.nodeValue))))||(ME&&n.nodeValue.trim()===ME.name))continue;src=n.nodeValue.trim();TRX.orig.set(n,src)}let tr=trLook(src);if(!tr){const m=/^([^A-Za-z]*?)([A-Za-z][\s\S]*?)([\s:：.。…!?)）]*)$/.exec(src);if(m&&m[2]!==src){const c=trLook(m[2].trim());if(c)tr=m[1]+c+m[3]}}if(tr){if(n.nodeValue.trim()!==tr)n.nodeValue=n.nodeValue.replace(n.nodeValue.trim(),tr)}else miss.push([n,src])}
  root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(el=>{const s=el.dataset.trp||el.getAttribute('placeholder');if(!trNeed(s))return;el.dataset.trp=s;if(trLook(s))el.setAttribute('placeholder',trLook(s));else miss.push([null,s])});
@@ -2759,7 +2763,7 @@ function trApply(root){if(!trOn()||!root||typeof I18==='undefined'||!I18||!I18.s
 function trFlush(){clearTimeout(TRX.tm);TRX.tm=setTimeout(async()=>{if(TRX.busy||!TRX.q.size||!trOn())return;TRX.busy=true;const lang=LANG,keys=[...TRX.q.keys()].slice(0,120);
  try{const j=await api('/tr',{method:'POST',body:{lang,items:keys}});const tr=j.tr||{};let n=0;for(const k of keys){if(tr[k]){TRX.cache[k]=tr[k];n++;(TRX.q.get(k)||[]).forEach(nd=>{if(nd.isConnected)nd.nodeValue=nd.nodeValue.replace(nd.nodeValue.trim(),tr[k])});TRX.q.delete(k)}}
   if(n){ls.set('ng_tr_'+lang,TRX.cache);document.querySelectorAll('[data-trp]').forEach(el=>{if(TRX.cache[el.dataset.trp])el.setAttribute('placeholder',TRX.cache[el.dataset.trp])})}
-  if(j.pending&&n&&TRX.tries++<30){TRX.busy=false;trFlush();return}if(!n)TRX.q.clear()}catch(e){TRX.q.clear()}TRX.busy=false},350)}
+  if(j.pending&&n&&TRX.tries++<60){TRX.busy=false;trFlush();return}if(!n)TRX.q.clear()}catch(e){TRX.q.clear()}TRX.busy=false},350)}
 new MutationObserver(ms=>{if(!trOn())return;for(const m of ms){if(m.type==='characterData'){const nd=m.target;if(!TRX.orig.has(nd))trApply(nd.parentElement)}else m.addedNodes.forEach(nd=>{if(nd.nodeType===1)trApply(nd);else if(nd.nodeType===3&&nd.parentElement)trApply(nd.parentElement)})}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 
 /* ============ illustrated how-to scenes (original flat SVG) ============ */
