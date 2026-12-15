@@ -677,12 +677,13 @@ const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const deviceId=()=>{let d=ls.get('ng_device','');if(!d){d=(crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));ls.set('ng_device',d)}return d};
 let TOKEN=ls.get('ng_token',null),ME=ls.get('ng_me',null),CFG=ls.get('ng_cfg',{});
 let S=ls.get('ng_state',{});S.book=S.book||{};S.st=S.st||{run:0,day:'',today:0,quiz:0,ok:0};S.wrong=S.wrong||{};S.qb=S.qb||{};
-let LANG=ls.get('ng_lang',null)||(ME&&ME.lang)||(()=>{const map=n=>{n=(n||'').toLowerCase();if(n.startsWith('zh'))return /tw|hk|hant/.test(n)?'zt':'zh';const b=n.split('-')[0];return b==='tl'?'fil':(LN[b]?b:null)};
+let SAVED_LANG=ls.get('ng_lang',null)||(ME&&ME.lang)||(()=>{const map=n=>{n=(n||'').toLowerCase();if(n.startsWith('zh'))return /tw|hk|hant/.test(n)?'zt':'zh';const b=n.split('-')[0];return b==='tl'?'fil':(LN[b]?b:null)};
  const ls0=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en']).map(map).filter(Boolean);
  const own=ls0.find(c=>c!=='en'&&c!=='ja');if(own)return own;
  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
  const TZ={'Asia/Dhaka':'bn','Asia/Jakarta':'id','Asia/Makassar':'id','Asia/Jayapura':'id','Asia/Pontianak':'id','Asia/Kathmandu':'ne','Asia/Katmandu':'ne','Asia/Ho_Chi_Minh':'vi','Asia/Saigon':'vi','Asia/Yangon':'my','Asia/Rangoon':'my','Asia/Manila':'fil','Asia/Bangkok':'th','Asia/Colombo':'si','Asia/Karachi':'ur','Asia/Kolkata':'hi','Asia/Calcutta':'hi','Asia/Ulaanbaatar':'mn','Asia/Phnom_Penh':'km','Asia/Vientiane':'lo','Asia/Tashkent':'uz','Asia/Samarkand':'uz','Asia/Almaty':'kk','Asia/Kuala_Lumpur':'ms','Asia/Seoul':'ko','Asia/Shanghai':'zh','Asia/Taipei':'zt','Asia/Hong_Kong':'zt','Asia/Tehran':'fa','Europe/Istanbul':'tr','Africa/Nairobi':'sw','Africa/Dar_es_Salaam':'sw','Asia/Riyadh':'ar','Asia/Dubai':'ar','Africa/Cairo':'ar','Europe/Moscow':'ru','Europe/Paris':'fr','Europe/Berlin':'de','Europe/Madrid':'es','Europe/Rome':'it','America/Sao_Paulo':'pt','Europe/Lisbon':'pt'};
  if(TZ[tz]&&LN[TZ[tz]])return TZ[tz];return ls0[0]||'en'})();
+let LANG=TOKEN?SAVED_LANG:'en'; /* login/landing always English; after login user's chosen language */
 let I18={s:{}};
 try{const sp=new URLSearchParams(location.search);const rf=sp.get('ref');if(rf)localStorage.setItem('ng_ref',rf.slice(0,12));const og=sp.get('org');if(og)localStorage.setItem('ng_org',og.slice(0,20))}catch(e){}
 const t=(k,v)=>{let s=((I18.s[k]||{})[LANG])||((I18.s[k]||{}).en)||k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
@@ -749,8 +750,8 @@ ta:['இந்த மின்னஞ்சலில் ஏற்கனவே க
 te:['ఈ ఇమెయిల్‌తో ఇప్పటికే ఖాతా ఉంది. దయచేసి లాగిన్ అవ్వండి.','{e} కు 6 అంకెల ధృవీకరణ కోడ్ పంపాము. ఇమెయిల్ చూసి కోడ్ నమోదు చేయండి.','కోడ్ తప్పు లేదా గడువు ముగిసింది.','ధృవీకరణ కోడ్','కోడ్ మళ్ళీ పంపండి']};
 const VM=(i,e)=>((VMSG[LANG]||VMSG.en)[i]||VMSG.en[i]).replace('{e}',e||'');
 const errMsg=e=>{const c=e&&e.code;if(ERR2[c])return '⚠️ '+A(ERR2[c][0],ERR2[c][1]);if(c==='exists')return '⚠️ '+VM(0);if(c==='bad_code')return '⚠️ '+VM(2);if(c==='wrong_login')return '❌ '+t('email_or_id')+' / '+t('password');if(c==='signup_closed')return '🔒';if(c==='locked'||c==='too_many')return '🔒 15 min';if(ERR[c])return '⚠️ '+t(ERR[c]);return c&&c!=='error'&&c!=='bad_response'?'⚠️ '+c:t('net_err')};
-function setAuth(tok,user){TOKEN=tok;ME=user;ls.set('ng_token',tok);ls.set('ng_me',user);if(user.state&&Object.keys(user.state).length){const mergeSt=(a,b)=>{if(Array.isArray(a)&&Array.isArray(b))return a.length>=b.length?a:b;if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={...b};for(const k in a)o[k]=k in b?mergeSt(a[k],b[k]):a[k];return o}if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);return a==null||a==='' ? b : a};S=mergeSt(S,user.state);S.book=S.book||{};S.st=S.st||{run:0,day:'',today:0,quiz:0,ok:0};ls.set('ng_state',S);saveS()}}
-function logout(expired){TOKEN=null;ME=null;ls.set('ng_token',null);ls.set('ng_me',null);location.hash='';render();if(expired)toast(t('login'))}
+function setAuth(tok,user){TOKEN=tok;ME=user;LANG=(user&&user.lang)||SAVED_LANG||'en';ls.set('ng_lang',LANG);ls.set('ng_token',tok);ls.set('ng_me',user);if(user.state&&Object.keys(user.state).length){const mergeSt=(a,b)=>{if(Array.isArray(a)&&Array.isArray(b))return a.length>=b.length?a:b;if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={...b};for(const k in a)o[k]=k in b?mergeSt(a[k],b[k]):a[k];return o}if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);return a==null||a==='' ? b : a};S=mergeSt(S,user.state);S.book=S.book||{};S.st=S.st||{run:0,day:'',today:0,quiz:0,ok:0};ls.set('ng_state',S);saveS()}}
+function logout(expired){TOKEN=null;ME=null;SAVED_LANG=LANG;LANG='en';ls.set('ng_token',null);ls.set('ng_me',null);location.hash='';render();if(expired)toast(t('login'))}
 const isStaff=()=>ME&&['teacher','admin','dev'].includes(ME.role),isAdmin=()=>ME&&['admin','dev'].includes(ME.role);
 const canDL=()=>!!ME&&(isAdmin()||ME.dl_ok);
 const kaigoOK=()=>!!ME&&(isAdmin()||ME.kaigo||(+ME.kaigo_until||0)>Date.now());
