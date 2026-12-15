@@ -2690,7 +2690,7 @@ function orgTabs(){const box=document.getElementById('ob');if(!box)return;
  [...box.children].forEach(el=>{if(el===bar)return;el.style.display=sec(el)===ORGSEC?'':'none'});
  bar.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{ORGSEC=b.dataset.os;sessionStorage.setItem('orgsec',ORGSEC);orgTabs();scrollTo({top:0,behavior:'smooth'})})}
 
-async function joinOrg(code){try{const j=await api('/org/join',{method:'POST',body:{code}});ME=j.user;ls.set('ng_me',ME);try{localStorage.removeItem('ng_org')}catch(e){}toast('🏫 ✅ '+j.org);shell();route()}catch(e){toast(e.code==='bad_code'?'⚠️ '+t('org_code'):e.code==='org_full'?'⚠️ 👥 max':e.code==='org_expired'?'⛔':errMsg(e))}}
+async function joinOrg(code){try{const j=await api('/org/join',{method:'POST',body:{code}});ME=j.user;ls.set('ng_me',ME);try{localStorage.removeItem('ng_org')}catch(e){}toast(j.pending?'📨 '+A('যোগের request developer-এর কাছে গেছে — approve হলে যোগ হবেন','Join request sent to the developer — you will be added once approved'):'🏫 ✅ '+j.org);shell();route()}catch(e){toast(e.code==='bad_code'?'⚠️ '+t('org_code'):e.code==='org_full'?'⚠️ 👥 max':e.code==='org_expired'?'⛔':errMsg(e))}}
 
 /* ============ Support centre: tickets as chat threads ============ */
 const TST={open:['📥','gold','受付'],progress:['🔧','blue','対応中'],resolved:['✅','','解決'],closed:['✅','','解決']};
