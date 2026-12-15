@@ -712,7 +712,7 @@ let SAVED_LANG=ls.get('ng_lang',null)||(ME&&ME.lang)||(()=>{const map=n=>{n=(n||
 let LANG=TOKEN?SAVED_LANG:'en'; /* login/landing always English; after login user's chosen language */
 let I18={s:{}};
 try{const sp=new URLSearchParams(location.search);const rf=sp.get('ref');if(rf)localStorage.setItem('ng_ref',rf.slice(0,12));const og=sp.get('org');if(og)localStorage.setItem('ng_org',og.slice(0,20))}catch(e){}
-const t=(k,v)=>{let s=((I18.s[k]||{})[LANG])||((I18.s[k]||{}).en)||k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+const t=(k,v)=>{if(k==='org_plan')return 'Admin Management Panel';let s=((I18.s[k]||{})[LANG])||((I18.s[k]||{}).en)||k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const tj=k=>((I18.s[k]||{}).ja)||k;
 /* Japanese leads, the chosen language follows underneath (English too when the chosen language is Japanese) */
 const D=(k,v)=>`<span class="jl">${esc(LANG==='ja'?tj(k):tj(k))}</span>${LANG==='ja'?`<span class="tl">${esc(((I18.s[k]||{}).en)||'')}</span>`:`<span class="tl">${esc(t(k,v))}</span>`}`;
@@ -922,8 +922,8 @@ function drawerHTML(plan){
  ${it('#tutor','🤖',t('tutor'),'AIチューター')}
  ${isStaff()?it('#teach','👩‍🏫',t('teach'),'指導'):''}
  ${isStaff()?it('#voices','🎙️',A('কণ্ঠ রেকর্ড','Voice recording','音声収録'),'録音'):''}
- ${gr(A('কোম্পানি','Company','会社'))}
- ${it('#org','🏢',t('org_plan'),'会社')}
+ ${gr(A('কোম্পানি','Company','管理パネル'))}
+ ${it('#org','🏢',t('org_plan'),'管理パネル')}
  ${org&&!mgmtDevOnly()?`<a href="#org" data-orgsec="att"><span class="di">🕐</span><span class="grow">${esc(A('উপস্থিতি','Attendance','勤怠'))}</span><span class="dj">出勤・退勤</span></a>`:''}
  ${payOn()?it('#plans','💎',t('plans'),'料金'):''}
  ${gr(A('আমার অ্যাকাউন্ট','My account','アカウント'))}
@@ -957,7 +957,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.drw a,.drw [data-lang]'))openDrawer(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openDrawer(false)});
 function shell(){
-  const tabs=[['#home','🏠','ホーム','home'],['#learn','🎓','学ぶ','learn'],['#classes','🎥','クラス','classes'],['#org','🏢','会社','org_plan'],['#profile','👤','マイページ','profile']];
+  const tabs=[['#home','🏠','ホーム','home'],['#learn','🎓','学ぶ','learn'],['#classes','🎥','クラス','classes'],['#org','🏢','管理パネル','org_plan'],['#profile','👤','マイページ','profile']];
   const plan=ME.access==='full'?(ME.role==='student'?String(ME.plan||'').toUpperCase():ME.role.toUpperCase()):ME.access==='trial'?'TRIAL':'FREE';
   root.innerHTML=`<header class="top"><div class="in"><button class="ham" data-drw="1" aria-label="Open menu">☰</button><div class="logo">${LOGO}</div><div><span class="brandn">${esc(brand())}</span><span class="brandj">${esc(BRAND_JA)}</span></div><div class="sp"></div>${payOn()?`<a class="planpill" href="#plans">💎 ${esc(plan)}</a>`:`<span class="planpill">🎁 FREE</span>`}<button class="bell" data-bell="1" aria-label="Notifications">🔔<i id="bcnt" style="display:none"></i></button>${langBtn()}</div></header>${drawerHTML(plan)}
   <main class="wrap" id="view"></main><nav class="tab">${tabs.map(([h,i,j,k])=>`<a href="${h}"><i>${i}</i><span class="j">${j}</span><span>${esc(LANG==='ja'?'':t(k))}</span></a>`).join('')}</nav>`;
@@ -1081,7 +1081,7 @@ function vHome(){const s=S.st,today=s.day===new Date().toISOString().slice(0,10)
  <div class="grid">${tiles(['#plus','#daily','#quiz','#srs','#review','#listen2','#speak','#dict','#tutor'])}</div>
  <div class="hsec"><h2>${esc(A('জাপানে জীবন','Life in Japan','日本の生活'))}</h2><span class="ln"></span></div>
  <div class="grid">${tiles(['#life','#manners','#soji','#tools','#search','#classes','#rewards','#rank'])}</div>
- <div class="hsec"><h2>🏢 ${esc(A('কোম্পানি','Company','会社'))}</h2><span class="ln"></span></div>
+ <div class="hsec"><h2>🏢 ${esc(A('কোম্পানি','Company','管理パネル'))}</h2><span class="ln"></span></div>
  <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;nextClassCard();liveBanner();pushOn(false);pushBanner()}
 function vLearn(){const G2=[[A('কোর্স','Courses','コース'),['#jobs','#library','#course','#grammar','#jlpt','#jft','kanji.html','#kana','#aichat']],[A('অনুশীলন','Practice','練習'),['#plus','#daily','#quiz','#srs','#review','#listen2','#speak','#dict','#tutor']],[A('জাপানে জীবন','Life in Japan','日本の生活'),['#life','#manners','#soji']],[A('আরও','More','その他'),['#tools','#search','#classes','#rewards','#rank']]];
  view.innerHTML=topBanners()+`<h1>${D('learn')}</h1>`+G2.map(([h,only])=>`<div class="hsec"><h2>${esc(h)}</h2><span class="ln"></span></div><div class="grid">${tiles(only)}</div>`).join('')}
@@ -1636,11 +1636,11 @@ window.addEventListener('error',e=>{if(e.message&&!/ResizeObserver|Script error/
 window.addEventListener('unhandledrejection',e=>{const m=String((e.reason&&(e.reason.stack||e.reason.message))||e.reason||'');if(m&&!/AbortError|Failed to fetch|net_err|login_required/.test(m))autoReport('Promise: '+m)});
 document.addEventListener('click',e=>{const h2=e.target.closest('[data-help]');if(!h2)return;if(h2.closest('header')&&location.hash!=='#support'){location.hash='#support';return}supportSheet()});
 
-/* ============ 団体プラン: schools / companies buy seats for their students ============ */
+/* ============ 管理パネル: schools / companies buy seats for their students ============ */
 const yen=n=>'¥'+Math.round(+n||0).toLocaleString();
 async function orgCalcCard(){let P;try{P=await api('/org/pricing')}catch(e){return ''}
  return `<div class="card" style="border:2px solid var(--ac);background:linear-gradient(135deg,var(--sf),var(--grS));position:relative;overflow:hidden" id="orgcalc"><div style="position:absolute;right:-18px;top:14px;transform:rotate(12deg);background:var(--ac);color:#fff;font-weight:900;padding:4px 34px;font-size:13px">50人 −35%</div>
- <h2 style="margin-top:0">🏫 ${DD('団体プラン','org_plan')}</h2><p class="sub">${esc(t('org_d'))}</p>
+ <h2 style="margin-top:0">🛡️ ${DD('管理パネル','org_plan')}</h2><p class="sub">${esc(t('org_d'))}</p>
  <div class="row">${P.tiers.map(x=>`<span class="chip ${x[0]===50?'red':'gold'}">👥 ${x[0]}+ → −${Math.round(x[1]*100)}%</span>`).join('')}</div>
  <div class="row" style="margin-top:6px">${P.months.filter(m=>m[1]>0).map(m=>`<span class="chip blue">📅 ${m[0]}${esc(t('month'))} → −${Math.round(m[1]*100)}%</span>`).join('')}</div>
  <div class="row" style="margin-top:12px"><div class="grow"><label>👥 ${esc(t('seats'))}: <b id="oseatv">50</b></label><input type="range" id="oseat" min="${P.min}" max="300" step="1" value="50" style="min-height:auto;padding:0"></div><div style="width:140px"><label>📅</label><select id="omon">${P.months.map(m=>`<option value="${m[0]}" ${m[0]===12?'selected':''}>${m[0]} ${esc(t('month'))}</option>`).join('')}</select></div></div>
@@ -2640,7 +2640,7 @@ async function orgSuite(anchor,owner,members){
  addPrintBtns();
  if(!window._ngPrintTimer)window._ngPrintTimer=setInterval(()=>{if(document.getElementById('ob'))addPrintBtns()},1500);
  await Promise.allSettled([owner?rKpi():Promise.resolve(),owner?rReport():Promise.resolve(),owner?rProgress():Promise.resolve(),rWork(),rShift(),rAtt(),rLeave(),rReq(),rSos(),rAnn(),rEval(),Promise.resolve(rPrintSet()),owner&&!(ME&&ME.org_id)?rCsv():Promise.resolve(),Promise.resolve(rRoles())]);tabs()}
-async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}</h1><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
+async function vOrg(){view.innerHTML=`<h1>🛡️ ${DD('管理パネル','org_plan')}</h1><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
  await refreshCfg();box.classList.toggle('mgmt-gated',mgmtDevOnly());
  try{j=await api('/org')}catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`;return}
  if(!j.org){box.innerHTML=(j.member?`<div class="card">✅ ${esc(j.member.name)} · ${new Date(j.member.until).toLocaleDateString()}</div><div class="card" id="omeet"></div>`:'')+await orgCalcCard();bindOrgCalc();if(j.member){const tch=canCreateMeet(false);meetCard(document.getElementById('omeet'),tch);{const pc=document.createElement('div');pc.className='card';pc.id='ocprofile';document.getElementById('omeet').after(pc);companyProfileCard(pc)}const tc=document.createElement('div');tc.className='card';document.getElementById('omeet').after(tc);orgTasks(tc,tch);orgSuite(tc,tch,[])}return}
