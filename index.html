@@ -25,10 +25,10 @@ var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count
 function clean(r){return(!r||r==='home')?'/':'/'+r}
 function rewrite(){var r=location.hash.slice(1);if(r.indexOf('reset=')===0)return;if(r&&!R.test(r))return;try{history.replaceState(null,'',clean(r)+location.search)}catch(e){}}
 function fromPath(){var r=location.pathname.replace(/^\//,'').replace(/\/$/,'');if(r&&R.test(r)&&location.hash!=='#'+r){location.hash=r;return true}return false}
-addEventListener('hashchange',function(){setTimeout(rewrite,0)});
+addEventListener('hashchange',function(){setTimeout(rewrite,900)});
 addEventListener('popstate',function(){if(!fromPath()){var r=location.pathname.replace(/^\//,'');if(!r&&location.hash)location.hash='home'}});
 if(location.pathname!=='/'&&!fromPath()){}
-else if(location.hash)setTimeout(rewrite,0);
+else if(location.hash)setTimeout(rewrite,900);
 window.__mfClean=clean;})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3349,7 +3349,7 @@ async function vProfile(){const s=S.st;
 /* ============ router ============ */
 const FREE=['tools','search','meet','support','ticket','org','legal','rewards','profile','plans','classes','teach','admin','paid','home','learn','room'];
 let CFGT=Date.now();
-async function route(){if(!ME)return;if(!window.__vx){window.__vx=1;loadVox().then(recBadge)}setTimeout(recBadge,0);if(Date.now()-CFGT>20000){CFGT=Date.now();refreshCfg().then(()=>{if(/^#?(home)?$/.test(location.hash.replace('#','')||'')&&document.getElementById('view'))vHome()})}const h=(location.hash||'#home').slice(1);const [a,b,c]=h.split('-');
+async function route(){if(!ME)return;if(!window.__vx){window.__vx=1;loadVox().then(recBadge)}setTimeout(recBadge,0);if(Date.now()-CFGT>20000){CFGT=Date.now();refreshCfg().then(()=>{if(/^#?(home)?$/.test(location.hash.replace('#','')||'')&&document.getElementById('view'))vHome()})}const h=(location.hash?location.hash.slice(1):(location.pathname.replace(/^\//,'').replace(/\/$/,'')||'home'));const [a,b,c]=h.split('-');
  const map={voices:'classes',soji:'learn',manners:'learn',support:'profile',ticket:'profile',gomi:'learn',life:'learn',legal:'profile',rewards:'profile',tutor:'learn',kana:'learn',srs:'learn',speak:'learn',dict:'learn',rank:'profile',plus:'learn',daily:'learn',listen2:'learn',mockana:'learn',cert2:'profile',challenge:'profile','company-report':'profile',room:'classes',book:'learn',ch:'learn',library:'learn',jlpt:'learn',jft:'learn',review:'learn',quiz:'learn',teach:'classes',admin:'profile',plans:'org',paid:'org',jobs:'learn',tools:'learn',search:'learn'};
  document.querySelectorAll('nav.tab a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+(map[a]||a)));window.scrollTo(0,0);
  if(a==='lang')return vLang();
