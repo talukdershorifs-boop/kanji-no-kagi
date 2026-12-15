@@ -650,18 +650,21 @@ header.top .brandn{font-size:17px;overflow:visible;text-overflow:clip}
 @media(min-width:1020px){nav.tab{width:80px!important;left:max(10px,calc(50% - 660px))!important;padding:6px 4px!important;border-radius:18px!important}nav.tab a{min-height:56px!important;padding:6px 2px!important;font-size:9.5px!important}nav.tab a i{font-size:19px!important}nav.tab a .j{font-size:10px!important}.wrap{padding-left:104px!important}}
 </style>
 
-<style id="org-clean">/* company dashboard clean */
-#ob{display:flex;flex-direction:column;gap:14px;max-width:980px;margin:0 auto}
-#ob .card{border-radius:18px;padding:18px}
-#ob .hero{border-radius:20px;padding:22px;background:linear-gradient(135deg,#16265c,#24387a);color:#fff}
-#ob .hero .big{font-size:28px;font-weight:900;margin:4px 0 10px}
-.orgbar{position:sticky;top:70px;z-index:6;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 4px 18px rgba(20,35,80,.08)}
-.orgrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.orgbar button{min-height:56px;border-radius:12px}
+<style id="org-clean">/* company dashboard compact grid */
+#ob{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1180px;margin:0 auto;align-items:start}
+#ob>.hero,#ob>#orgbar{grid-column:1/-1}
+#ob .card{border-radius:16px;padding:14px;margin:0}
+#ob .card h2{font-size:17px;margin:0 0 8px}
+#ob .hero{border-radius:18px;padding:16px 20px;background:linear-gradient(135deg,#16265c,#24387a);color:#fff}
+#ob .hero .big{font-size:26px;font-weight:900;margin:2px 0 8px}
+#ob table.tb{font-size:13px}#ob table.tb td,#ob table.tb th{padding:6px}
+.orgbar{position:sticky;top:66px;z-index:6;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 4px 16px rgba(20,35,80,.08)}
+.orgrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.orgbar button{min-height:50px;border-radius:11px;font-size:12px}
 .orgbar button.on{background:#24387a!important;color:#fff!important}
-#owid-card .row{gap:8px;margin-top:8px}#owid-card input,#owid-card select{min-height:48px}
-.cpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cpgrid .wide{grid-column:1/-1}
-@media(max-width:640px){.orgrow{grid-template-columns:repeat(4,minmax(0,1fr))}.cpgrid{grid-template-columns:1fr}#ob .card{padding:14px}}
+#owid-card .row{gap:8px;margin-top:8px}#owid-card input,#owid-card select{min-height:44px}
+.cpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cpgrid .wide{grid-column:1/-1}
+@media(max-width:820px){#ob{grid-template-columns:1fr}.orgrow{grid-template-columns:repeat(4,minmax(0,1fr))}.cpgrid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;font-family:sans-serif">
@@ -780,8 +783,7 @@ new MutationObserver(()=>{if(canDL())return;document.querySelectorAll('button,a'
    COMPANY_MGMT_DEV_ONLY drives CFG.company_mgmt_dev_only via /api/config. Default ON when
    the flag is unknown/stale, so gated UI never flashes for company users. */
 const mgmtDevOnly=()=>!isAdmin()&&(!CFG||CFG.company_mgmt_dev_only!==false);
-const mgmtSoonHTML=()=>`<div class="card" style="text-align:center;padding:26px 18px;border:2px dashed var(--line)"><div style="font-size:44px">🏢</div><h2 style="margin:8px 0 4px">${esc(A('কোম্পানি ব্যবস্থাপনার সুবিধা শীঘ্রই আসছে','Company management features coming soon','会社管理機能は近日公開'))}</h2><p class="mut" style="line-height:1.65;margin:0">${esc(A('কোন ছাত্র কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এখানেই দেখতে পারবেন। মূল কোম্পানি পেজ, সদস্য ও মিটিং ব্যবহার করুন।','See what each student is studying and how far they have progressed. Please use the basic company page, members and meetings.','各学生の学習状況と進捗を確認できます。基本の会社ページ、メンバー、会議をご利用ください。'))}</p></div>`;
-const hasAccess=()=>ME&&(ME.access==='full'||ME.access==='trial');
+const mgmtSoonHTML=()=>'';const hasAccess=()=>ME&&(ME.access==='full'||ME.access==='trial');
 /* ============ audio & progress ============ */
 /* ============ natural Japanese voice (iOS-safe: speak inside the tap) ============ */
 let VO=null,VOICES=[];
@@ -1073,7 +1075,7 @@ function vHome(){const s=S.st,today=s.day===new Date().toISOString().slice(0,10)
  <div class="hsec"><h2>${esc(A('জাপানে জীবন','Life in Japan','日本の生活'))}</h2><span class="ln"></span></div>
  <div class="grid">${tiles(['#life','#manners','#soji','#tools','#search','#classes','#rewards','#rank'])}</div>
  <div class="hsec"><h2>🏢 ${esc(A('কোম্পানি','Company','会社'))}</h2><span class="ln"></span></div>
- <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${mgmtDevOnly()?esc(A('কোম্পানি ব্যবস্থাপনার সুবিধা শীঘ্রই আসছে','Company management features coming soon','会社管理機能は近日公開')):esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;nextClassCard();liveBanner();pushOn(false);pushBanner()}
+ <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;nextClassCard();liveBanner();pushOn(false);pushBanner()}
 function vLearn(){const G2=[[A('কোর্স','Courses','コース'),['#jobs','#library','#course','#grammar','#jlpt','#jft','kanji.html','#kana','#aichat']],[A('অনুশীলন','Practice','練習'),['#plus','#daily','#quiz','#srs','#review','#listen2','#speak','#dict','#tutor']],[A('জাপানে জীবন','Life in Japan','日本の生活'),['#life','#manners','#soji']],[A('আরও','More','その他'),['#tools','#search','#classes','#rewards','#rank']]];
  view.innerHTML=topBanners()+`<h1>${D('learn')}</h1>`+G2.map(([h,only])=>`<div class="hsec"><h2>${esc(h)}</h2><span class="ln"></span></div><div class="grid">${tiles(only)}</div>`).join('')}
 /* ============ widgets ============ */
@@ -1892,7 +1894,7 @@ function empSuiteHTML(land){const F=[
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0">${F.map(f=>`<div style="${tile};border-radius:16px;padding:12px"><span style="font-size:26px">${f[0]}</span><b style="display:block;margin-top:4px">${esc(f[1])}</b><b style="display:block;font-size:13.5px;margin-top:2px">${esc(f[2])}</b><small style="${sub};line-height:1.5;display:block;margin-top:3px">${esc(f[3])}</small></div>`).join('')}</div>
   ${privHTML(land)}
   <p style="margin:12px 0;${sub};line-height:1.6">💺 <b style="${land?'color:#9DE9CB':''}">${esc(A('যেকোনো সময় সিট বাড়ানো যায়','Add seats anytime as your team grows'))}</b>${esc(A(' — টিম বাড়লেই বাকি মেয়াদের অনুপাতে দামে সিট যোগ করুন, নতুন চুক্তি লাগবে না।',' — add seats prorated for the remaining term, no new contract needed.'))}</p>
-  ${land?`<button class="b-g w100 lx-co" style="min-height:54px;font-size:16.5px">🏢 ${esc(A('কোম্পানি হিসেবে ফ্রি শুরু করুন','Start free as a company'))}</button>`:mgmtDevOnly()?`<p style="text-align:center;font-weight:800;margin:6px 0">🏢 ${esc(A('কোম্পানি ব্যবস্থাপনার সুবিধা শীঘ্রই আসছে','Company management features coming soon','会社管理機能は近日公開'))}</p>`:`<a href="#org" class="b-p w100" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px">🏢 ${esc(A('কোম্পানি ড্যাশবোর্ড খুলুন','Open the company dashboard'))}</a>`}
+  ${land?`<button class="b-g w100 lx-co" style="min-height:54px;font-size:16.5px">🏢 ${esc(A('কোম্পানি হিসেবে ফ্রি শুরু করুন','Start free as a company'))}</button>`:`<a href="#org" class="b-p w100" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px">🏢 ${esc(A('কোম্পানি ড্যাশবোর্ড খুলুন','Open the company dashboard'))}</a>`}
  </section>`}
 /* ---- detailed employee profile (photo + print sheet) ---- */
 const PSEC=[
@@ -2631,7 +2633,7 @@ async function orgSuite(anchor,owner,members){
 async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}</h1><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
  await refreshCfg();box.classList.toggle('mgmt-gated',mgmtDevOnly());
  try{j=await api('/org')}catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`;return}
- if(!j.org){box.innerHTML=(j.member?`<div class="card">✅ ${esc(j.member.name)} · ${new Date(j.member.until).toLocaleDateString()}</div><div class="card" id="omeet"></div>${mgmtDevOnly()?mgmtSoonHTML():''}`:'')+await orgCalcCard();bindOrgCalc();if(j.member){const tch=canCreateMeet(false);meetCard(document.getElementById('omeet'),tch);{const pc=document.createElement('div');pc.className='card';pc.id='ocprofile';document.getElementById('omeet').after(pc);companyProfileCard(pc)}const tc=document.createElement('div');tc.className='card';document.getElementById('omeet').after(tc);orgTasks(tc,tch);orgSuite(tc,tch,[])}return}
+ if(!j.org){box.innerHTML=(j.member?`<div class="card">✅ ${esc(j.member.name)} · ${new Date(j.member.until).toLocaleDateString()}</div><div class="card" id="omeet"></div>`:'')+await orgCalcCard();bindOrgCalc();if(j.member){const tch=canCreateMeet(false);meetCard(document.getElementById('omeet'),tch);{const pc=document.createElement('div');pc.className='card';pc.id='ocprofile';document.getElementById('omeet').after(pc);companyProfileCard(pc)}const tc=document.createElement('div');tc.className='card';document.getElementById('omeet').after(tc);orgTasks(tc,tch);orgSuite(tc,tch,[])}return}
  ls.set('ng_isorg',1);box.classList.toggle('org-not-owner',!!(j.my_role&&j.my_role!=='owner'));const o=j.org,M=j.members,active=o.until>Date.now(),link=location.href.split('#')[0].split('?')[0]+'?org='+o.code;
  box.innerHTML=`<div class="hero"><div class="sm2">🏫 ${esc(t('org_plan'))}</div><div class="big">${esc(o.name)}</div><div class="row"><span class="chip">${active?'✅ '+new Date(o.until).toLocaleDateString():'⛔ —'}</span><span class="chip">👥 ${M.length} / ${o.seats}</span></div>
  <div class="bar2" style="background:rgba(255,255,255,.2)"><i style="width:${o.seats?Math.min(100,M.length*100/o.seats):0}%;background:linear-gradient(90deg,#F5B82E,var(--ac))"></i></div>${privHTML(true)}</div>
@@ -2647,7 +2649,7 @@ async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}<
  <p class="mut" id="orole-note" style="line-height:1.65">🔐 <b>${esc(A('সদস্যের পদ বদলান','Change member roles'))} 権限変更</b> — ${esc(A('একাধিক অ্যাডমিন রাখা যায়। অ্যাডমিন ও ম্যানেজার মিটিং তৈরি, টাস্ক, শিডিউল ও ঘোষণা সামলাতে পারেন; শিক্ষক মিটিং ও পাঠ দিতে পারেন; কর্মী শুধু যোগ দিতে পারেন। সিট/পেমেন্ট ও পদ বদলানো শুধু মালিকের হাতে।','You can have many admins. Admins and managers run meetings, tasks, shifts and announcements; teachers run meetings and lessons; employees only join. Seats/billing and role changes stay with the owner.'))}</p>
  <table class="tb" style="margin-top:8px"><tr><th>👤</th><th>⚡</th><th>🔥</th><th>✅</th><th>🗾</th><th>👁</th><th></th></tr>${M.map(u=>`<tr><td><b>${esc(u.name)}</b><br><span class="mut">${esc(u.login)}</span><br><span class="chip">${esc(roleLbl(u.org_role))}</span>${u.mock?`<br><span class="lv ${esc(u.mock.lv)}" style="height:20px;font-size:11px">${esc(u.mock.lv)} ${u.mock.p}%</span>`:''}</td><td>Lv.${lvOf(u.xp)}<br><span class="mut">${u.xp}</span></td><td>${u.streak}</td><td>${u.quiz?Math.round(u.ok*100/u.quiz):0}%</td><td>${u.life}</td><td class="mut">${u.last_seen?new Date(u.last_seen).toLocaleDateString():'—'}</td><td><select class="rolesel" data-orole="${u.id}" data-cur="${normOrgRole(u.org_role)}" aria-label="${esc(A('সদস্যের পদ','Member role'))}">${ORG_ROLES.map(r=>`<option value="${r}" ${normOrgRole(u.org_role)===r?'selected':''}>${esc(roleLbl(r))}</option>`).join('')}</select> <button class="sm b-r" data-orm="${u.id}" title="${esc(A('বাদ দিন','Remove'))}">✕ ${esc(A('বাদ','Remove'))}</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">—</td></tr>'}</table></div>
  <div id="orenew"></div>`;
- box.insertAdjacentHTML('afterbegin',mgmtDevOnly()?mgmtSoonHTML():'');{const h=document.getElementById('oadd').closest('.card');h.insertAdjacentHTML('afterend',`<div class="card" id="omeet"></div><div class="card" id="owid-card"><h2>👥 ${esc(A('সদস্য যোগ/বাদ','Add / remove members'))}</h2>
+ {const h=document.getElementById('oadd').closest('.card');h.insertAdjacentHTML('afterend',`<div class="card" id="omeet"></div><div class="card" id="owid-card"><h2>👥 ${esc(A('সদস্য যোগ/বাদ','Add / remove members'))}</h2>
 <div class="banner b" style="white-space:normal">💺 ${esc(A(`আপনার ${o.seats}টা seat-এর মধ্যে ${M.length}টা ব্যবহৃত, ${Math.max(0,o.seats-M.length)}টা খালি। খালি seat থাকলে নিজেই সরাসরি ID তৈরি করুন — কোনো approval লাগবে না। Seat পূর্ণ হলে শুধু seat বাড়ানোর request developer-এর কাছে যাবে। সদস্য বাদও নিজেই পারবেন।`,`${M.length} of your ${o.seats} seats used, ${Math.max(0,o.seats-M.length)} free. While seats are free, create IDs yourself directly — no approval needed. Only when seats are full does a seat-increase request go to the developer. You can also remove members yourself.`))}</div>
 <p class="mut">${esc(A('নতুন সদস্যের নাম, ID ও password দিন। কর্মী লগইন পাতায় "কোম্পানি → স্টাফ" বেছে কোম্পানি কোড','Enter the new member name, ID and password. Staff log in via "Company → Staff" with company code'))} <b>${esc(o.code)}</b> ${esc(A('+ ID + password দেবেন।','+ ID + password.'))}</p>
 <div class="row"><input id="omn" placeholder="${esc(t('name'))}" class="grow"><input id="omi" placeholder="ID (e.g. tanaka)" autocapitalize="off" class="grow"></div>
@@ -2709,7 +2711,6 @@ async function vOrg(){view.innerHTML=`<h1>🏫 ${DD('団体管理','org_plan')}<
 /* company dashboard: one section at a time, big simple tabs */
 let ORGSEC=sessionStorage.getItem('orgsec')||'home';
 function orgTabs(){const box=document.getElementById('ob');if(!box)return;
- if(mgmtDevOnly()){const b0=document.getElementById('orgbar');if(b0)b0.remove();[...box.children].forEach(el=>el.style.display='');return}
  const S=[['home','📊',A('সারসংক্ষেপ','Overview')],['att','🕐',A('উপস্থিতি','Attendance')],['people','👥',A('সদস্য','Members')],['meet','🎥',A('লাইভ মিটিং','Live Meeting')],['company','🏢',A('কোম্পানি তথ্য','Company info')],['work','✅',A('কাজ','Work')],['shift','🗓️',A('শিডিউল','Schedule')],['learn','📋',A('পড়া','Lessons')],['news','📢',A('ঘোষণা','Announce')],['hr','🏖️',A('ছুটি','Leave')],['req','📝',A('আবেদন','Requests')],['rep','📈',A('রিপোর্ট','Report')],['sos','🆘','SOS'],['plan','💳',A('চুক্তি','Plan')]];
  const sec=el=>{if(el.id==='okpi')return 'home';if(el.id==='oprogress'||el.id==='oprofile'||el.id==='oprofiles'||el.id==='oeval'||el.id==='ocsv2'||el.id==='oroles')return 'people';if(el.id==='oleave'||el.id==='oreq'||el.id==='osos')return 'people';if(el.id==='oatt')return 'home';if(el.id==='oprint')return 'home';if(el.id==='oreport')return 'home';if(el.id==='oann2')return 'news';if(el.id==='owk'||el.id==='osh')return 'learn';if(el.classList.contains('hero'))return 'home';if(el.id==='omeet')return 'meet';if(el.id==='ocprofile')return 'company';if(el.querySelector('#ocsv,#omn,#ombulk'))return 'people';if(el.querySelector('#oanngo'))return 'news';if(el.querySelector('#tk-go,[data-tw]')||/📋/.test((el.querySelector('h2')||{}).textContent||''))return 'learn';if(el.id==='orenew'||el.querySelector('#ocopy,#oadd,#oren'))return 'plan';return 'home'};
  let bar=document.getElementById('orgbar');if(!bar){bar=document.createElement('div');bar.id='orgbar';bar.className='orgbar';box.prepend(bar)}
