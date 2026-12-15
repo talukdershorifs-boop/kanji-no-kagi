@@ -178,7 +178,7 @@ async function vCourse(){
     <div id="mf2-course"><p class="mut">${E(T('লোড হচ্ছে…','Loading…','読み込み中…'))}</p></div></div>`;
   v.querySelectorAll('[data-clv]').forEach(b=>b.onclick=()=>{courseLv=b.dataset.clv;vCourse()});
   const d=await courseData(courseLv);
-  if(location.hash!=='#course')return;
+  if(__mfH()!=='#course')return;
   const box=document.getElementById('mf2-course');if(!box)return;
   const total=d.lessons.length,doneN=courseProgress(courseLv,total);
   const pct=total?Math.round(doneN*100/total):0;
@@ -219,7 +219,7 @@ async function vCourseLesson(lv,n){
   const v=viewEl();if(!v)return;
   injectStyle();courseLv=lv;
   const d=await courseData(lv);
-  if(location.hash!=='#course-'+lv+'-'+n)return;
+  if(__mfH()!=='#course-'+lv+'-'+n)return;
   const l=d.lessons[n];if(!l){location.hash='#course';return}
   const g=gloss(),key=courseKey(lv,n),done=!!st().course.done[key];
   const wordsHTML=typeof wlHTML==='function'?wlHTML(l.words)
@@ -600,7 +600,7 @@ function vGrammarLesson(n){ /* n is 1-based */
    re-check the hash). Also covers first load / login landing here.
    ================================================================ */
 function mf2Route(){
-  const h=location.hash||'';
+  const h=__mfH();
   let m;
   if(h==='#course')vCourse();
   else if(m=h.match(/^#course-(N5|N4)-(\d+)$/))vCourseLesson(m[1],+m[2]);
@@ -608,20 +608,20 @@ function mf2Route(){
   else if(m=h.match(/^#grammar-(\d+)$/))vGrammarLesson(+m[1]);
   else if(h==='#plus')injectPlusCards();
 }
-const isOurs=()=>/^#(course|grammar)(-|$)/.test(location.hash||'');
+const isOurs=()=>/^#(course|grammar)(-|$)/.test(__mfH());
 window.addEventListener('hashchange',()=>{
   setTimeout(mf2Route,0);setTimeout(mf2Route,250);
 });
 /* first load: main render() finishes async after i18n fetch */
 [0,300,800,1600,3000].forEach(ms=>setTimeout(()=>{
-  if((isOurs()||location.hash==='#plus')&&viewEl()&&
+  if((isOurs()||__mfH()==='#plus')&&viewEl()&&
      !document.getElementById('mf2-root')&&!document.getElementById('mf2-plus-cards'))
     mf2Route();
 },ms));
 
 /* ---------- #plus page cards (inject if absent) ---------- */
 function injectPlusCards(){
-  if(location.hash!=='#plus')return;
+  if(__mfH()!=='#plus')return;
   const v=viewEl();if(!v||document.getElementById('mf2-plus-cards'))return;
   if(!v.querySelector('h1'))return; /* plus page not rendered yet */
   injectStyle();
@@ -643,7 +643,7 @@ let mf2Tick=false;
 new MutationObserver(()=>{
   if(mf2Tick)return;mf2Tick=true;
   requestAnimationFrame(()=>{mf2Tick=false;
-    if(location.hash==='#plus')injectPlusCards();
+    if(__mfH()==='#plus')injectPlusCards();
     else if(isOurs()&&viewEl()&&!document.getElementById('mf2-root')&&
             viewEl().querySelector('h1'))mf2Route();
   });

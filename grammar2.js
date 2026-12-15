@@ -184,7 +184,7 @@ function vPractice(kind){const v=viewEl();if(!v)return;style();
   const prev=st().grammar2.best[kind];if(prev==null||p>prev)st().grammar2.best[kind]=p;save()},q=>q.tag);
  window.scrollTo(0,0)}
 
-function route(){const h=location.hash||'';let m;
+function route(){const h=__mfH();let m;
  if(typeof ME!=='undefined'&&!ME)return;
  if(h==='#grammar')vHub();
  else if(m=h.match(/^#grammar-(N5|N4|N3|N2|N1)$/))vList(m[1]);
@@ -206,11 +206,11 @@ function injectCourse(){const v=viewEl();if(!v||document.getElementById('g2-cour
  `<p class="mut" style="margin-top:12px">📘 <a href="#grammar" style="font-weight:900;color:#C2477A">${E(T('গ্রামার N5 → N1 সব পাঠ','All grammar N5 → N1','文法 N5→N1'))}</a></p>`;
  root.appendChild(d)}
 window.addEventListener('hashchange',()=>{setTimeout(route,0);setTimeout(route,300)});
-[0,400,1000,2000].forEach(ms=>setTimeout(()=>{const h=location.hash||'';
+[0,400,1000,2000].forEach(ms=>setTimeout(()=>{const h=__mfH();
  if(/^#(grammar|gpractice)(-|$)/.test(h)&&viewEl())route()},ms));
 let tick2=false;
 new MutationObserver(()=>{if(tick2)return;tick2=true;requestAnimationFrame(()=>{tick2=false;
- const h=location.hash||'';
+ const h=__mfH();
  if(h==='#plus')injectPlus();else if(h==='#course')injectCourse();
  else if(/^#(grammar|gpractice)(-|$)/.test(h)&&viewEl()&&!document.getElementById('mf2-root')&&viewEl().querySelector('h1'))route()})})
  .observe(document.documentElement,{childList:true,subtree:true});

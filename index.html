@@ -29,7 +29,7 @@ addEventListener('hashchange',function(){setTimeout(rewrite,900)});
 addEventListener('popstate',function(){if(!fromPath()){var r=location.pathname.replace(/^\//,'');if(!r&&location.hash)location.hash='home'}});
 if(location.pathname!=='/'&&!fromPath()){}
 else if(location.hash)setTimeout(rewrite,900);
-window.__mfClean=clean;})();
+window.__mfClean=clean;window.__mfH=function(){return location.hash||(location.pathname!=='/'?'#'+location.pathname.replace(/^\//,'').replace(/\/$/,''):'')};})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ManabiFly — 学んで、世界へ羽ばたこう</title>
@@ -1809,7 +1809,7 @@ async function vTools2(id){const x=TOOLS2().find(y=>y[0]===id);if(!x)return fals
  return false}
 /* greeting by time */
 function jpGreet(){const h=new Date().getHours();return h<10?['おはようございます','ohayō gozaimasu']:h<18?['こんにちは','konnichiwa']:['こんばんは','konbanwa']}
-async function homeExtras(){const v=document.getElementById('view');if(!v||!/^#?(home)?$/.test(location.hash.replace('#','')))return;const gr=jpGreet(),goal=ls.get('ng_goal',50),td=(ls.get('ng_xplog',{}))[today2()]||0,E=ls.get('ng_exam',{});const left=E.d?Math.ceil((new Date(E.d)-new Date(today2()))/864e5):null;
+async function homeExtras(){const v=document.getElementById('view');if(!v||!/^#?(home)?$/.test(__mfH().replace('#','')))return;const gr=jpGreet(),goal=ls.get('ng_goal',50),td=(ls.get('ng_xplog',{}))[today2()]||0,E=ls.get('ng_exam',{});const left=E.d?Math.ceil((new Date(E.d)-new Date(today2()))/864e5):null;
  if(left!=null&&left>=0)v.insertAdjacentHTML('afterbegin',`<a class="banner b" href="#tools-exam">⏳ ${esc(E.n||'')} · <b>${left}</b> ${esc(A('দিন বাকি','days left'))}</a>`)}
 /* onboarding tour */
 function tour(){if(!ME||ls.get('ng_tour'))return;ls.set('ng_tour',1);const S2=[['🏠',A('হোম','Home'),A('এখান থেকে সব কোর্সে যাবেন','All courses start here')],['🧰',A('দরকারি টুলস','Handy tools'),A('সংখ্যা, সময়, জরুরি কার্ড — রোজ কাজে লাগে','Numbers, time, emergency card — for daily life')],['💎',A('পয়েন্ট','Points'),A('পড়লেই পয়েন্ট, পয়েন্টে ফ্রি প্রিমিয়াম','Study → points → free Premium')],['🔊',A('কণ্ঠ','Voices'),A('যেকোনো জাপানি লেখায় চাপলে শুনতে পাবেন','Tap any Japanese text to hear it')]];let i=0;const el=document.createElement('div');el.className='sheet';const dr=()=>{el.innerHTML=`<div class="pan" style="text-align:center"><div style="font-size:72px;animation:popIn .4s both">${S2[i][0]}</div><h2>${esc(S2[i][1])}</h2><p>${esc(S2[i][2])}</p><div class="row" style="justify-content:center;gap:6px">${S2.map((_,j)=>`<i style="width:10px;height:10px;border-radius:50%;background:${j===i?'#1C2E5E':'#CBD5E1'}"></i>`).join('')}</div><button class="b-p w100" id="tnx" style="margin-top:14px">${i<S2.length-1?esc(A('পরের','Next'))+' ›':'🚀 '+esc(A('শুরু করি','Let’s start'))}</button></div>`;el.querySelector('#tnx').onclick=()=>{i++;if(i>=S2.length)el.remove();else dr()}};document.body.appendChild(el);dr()}
@@ -1820,7 +1820,7 @@ async function orgTasks(box,owner){let j;try{j=await api('/org/tasks')}catch(e){
  box.querySelectorAll('[data-td]').forEach(b=>b.onclick=async()=>{if(!confirm('✕ ?'))return;await api('/org/tasks/'+b.dataset.td,{method:'DELETE'}).catch(()=>{});orgTasks(box,owner)});
  box.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{const t=T.find(x=>x.id===b.dataset.tw);const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="pan"><div class="row sb"><h2 style="margin:0">${esc(nm(t.ch))}</h2><button class="sm" data-x="1">✕</button></div>${(t.who||[]).map(w=>`<div class="row" style="padding:6px 0"><span class="grow">${esc(w[0])}</span>${w[1]?'✅':'⏳'}</div>`).join('')}</div>`;document.body.appendChild(el);el.querySelector('[data-x]').onclick=()=>el.remove()});
  const g=box.querySelector('#tk-go');if(g)g.onclick=async()=>{const sel=box.querySelector('#tk-c');try{await api('/org/tasks',{method:'POST',body:{ch:sel.value,title:box.querySelector('#tk-t').value||sel.options[sel.selectedIndex].text,due:box.querySelector('#tk-d').value?new Date(box.querySelector('#tk-d').value).getTime():0}});toast('📣 ✓');orgTasks(box,owner)}catch(e){toast(errMsg(e))}}}
-async function homeMeet(){if(ME&&!ME.org_id&&ls.get('ng_isorg')==null){try{const j=await api('/org');ls.set('ng_isorg',j.org?1:0);if(j.org)render()}catch(e){}}if(!ME||!(ME.org_id||ME.plan==='org'||ls.get('ng_isorg')))return;try{const j=await api('/org/meetings');const now=Date.now();const m=(j.meetings||[]).find(x=>now<x.start+(x.dur+60)*60e3&&x.start-now<24*3600e3);const v=document.getElementById('view');if(!m||!v||!/^#?(home)?$/.test(location.hash.replace('#','')))return;const live=now>=m.start-15*60e3;
+async function homeMeet(){if(ME&&!ME.org_id&&ls.get('ng_isorg')==null){try{const j=await api('/org');ls.set('ng_isorg',j.org?1:0);if(j.org)render()}catch(e){}}if(!ME||!(ME.org_id||ME.plan==='org'||ls.get('ng_isorg')))return;try{const j=await api('/org/meetings');const now=Date.now();const m=(j.meetings||[]).find(x=>now<x.start+(x.dur+60)*60e3&&x.start-now<24*3600e3);const v=document.getElementById('view');if(!m||!v||!/^#?(home)?$/.test(__mfH().replace('#','')))return;const live=now>=m.start-15*60e3;
  v.insertAdjacentHTML('afterbegin',`<a class="banner ${live?'r':'b'}" href="#meet-${m.id}" style="font-size:15.5px">${live?'🔴':'📅'} <span class="grow"><b>${esc(m.title)}</b> · ${new Date(m.start).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span><span class="chip">${live?esc(t('join')):'🏢 '+esc(j.org||'')}</span></a>`)}catch(e){}}
 /* phone push notifications (works when the app is closed; iPhone: after "Add to Home Screen") */
 const pushSupported=()=>!!(window.Notification&&'serviceWorker' in navigator&&'PushManager' in window);
@@ -1833,7 +1833,7 @@ async function pushOn(ask){try{if(!ME||!pushSupported()){if(ask)toast('⚠️ '+
 async function pushOff(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await api('/push/unsub',{method:'POST',body:{endpoint:sub.endpoint}}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}}catch(e){}ls.set('ng_push_on',0);pushLabels();toast('🔕 '+A('নোটিফিকেশন বন্ধ','Notifications off','通知オフ'))}
 async function pushToggle(){if(await pushState())await pushOff();else await pushOn(true);pushLabels()}
 async function pushTest(){try{if(!(await pushState())){if(!(await pushOn(true)))return}await api('/push/test',{method:'POST'});toast('🔔 '+A('টেস্ট নোটিফিকেশন পাঠানো হয়েছে','Test notification sent','テスト通知を送信しました'))}catch(e){toast('⚠️ '+errMsg(e))}}
-function pushBanner(){try{if(!ME||!pushSupported()||Notification.permission!=='default'||ls.get('ng_pushask')||!/^#?(home)?$/.test(location.hash.replace('#','')))return;const v=document.getElementById('view');if(!v||v.querySelector('#pushb'))return;
+function pushBanner(){try{if(!ME||!pushSupported()||Notification.permission!=='default'||ls.get('ng_pushask')||!/^#?(home)?$/.test(__mfH().replace('#','')))return;const v=document.getElementById('view');if(!v||v.querySelector('#pushb'))return;
  v.insertAdjacentHTML('afterbegin',`<div class="banner b" id="pushb">🔔 <span class="grow">${esc(A('লাইভ ক্লাস, ঘোষণা আর পড়ার রিমাইন্ডার ফোনে পেতে নোটিফিকেশন চালু করুন','Turn on notifications for live classes, announcements and study reminders','ライブ・お知らせ・学習リマインダーを通知で受け取る'))}</span><button class="sm b-p" id="pushy">${esc(A('চালু করুন','Turn on','オンにする'))}</button><button class="sm" id="pushn">✕</button></div>`);
  v.querySelector('#pushy').onclick=async()=>{ls.set('ng_pushask',1);await pushOn(true);const b=v.querySelector('#pushb');if(b)b.remove()};v.querySelector('#pushn').onclick=()=>{ls.set('ng_pushask',1);const b=v.querySelector('#pushb');if(b)b.remove()}}catch(e){}}
 async function joinMeet(id){try{const j=await api('/org/meetings/'+id+'/join',{method:'POST'});if(j.livekit&&j.livekit.token)lkOpen(j.livekit,j.title);else if(j.jaas&&j.jaas.jwt)jaasOpen(j.jaas,j.title);else toast('⚠️ video not configured')}catch(e){toast(e.code==='too_early'?'⏳ '+A('শুরুর ১৫ মিনিট আগে থেকে ঢোকা যাবে','You can join from 15 minutes before'):errMsg(e))}}
@@ -2998,7 +2998,7 @@ async function liveBanner(){
  const dismissed=JSON.parse(sessionStorage.getItem('ng_live_dismiss')||'[]');
  const show=mine.filter(x=>!dismissed.includes(x.id));
  if(!show.length){if(el)el.remove();return}
- const onHome=/^#?(home)?$/.test(location.hash.replace('#',''))&&document.getElementById('view');
+ const onHome=/^#?(home)?$/.test(__mfH().replace('#',''))&&document.getElementById('view');
  if(!el){el=document.createElement('div');el.id='liveBanner'}
  el.className='livebn';
  if(onHome){el.style.cssText='';const v=document.getElementById('view');if(el.parentNode!==v||v.firstChild!==el)v.prepend(el)}
@@ -3349,7 +3349,7 @@ async function vProfile(){const s=S.st;
 /* ============ router ============ */
 const FREE=['tools','search','meet','support','ticket','org','legal','rewards','profile','plans','classes','teach','admin','paid','home','learn','room'];
 let CFGT=Date.now();
-async function route(){if(!ME)return;if(!window.__vx){window.__vx=1;loadVox().then(recBadge)}setTimeout(recBadge,0);if(Date.now()-CFGT>20000){CFGT=Date.now();refreshCfg().then(()=>{if(/^#?(home)?$/.test(location.hash.replace('#','')||'')&&document.getElementById('view'))vHome()})}const h=(location.hash?location.hash.slice(1):(location.pathname.replace(/^\//,'').replace(/\/$/,'')||'home'));const [a,b,c]=h.split('-');
+async function route(){if(!ME)return;if(!window.__vx){window.__vx=1;loadVox().then(recBadge)}setTimeout(recBadge,0);if(Date.now()-CFGT>20000){CFGT=Date.now();refreshCfg().then(()=>{if(/^#?(home)?$/.test(__mfH().replace('#','')||'')&&document.getElementById('view'))vHome()})}const h=(location.hash?location.hash.slice(1):(location.pathname.replace(/^\//,'').replace(/\/$/,'')||'home'));const [a,b,c]=h.split('-');
  const map={voices:'classes',soji:'learn',manners:'learn',support:'profile',ticket:'profile',gomi:'learn',life:'learn',legal:'profile',rewards:'profile',tutor:'learn',kana:'learn',srs:'learn',speak:'learn',dict:'learn',rank:'profile',plus:'learn',daily:'learn',listen2:'learn',mockana:'learn',cert2:'profile',challenge:'profile','company-report':'profile',room:'classes',book:'learn',ch:'learn',library:'learn',jlpt:'learn',jft:'learn',review:'learn',quiz:'learn',teach:'classes',admin:'profile',plans:'org',paid:'org',jobs:'learn',tools:'learn',search:'learn'};
  document.querySelectorAll('nav.tab a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+(map[a]||a)));window.scrollTo(0,0);
  if(a==='lang')return vLang();

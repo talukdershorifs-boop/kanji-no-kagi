@@ -470,7 +470,7 @@ async function vRefer2(){
   let RF=null,R=null;
   try{RF=await api('/referral')}catch(e){}
   if(!RF||!RF.code){try{R=await api('/rewards')}catch(e){}}
-  if(location.hash!=='#refer2'||!document.body.contains(box))return;
+  if(__mfH()!=='#refer2'||!document.body.contains(box))return;
   const code=(RF&&RF.code)||(R&&R.ref_code)||'';
   if(!code){
     box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">⚠️</div>'
@@ -540,7 +540,7 @@ async function vRefer2(){
    ================================================================ */
 const ROUTES={aichat:vAiChat,kanjiwrite:vKanjiWrite,report:vReport,refer2:vRefer2};
 function p2route(){
-  const h=(location.hash||'').slice(1).split('-')[0];
+  const h=(__mfH()).slice(1).split('-')[0];
   if(ROUTES[h]){
     if(!ME||typeof view==='undefined'||!view)return; /* landing/login handles it */
     ROUTES[h]();
@@ -551,7 +551,7 @@ function p2route(){
   }
 }
 function injectPlus(){
-  if(location.hash!=='#plus')return;
+  if(__mfH()!=='#plus')return;
   if(typeof view==='undefined'||!view||!document.body.contains(view))return;
   if($('p2cards'))return;
   const card=(typeof plusCard==='function')?plusCard
@@ -577,7 +577,7 @@ function injectPlus(){
 }
 window.addEventListener('hashchange',p2route);
 try{
-  new MutationObserver(()=>{if(location.hash==='#plus')injectPlus()})
+  new MutationObserver(()=>{if(__mfH()==='#plus')injectPlus()})
     .observe(document.body,{childList:true,subtree:true});
 }catch(e){}
 setTimeout(p2route,0);
