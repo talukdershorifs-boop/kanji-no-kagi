@@ -1,7 +1,34 @@
+# ManabiFly — https://manabifly.com
+# Public learning pages are open to search engines and AI assistants.
+# Admin, server and tooling paths stay closed.
+
 User-agent: *
 Allow: /
+Allow: /learn-japanese-bangla.html
+Allow: /jlpt-n5-bangla.html
+Allow: /kanji.html
+Allow: /llms.txt
 Disallow: /server/
 Disallow: /deploy/
 Disallow: /tools/
 Disallow: /admin.html
+
+# AI crawlers / assistants (same rules as above)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Allow: /llms.txt
+Disallow: /server/
+Disallow: /deploy/
+Disallow: /tools/
+Disallow: /admin.html
+
 Sitemap: https://manabifly.com/sitemap.xml

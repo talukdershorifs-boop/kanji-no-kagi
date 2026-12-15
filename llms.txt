@@ -1,10 +1,29 @@
 # ManabiFly — 学んで、世界へ羽ばたこう
 
-> Japanese-learning app for people living and working in Japan, taught in 33 languages. JLPT N5–N1, JFT-Basic, kaigo (care work) Japanese, 13,108 kanji with stroke order, life-in-Japan guide, native voices, live classes.
+> Japanese-learning platform for people who want to live and work in Japan, taught in 33 languages (including Bengali/বাংলা, English and Japanese). JLPT N5–N1, JFT-Basic, job-sector Japanese (agriculture, food manufacturing, construction, machinery & metal, textile, fisheries, welding, plastic molding), kaigo (care work) Japanese, 13,000+ kanji with stroke order, life-in-Japan guide, native voices, AI tutor and live classes. Free account to start; affordable plans, with bKash/Nagad payment from Bangladesh.
 
 ## Main pages
-- [App home](https://manabifly.com/): courses, JLPT/JFT practice, life guide, plans
+- [App home](https://manabifly.com/): courses, JLPT/JFT practice, job-sector lessons, life guide, live classes, plans
+- [বাংলায় জাপানি ভাষা শেখা — জাপানে কাজের জন্য জাপানি](https://manabifly.com/learn-japanese-bangla.html): Bengali landing page — learn Japanese in Bengali for work in Japan (SSW/特定技能, TITP/技能実習, kaigo), roadmap from kana to job-ready Japanese, FAQ
+- [JLPT N5 বাংলা গাইড](https://manabifly.com/jlpt-n5-bangla.html): Bengali JLPT N5 guide — syllabus (~800 words, ~100 kanji), exam structure, key grammar, sample vocabulary, 12-week study plan, FAQ
 - [Kanji master](https://manabifly.com/kanji.html): kanji reels, stroke order, quizzes by JLPT level
 
+## Who it is for
+- Bengali speakers preparing to work in Japan (SSW, TITP trainees, kaigo/caregiving workers)
+- Foreign residents in Japan learning everyday and workplace Japanese
+- JLPT (N5–N1) and JFT-Basic exam candidates
+
+## Key features
+- Every Japanese word, sentence and grammar point explained in the learner's own language (Bengali included) — no English needed
+- Profession-based vocabulary (kotoba) and dialogues (kaiwa) for 7+ job sectors, plus a separate kaigo (介護) section with GOOD/NG phrasing
+- Timed JLPT/JFT mock exams with result analysis, mistake notebook, listening and speaking practice, daily 5-minute lesson, flashcards (SRS)
+- Live classes with teachers, native Japanese voices, AI tutor that answers in Bengali
+- Life-in-Japan guide: manners, garbage rules, emergencies, daily-life Japanese
+
+## Legal
+- [Privacy policy](https://manabifly.com/privacy.html)
+- [Terms of service](https://manabifly.com/terms.html)
+
 ## Notes
-- Paid content requires an account. Personal data is handled under Japan's APPI; see the in-app privacy policy.
+- Paid content requires an account. Personal data is handled under Japan's APPI; see the privacy policy.
+- Contact: support@manabifly.com
