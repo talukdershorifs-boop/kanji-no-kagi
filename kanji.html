@@ -577,7 +577,7 @@ const STG=[
   talk:['চ্যালেঞ্জের জন্য — শেখা বাধ্যতামূলক না।','Just for the challenge — not required.','Hanya untuk tantangan — tidak wajib.'],
   work:['অভিধান-লেখক ও গবেষক।','Lexicographers and researchers.','Penyusun kamus dan peneliti.']}];
 const t3=a=>a[LI+1];
-let TRD={};if(!['bn','en','ja'].includes(XL))fetch('data/tr/'+XL+'.json').then(r=>r.ok?r.json():{}).then(d=>{TRD=d||{};if(location.hash.startsWith('#ladder'))ldList()}).catch(()=>{});
+let TRD={};if(!['en','ja'].includes(XL))fetch('data/tr/'+XL+'.json').then(r=>r.ok?r.json():{}).then(d=>{TRD=d||{};if(location.hash.startsWith('#ladder'))ldList()}).catch(()=>{});
 function meanOf(r){if(BY[r[0]])return BY[r[0]].m;const t=DATA.tr.k[r[0]];if(t&&LI>=0&&t[LI])return t[LI];return TRD[r[3]]||r[3]}
 function knownK(k){const c=S.cards[k];return (c&&c.b>0)||!!(S.xk||{})[k]}
 let LD={st:0,n:240,q:''};
