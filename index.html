@@ -694,6 +694,7 @@ const D=(k,v)=>`<span class="jl">${esc(LANG==='ja'?tj(k):tj(k))}</span>${LANG===
 const DD=(ja,k)=>`<span class="jl">${esc(ja)}</span><span class="tl">${esc(LANG==='ja'?((I18.s[k]||{}).en||''):t(k))}</span>`;
 /* admin-only wording (internal tool): Bengali when chosen, otherwise English */
 let ORGTR={};fetch('data/orgtr.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{ORGTR=d||{};if(LANG!=='bn'&&LANG!=='en'&&/^#org/.test(location.hash))render()}).catch(()=>{});
+let TRF={},TRM=null;
 const A=(bn,en,ja)=>LANG==='bn'?bn:LANG==='ja'?(ja||(ORGTR.ja&&ORGTR.ja[en])||en):LANG==='en'?en:((ORGTR[LANG]&&ORGTR[LANG][en])||(typeof TRM!=='undefined'&&TRM&&TRM[LANG]&&TRM[LANG][en])||(typeof TRF!=='undefined'&&TRF[LANG]&&typeof TRF[LANG]==='object'&&!TRF[LANG].then&&TRF[LANG][en])||en);
 const G=()=>LANG==='bn'?0:LANG==='id'?2:1; /* content gloss: 0 Bengali, 1 English, 2 Indonesian */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2777,8 +2778,8 @@ async function vVoices(){if(!isStaff()){location.hash='#home';return}const D2=aw
 /* ============ auto-translate any remaining English text into the chosen language ============ */
 const TRX={orig:new WeakMap(),q:new Map(),cache:{},lang:'',tm:null,busy:false,tries:0};
 const trOn=()=>LANG!=='bn'; /* bn is source for grammar; en/ja/other translate bn strings, others also English UI */
-let TRF={};function trFile(L){if(TRF[L]||['bn','en','ja'].includes(L))return;TRF[L]=fetch('data/tr/'+L+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRF[L]=d;if(LANG===L){TRX.known=null;if(ME&&TOKEN&&!trFile.done){trFile.done=1;render()}else trApply(document.body)}}).catch(()=>{TRF[L]={}})}if(!['bn','en','ja'].includes(LANG))trFile(LANG);
-let TRM=null;fetch('data/tr/_manual.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRM=d;if(trOn()){TRX.known=null;trApply(document.body)}}).catch(()=>{TRM={}});
+function trFile(L){if(TRF[L]||['bn','en','ja'].includes(L))return;TRF[L]=fetch('data/tr/'+L+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRF[L]=d;if(LANG===L){TRX.known=null;if(ME&&TOKEN&&!trFile.done){trFile.done=1;render()}else trApply(document.body)}}).catch(()=>{TRF[L]={}})}if(!['bn','en','ja'].includes(LANG))trFile(LANG);
+fetch('data/tr/_manual.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRM=d;if(trOn()){TRX.known=null;trApply(document.body)}}).catch(()=>{TRM={}});
 const trLook=s=>{const m=TRM&&TRM[LANG];if(m&&m[s])return m[s];const f=TRF[LANG];return (f&&typeof f==='object'&&!f.then&&f[s])||TRX.cache[s]};
 function trLoad(){trFile(LANG);if(TRX.lang===LANG&&TRX.known&&TRX.known.size>50)return;TRX.lang=LANG;TRX.cache=ls.get('ng_tr_'+LANG,{})||{};TRX.tries=0;TRX.known=new Set();try{for(const v of Object.values((I18&&I18.s)||{}))if(v&&v[LANG])TRX.known.add(String(v[LANG]).trim())}catch(e){}TRX.knownC=new Set([...TRX.known].map(trCore));if(!(I18&&I18.s))TRX.known=null}
 const trSkip=n=>{const p=n.parentElement;return !p||p.closest('script,style,textarea,input,select,code,[translate=no],.brand,.jj,.kgrid b,svg,[data-l],[data-l2],.lg,.langbtn')};
