@@ -258,7 +258,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 /* privacy: blur when app is in background (app switcher), watermark on paid content */
 html.nohide #view{filter:none}
 html.bg #root{filter:blur(18px)}
-.wmk{position:fixed;inset:0;pointer-events:none;z-index:25;opacity:.045;background-repeat:repeat;mix-blend-mode:multiply}
+.wmk{display:none!important}
 html.dark .wmk{mix-blend-mode:screen;opacity:.06}
 html.dark .chip.gold{background:rgba(227,164,58,.18)!important;color:#F3C97A!important;opacity:1!important}html.dark .chip{opacity:1}
 .noselect,.kbig,.kc-k,.q .big{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -392,7 +392,7 @@ header.top,.top{background:var(--c0)!important;background-image:none!important;b
 .tile,.g1,.g2,.g3,.g4,.g5,.g6,.g7,.g8{background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:14px;box-shadow:none;min-height:132px;padding:16px;animation:none;justify-content:flex-start}
 .tile:hover{transform:none;box-shadow:none;border-color:var(--ac)}
 .tile .ic{font-size:24px;filter:none;animation:none}
-.tile .wm{color:var(--c1);opacity:.07}
+.tile .wm{display:none!important}
 .tile .tl{color:var(--ink2)}.tile .d{color:var(--ink2);line-height:1.55}
 .tile .jl{color:var(--c1);font-weight:700}html.dark .tile .jl{color:var(--ink)}
 .tile .soon{background:var(--acs);color:var(--ac)}
@@ -844,9 +844,7 @@ document.addEventListener('visibilitychange',()=>{if(PROT())document.body.classL
 window.addEventListener('blur',()=>{if(PROT())document.body.classList.add('hid')});window.addEventListener('focus',()=>document.body.classList.remove('hid'));
 window.addEventListener('beforeprint',()=>{if(PROT())document.body.classList.add('hid')});
 ['touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,()=>document.body.classList.add('touching'),{passive:true}));['touchend','touchcancel','mouseup'].forEach(ev=>document.addEventListener(ev,()=>document.body.classList.remove('touching'),{passive:true}));
-function watermark(){document.body.classList.toggle('sp',!!(CFG.strong_protect&&PROT()));let w=document.getElementById('wmk');if(!PROT()){if(w)w.remove();document.body.classList.remove('prot');return}document.body.classList.add('prot');
- if(!w){w=document.createElement('div');w.id='wmk';w.className='wmk';document.body.appendChild(w)}
- if(!w.childElementCount)w.innerHTML=Array.from({length:12},(_,k)=>`<i class="petal" style="left:${(k*8.7+3)%100}%;animation-duration:${14+(k%5)*3}s;animation-delay:${-(k*2.3)}s;transform:scale(${.5+(k%4)*.18});opacity:.55"></i>`).join('')}
+function watermark(){document.body.classList.toggle('sp',!!(CFG.strong_protect&&PROT()));const w=document.getElementById('wmk');if(w)w.remove();document.body.classList.toggle('prot',PROT())}
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()},true);
 /* ============ shell ============ */
 const root=document.getElementById('root');let view;
@@ -3279,7 +3277,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updat
 /* ===== privacy guard: app-switcher blur + traceable watermark ===== */
 (function(){const H=document.documentElement;const on=()=>H.classList.add('bg'),off=()=>H.classList.remove('bg');document.addEventListener('visibilitychange',()=>document.hidden?on():off());addEventListener('pagehide',on);addEventListener('pageshow',off);addEventListener('focus',off);['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(!document.hidden)off()},{passive:true,capture:true}));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.kbig,.kc-k,.q,.st-jp,img,svg'))e.preventDefault()});
-function wmk(){let el=document.getElementById('wmk');const id=(typeof ME!=='undefined'&&ME)?(ME.login||ME.email||ME.id||''):'';if(!id){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='wmk';el.className='wmk';document.body.appendChild(el)}const d=new Date();const txt=String(id).replace(/[<>&"']/g,'')+' · '+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();if(el.dataset.t===txt)return;el.dataset.t=txt;const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='150'><text x='10' y='90' transform='rotate(-24 130 75)' font-family='sans-serif' font-size='14' font-weight='700' fill='%23000'>${encodeURIComponent(txt)}</text></svg>`;el.style.backgroundImage=`url("data:image/svg+xml;utf8,${svg}")`}
+function wmk(){const el=document.getElementById('wmk');if(el)el.remove()}
 addEventListener('hashchange',wmk);setInterval(wmk,4000);setTimeout(wmk,800)})();
 
 /* ============ 技能実習 学習教材 (job-specific Japanese) ============ */
