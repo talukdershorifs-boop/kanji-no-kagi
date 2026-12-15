@@ -23,10 +23,11 @@ var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count
 <script>/* Clean URLs: /grammar instead of /#grammar (hash kept internally, address bar clean) */
 (function(){var R=/^[a-z][a-z0-9-]*$/;
 function clean(r){return(!r||r==='home')?'/':'/'+r}
-function rewrite(){var r=location.hash.slice(1);if(r.indexOf('reset=')===0)return;if(r&&!R.test(r))return;try{history.replaceState(null,'',clean(r)+location.search)}catch(e){}}
+function rewrite(){var r=location.hash.slice(1);if(!r||r.indexOf('reset=')===0)return;if(!R.test(r))return;try{history.replaceState(null,'',clean(r)+location.search)}catch(e){}}
 function fromPath(){var r=location.pathname.replace(/^\//,'').replace(/\/$/,'');if(r&&R.test(r)&&location.hash!=='#'+r){location.hash=r;return true}return false}
 addEventListener('hashchange',function(){setTimeout(rewrite,900)});
-addEventListener('popstate',function(){if(!fromPath()){var r=location.pathname.replace(/^\//,'');if(!r&&location.hash)location.hash='home'}});
+addEventListener('popstate',function(){setTimeout(function(){dispatchEvent(new Event('hashchange'))},0)});
+document.addEventListener('click',function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;var r=(a.getAttribute('href')||'').slice(1);if(!r||!R.test(r))return;try{if(!localStorage.getItem('ng_token')||localStorage.getItem('ng_token')==='null')return}catch(x){return}e.preventDefault();try{history.pushState(null,'',clean(r))}catch(x){}dispatchEvent(new Event('hashchange'))});
 if(location.pathname!=='/'&&!fromPath()){}
 else if(location.hash)setTimeout(rewrite,900);
 window.__mfClean=clean;window.__mfH=function(){return location.hash||(location.pathname!=='/'?'#'+location.pathname.replace(/^\//,'').replace(/\/$/,''):'')};})();
@@ -1051,7 +1052,11 @@ function vHome(){const s=S.st,today=s.day===new Date().toISOString().slice(0,10)
  <div class="qrow"><a href="#quiz"><i>🏆</i>${esc(t('quiz_center'))}</a><a href="kanji.html"><i>✍️</i>${esc(t('kanji'))}</a><a href="#tutor"><i>🤖</i>${esc(t('tutor'))}</a><a href="#tools"><i>🧰</i>${esc(A('টুলস','Tools','ツール'))}</a></div>
  <a class="card cont" href="#plus" style="border:2px solid #C2477A"><span style="font-size:34px">✨</span><span class="grow"><b style="display:block;font-size:17px">${esc(A('নতুন সুবিধা','New features','新機能'))}</b><span class="mut">${esc(A('আজকের পাঠ · ভুলের খাতা · শোনা · বলা · সার্টিফিকেট · চ্যালেঞ্জ','Daily · mistakes · listening · speaking · certificate · challenge','今日・まちがい・聴解・会話・修了証・対決'))}</span></span><span class="chip">▶</span></a>
  <div class="hsec"><h2>${D('learn')}</h2><span class="ln"></span><a href="#learn">${esc(A('সব কোর্স','All courses','すべて'))} ›</a></div>
- <div class="grid">${tiles(['#jobs','#jlpt','#jft','#library','#life','#kana'])}</div>
+ <div class="grid">${tiles(['#jobs','#library','#course','#grammar','#jlpt','#jft','kanji.html','#kana','#aichat','#kanjiwrite'])}</div>
+ <div class="hsec"><h2>${esc(A('অনুশীলন','Practice','練習'))}</h2><span class="ln"></span></div>
+ <div class="grid">${tiles(['#plus','#daily','#quiz','#srs','#review','#listen2','#speak','#dict','#tutor'])}</div>
+ <div class="hsec"><h2>${esc(A('জাপানে জীবন','Life in Japan','日本の生活'))}</h2><span class="ln"></span></div>
+ <div class="grid">${tiles(['#life','#manners','#soji','#tools','#search','#classes','#rewards','#rank'])}</div>
  <div class="hsec"><h2>🏢 ${esc(A('কোম্পানি','Company','会社'))}</h2><span class="ln"></span></div>
  <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${mgmtDevOnly()?esc(A('কোম্পানি ব্যবস্থাপনার সুবিধা শীঘ্রই আসছে','Company management features coming soon','会社管理機能は近日公開')):esc(A('পড়ার ড্যাশবোর্ড, টাস্ক, শিফট, ঘোষণা ও কাগজপত্রের মেয়াদ — সব এক জায়গায়','Study dashboard, tasks, shifts, announcements and document expiry — all in one place','学習・タスク・シフト・お知らせ・書類期限を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;nextClassCard();liveBanner();pushOn(false);pushBanner()}
 function vLearn(){const G2=[[A('কোর্স','Courses','コース'),['#jobs','#library','#course','#grammar','#jlpt','#jft','kanji.html','#kana','#aichat','#kanjiwrite']],[A('অনুশীলন','Practice','練習'),['#plus','#daily','#quiz','#srs','#review','#listen2','#speak','#dict','#tutor']],[A('জাপানে জীবন','Life in Japan','日本の生活'),['#life','#manners','#soji']],[A('আরও','More','その他'),['#tools','#search','#classes','#rewards','#rank']]];
@@ -1124,7 +1129,7 @@ async function vBook(id){if(!kaigoOK())return kaigoLock();const B=await load('bo
  view.innerHTML=`<a href="#library" class="mut" style="display:inline-block;margin-top:14px">‹ ${esc(t('library'))}</a><div class="card book"><img src="books/${id}/1.webp" alt=""><div class="grow"><b style="font-size:19px">${esc(b.t)}</b><div class="sub">${esc(bSub(b))}</div><div class="bar2"><i style="width:${bookPct(b)}%"></i></div><div class="row" style="margin-top:10px">${canDL()?`<button class="sm" id="kpdf">⬇ ${esc(t('pdf'))}</button>`:''}<span class="chip">${bookPct(b)}%</span></div></div></div>
  <div class="card list">${b.ch.map((c,i)=>{const s=st[i]||{};return `<a href="#ch-${id}-${i}"><span class="num ${s.done?'ok':''}">${s.done?'✓':i||'★'}</span><span class="grow"><b>${esc(c.t)}</b><span class="mut">${cSub(b,c)?esc(cSub(b,c))+' · ':''}${c.z-c.a+1} ${esc(t('pages'))} · ${c.w.length} ${esc(t('words'))}${s.best!=null?` · ${esc(t('score'))} ${s.best}%`:''}</span></span><span>›</span></a>`}).join('')}</div>`}
 let CH={};
-document.addEventListener('click',async e=>{if(e.target.id!=='kpdf')return;const id=(location.hash.split('-')[1]||'');try{const r=await fetch(API+'/kaigo/pdf/'+id,{headers:{Authorization:'Bearer '+(ls.get('ng_token')||'')}});if(!r.ok)throw new Error(r.status);const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='manabifly-kaigo-'+id+'.pdf';a.click()}catch(_){toast('🔒 PDF')}});
+document.addEventListener('click',async e=>{if(e.target.id!=='kpdf')return;const id=(__mfH().split('-')[1]||'');try{const r=await fetch(API+'/kaigo/pdf/'+id,{headers:{Authorization:'Bearer '+(ls.get('ng_token')||'')}});if(!r.ok)throw new Error(r.status);const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='manabifly-kaigo-'+id+'.pdf';a.click()}catch(_){toast('🔒 PDF')}});
 async function vCh(id,ci){if(!kaigoOK())return kaigoLock();const B=await load('books');const b=B.find(x=>x.id===id);const c=b&&b.ch[ci];if(!c)return vLib();
  S.book[id]=S.book[id]||{};const st=S.book[id][ci]=S.book[id][ci]||{};S.lastRead={b:id,c:ci,t:c.t,p:st.p||c.a};saveS();
  const hasText=id!=='b2';const TL=b.lang==='id'?'Indonesia':'বাংলা';if(CH.key!==id+ci)CH={key:id+ci,tab:hasText?'text':'pages',furi:ls.get('ng_furi',true),bnv:ls.get('ng_bnv',true),fs:ls.get('ng_fs',19)};
