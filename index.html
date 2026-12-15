@@ -957,10 +957,10 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.drw a,.drw [data-lang]'))openDrawer(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openDrawer(false)});
 function shell(){
-  const tabs=[['#home','🏠','ホーム','home'],['#learn','🎓','学ぶ','learn'],['#classes','🎥','クラス','classes'],['#org','🏢','管理パネル','org_plan'],['#profile','👤','マイページ','profile']];
+  const tabs=[['#home','🏠','ホーム','home'],['#learn','🎓','学ぶ','learn'],['#classes','🎥','クラス','classes'],['#org','🛡️','管理パネル','org_plan'],['#profile','👤','マイページ','profile']];
   const plan=ME.access==='full'?(ME.role==='student'?String(ME.plan||'').toUpperCase():ME.role.toUpperCase()):ME.access==='trial'?'TRIAL':'FREE';
   root.innerHTML=`<header class="top"><div class="in"><button class="ham" data-drw="1" aria-label="Open menu">☰</button><div class="logo">${LOGO}</div><div><span class="brandn">${esc(brand())}</span><span class="brandj">${esc(BRAND_JA)}</span></div><div class="sp"></div>${payOn()?`<a class="planpill" href="#plans">💎 ${esc(plan)}</a>`:`<span class="planpill">🎁 FREE</span>`}<button class="bell" data-bell="1" aria-label="Notifications">🔔<i id="bcnt" style="display:none"></i></button>${langBtn()}</div></header>${drawerHTML(plan)}
-  <main class="wrap" id="view"></main><nav class="tab">${tabs.map(([h,i,j,k])=>`<a href="${h}"><i>${i}</i><span class="j">${j}</span><span>${esc(LANG==='ja'?'':t(k))}</span></a>`).join('')}</nav>`;
+  <main class="wrap" id="view"></main><nav class="tab">${tabs.map(([h,i,j,k])=>`<a href="${h}"><i>${i}</i><span class="j">${j}</span><span>${esc(LANG==='ja'?'':k==='org_plan'?'Admin Panel':t(k))}</span></a>`).join('')}</nav>`;
   view=document.getElementById('view');pollNotices(true);watermark();try{const og=localStorage.getItem('ng_org');if(og&&!ME.org_id&&!shell._oj){shell._oj=1;joinOrg(og)}}catch(e){}}
 function topBanners(){let h='';if(CFG.announce)h+=`<div class="banner b">📣 <span class="grow">${esc(CFG.announce)}</span></div>`;
  if(ME&&ME.access==='trial'){const ms=ME.trial_end-Date.now();h+=`<a class="banner y" href="#plans">⏳ <span class="grow">${esc(t('trial_left',{d:Math.max(0,Math.floor(ms/864e5)),h:Math.max(0,Math.floor(ms%864e5/36e5))}))}</span><span class="chip gold">${esc(t('upgrade'))} ›</span></a>`}
