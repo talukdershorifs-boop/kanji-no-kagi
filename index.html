@@ -3532,11 +3532,11 @@ async function vJobs(sub){if(!['bn','en','ja'].includes(LANG))trFile(LANG);if(LA
  var A='https://api.manabifly.com/api/track';
  var anon=localStorage.getItem('ng_anon');if(!anon){anon='a'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ng_anon',anon)}
  var sess=sessionStorage.getItem('ng_sess');if(!sess){sess='s'+Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('ng_sess',sess)}
- window.mfTrack=function(type,detail){try{var t=localStorage.getItem('ng_token');
+ window.mfTrack=function(type,detail){try{var t=localStorage.getItem('ng_token');try{t=JSON.parse(t)}catch(e){}if(t==='null')t=null;
   fetch(A,{method:'POST',keepalive:true,headers:Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),
   body:JSON.stringify({type:type||'pageview',page:location.pathname+(location.hash||''),detail:detail||'',anon_id:anon,session_id:sess,lang:navigator.language,referrer:document.referrer})}).catch(function(){})}catch(e){}};
  mfTrack('pageview');
- var last=location.hash;setInterval(function(){if(location.hash!==last){last=location.hash;mfTrack('pageview')}},1500);
+ var last=location.pathname+location.hash;setInterval(function(){var cur=location.pathname+location.hash;if(cur!==last){last=cur;mfTrack('pageview')}},1500);
  setInterval(function(){if(!document.hidden)mfTrack('heartbeat')},60000);
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');if(!b)return;
   var label=(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,60);if(label)mfTrack('click',label)},true);
