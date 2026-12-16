@@ -74,11 +74,11 @@ function dur(d){return d>=365?'১ বছর / 1 year':d>=180?'৬ মাস / 6
 async function loadPlans(){plansData=await api('/plans');const bd=plansData.region==='BD';
  $('regionInfo').textContent=bd?'🇧🇩 বাংলাদেশ — বিকাশ / নগদ (৳)':'🇯🇵 日本 / Japan — 銀行振込・カード (¥)';
  $('plans').innerHTML='';
- (plansData.plans||[]).filter(p=>p.amount>0).forEach(p=>{const div=document.createElement('div');div.className='plan'+(p.best?' best':'');
+ (plansData.plans||[]).filter(p=>['d30','kaigo'].includes(p.id)&&p.amount>0).forEach(p=>{const div=document.createElement('div');div.className='plan'+(p.best?' best':'');
   div.innerHTML='<h3></h3><div class="price"></div><p class="mut"></p>';
   div.querySelector('h3').textContent=p.name+(p.best?' ⭐':'');
   div.querySelector('.price').textContent=(plansData.symbol||'¥')+Number(p.amount).toLocaleString();
-  div.querySelector('p').textContent=dur(p.days);
+  div.querySelector('p').textContent=dur(p.days)+(p.id==='kaigo'?' · সব কোর্স + 介護 কাইগো সম্পূর্ণ / All courses + full Kaigo':' · সব কোর্স (কাইগো ছাড়া) / All courses except Kaigo');
   const b=document.createElement('button');b.textContent='এই প্ল্যান নিন';if(p.best)b.className='pink';
   b.onclick=()=>buy(p);div.appendChild(b);$('plans').appendChild(div);});}
 async function loadMe(){if(!token)return;try{const j=await api('/me');me=j.user;
@@ -113,4 +113,4 @@ $('submitBtn').onclick=async()=>{if(!currentPay)return;$('submitBtn').disabled=t
  }catch(e){show('⚠️ '+e.message,'err');}$('submitBtn').disabled=false;};
 if(new URLSearchParams(location.search).get('paid'))show('✅ পেমেন্ট সম্পন্ন! subscription চালু হতে একটু সময় লাগতে পারে — নিচে অবস্থা দেখুন।','ok');
 loadPlans().catch(e=>show('⚠️ প্ল্যান লোড হয়নি: '+e.message,'err'));loadMe();
-</script><script>fetch('https://api.manabifly.com/api/config').then(r=>r.json()).then(c=>{if(c.payments_enabled!==true){document.body.innerHTML='<div style="font-family:sans-serif;text-align:center;padding:60px 20px"><div style="font-size:56px">🎁</div><h1>এখন সবকিছু ফ্রি / Everything is free now</h1><p>Payment option এখন বন্ধ। <a href="https://manabifly.com">manabifly.com</a>-এ signup করুন, admin approve করলেই সব ফ্রি ব্যবহার করতে পারবেন।</p></div>'}}).catch(()=>{})</script></body></html>
+</script><script>fetch('https://api.manabifly.com/api/config').then(r=>r.json()).then(c=>{if(c.payments_enabled!==true){document.body.innerHTML='<div style="font-family:sans-serif;text-align:center;padding:50px 20px;max-width:760px;margin:0 auto"><div style="font-size:56px">🎁</div><h1>এখন সবকিছু ফ্রি / Everything is free now</h1><p>Payment এখন বন্ধ। <a href="https://manabifly.com">manabifly.com</a>-এ signup করুন, admin approve করলেই সব ফ্রি ব্যবহার করতে পারবেন।</p><h2>প্ল্যান মাত্র দুইটা / Only two plans</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;text-align:left"><div style="border:2px solid #dbe2ef;border-radius:16px;padding:18px;background:#fff"><h3>🎓 Student প্ল্যান</h3><div style="font-size:28px;font-weight:900;color:#12264f">¥2,000 <small style="font-size:14px">/ 30 দিন</small></div><p>JLPT N5–N1, JFT, গ্রামার, কাঞ্জি, পেশা/ওয়ার্কার কোর্স (কাইগো ছাড়া), লাইভ ক্লাস।</p></div><div style="border:2px solid #e91e63;border-radius:16px;padding:18px;background:#fff"><h3>🧑‍⚕️ Pro Plus Caregiver প্ল্যান ⭐</h3><div style="font-size:28px;font-weight:900;color:#12264f">¥2,400 <small style="font-size:14px">/ 30 দিন</small></div><p>Student-এর সবকিছু + সব পেশা/ওয়ার্কার কোর্স + 介護 কাইগো সম্পূর্ণ খোলা।</p></div></div></div>'}}).catch(()=>{})</script></body></html>
