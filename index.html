@@ -674,7 +674,130 @@ header.top .langbtn{display:flex!important;flex:none}
 @media(max-width:600px){.cp-hero h3{font-size:20px}.cp-admin{grid-template-columns:1fr}}
 .cpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cpgrid .wide{grid-column:1/-1}
 @media(max-width:820px){#ob{grid-template-columns:1fr}.orgrow{grid-template-columns:repeat(4,minmax(0,1fr))}.cpgrid{grid-template-columns:1fr}}
-</style></head>
+</style>
+<style id="mf-pro-dash">
+/* Professional dashboards: personal (home) + company owner (/org).
+   Same system as admin: light bg, white cards, 1px borders, navy accent. */
+.wrap:has(.pdash),.wrap:has(#ob){max-width:1180px}
+@media(min-width:1020px){.wrap:has(.pdash),.wrap:has(#ob){padding-left:118px!important}}
+/* ---- personal dashboard ---- */
+.pdash{margin-top:18px}
+.pd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.pd-head small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B02557}
+html.dark .pd-head small{color:#FF8FB8}
+.pd-head h1{margin:3px 0 2px!important;font-size:27px!important;font-weight:800;letter-spacing:-.02em}
+.pd-head p{margin:0;color:var(--ink2);font-size:13.5px}
+.pd-plan{display:inline-flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--line);
+ border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+.pd-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.pd-kpi{display:grid;gap:2px;background:var(--sf);border:1px solid var(--line);border-radius:15px;padding:16px;
+ text-decoration:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.pd-kpi:hover{border-color:#A9BBDD;box-shadow:0 6px 20px rgba(16,23,54,.08)}
+.pd-kpi .ic2{width:34px;height:34px;border-radius:9px;background:#EEF2FB;color:#24387A;display:grid;place-items:center;font-size:17px;margin-bottom:7px}
+html.dark .pd-kpi .ic2{background:#1E2A55;color:#B9C8F5}
+.pd-kpi small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pd-kpi b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.pd-kpi span{font-size:12.5px;color:var(--ink2)}
+.pd-bar{height:7px;border-radius:99px;background:var(--grS);overflow:hidden;margin-top:7px}
+.pd-bar i{display:block;height:100%;border-radius:99px;background:#24387A}
+.pd-main{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:6px;align-items:stretch}
+.pd-card{background:var(--sf);border:1px solid var(--line);border-radius:15px;padding:18px;margin:0!important}
+.pd-card h2{margin:0 0 4px!important;font-size:15.5px!important;font-weight:750}
+.pd-card .mut{font-size:13.5px}
+.pd-xpbar{height:10px;border-radius:99px;background:var(--grS);overflow:hidden;margin:12px 0 7px}
+.pd-xpbar i{display:block;height:100%;background:linear-gradient(90deg,#24387A,#D6336C)}
+.pd-xprow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.pd-actions{display:grid;gap:8px;margin-top:12px}
+.pd-actions a{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;
+ text-decoration:none;color:var(--ink);font-weight:650;font-size:14px;background:var(--sf)}
+.pd-actions a:hover{border-color:#A9BBDD;background:var(--sf2)}
+.pd-actions a i{font-style:normal;font-size:18px}
+.pd-actions a span{flex:1;min-width:0}
+.pd-actions a small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+.pd-actions a em{font-style:normal;color:var(--mut)}
+/* course tiles: clean professional cards */
+.grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.tile{background:var(--sf)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:15px!important;
+ min-height:132px;padding:16px;justify-content:flex-start;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+.tile:hover{transform:none;border-color:#A9BBDD!important;box-shadow:0 8px 22px rgba(16,23,54,.09)!important}
+.tile .ic{font-size:23px;width:42px;height:42px;border-radius:11px;background:#EEF2FB;display:grid;place-items:center;filter:none}
+html.dark .tile .ic{background:#1E2A55}
+.tile .jl{color:var(--ink)!important;font-size:16.5px;font-weight:800;margin-top:9px}
+.tile .tl{color:#B02557!important;font-weight:700;font-size:13px}
+html.dark .tile .tl{color:#FF8FB8!important}
+.tile .d{color:var(--ink2)!important;font-size:12.5px;line-height:1.5}
+.tile .wm{display:none!important}
+.tile .soon{background:#FCE4EE;color:#9D174D}
+.hsec{margin:30px 0 4px}
+.hsec h2{font-size:18px!important;font-weight:780;letter-spacing:-.01em}
+.qrow a{border-radius:14px;min-height:82px}
+.qrow a:hover{border-color:#A9BBDD}
+.liveentry{border-radius:15px;border-bottom:0!important;padding:17px 19px}
+.card.cont,.card.cmp{border-radius:15px!important}
+.card.cont:hover,.card.cmp:hover{border-color:#A9BBDD!important}
+/* ---- company owner dashboard ---- */
+#ob{gap:14px}
+#ob .card{border-radius:15px!important;padding:19px;box-shadow:0 1px 2px rgba(16,23,54,.05)!important}
+#ob .card h2{font-size:15.5px!important;font-weight:750;margin:0 0 10px}
+#ob .hero{background:#121C44!important;border-radius:16px;padding:22px 24px;border-bottom:0!important;
+ box-shadow:0 14px 34px -16px rgba(18,28,68,.55)!important}
+#ob .hero .big{font-size:28px;font-weight:800;letter-spacing:-.01em}
+#ob .hero .chip{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important}
+.orgbar{border-radius:14px!important;padding:6px;box-shadow:0 8px 24px rgba(16,23,54,.10)!important;top:70px}
+.orgrow{gap:4px}
+.orgbar button{min-height:54px;border-radius:10px!important;font-size:12px;font-weight:700;color:var(--ink2)!important}
+.orgbar button i{font-size:18px}
+.orgbar button:hover{background:var(--sf2)}
+.orgbar button.on{background:#121C44!important;color:#fff!important}
+#ob .stat{gap:10px}
+#ob .stat>div{background:var(--sf2)!important;border:1px solid var(--line)!important;border-radius:12px;padding:14px}
+#ob .stat b{font-size:24px;font-variant-numeric:tabular-nums}
+#ob table.tb{font-size:13.5px;border-collapse:separate;border-spacing:0}
+#ob table.tb th{background:var(--sf2);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+ color:var(--mut);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#ob table.tb td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+#ob table.tb tr:hover td{background:var(--sf2)}
+.cp-hero{border-radius:15px;padding:20px 22px}
+.cp-hero h3{font-size:23px}
+.org-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;flex-wrap:wrap}
+.org-head h1{margin:0!important;font-size:24px!important;font-weight:800;letter-spacing:-.02em}
+.org-head small{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B02557}
+html.dark .org-head small{color:#FF8FB8}
+@media(max-width:820px){
+ .pd-kpis{grid-template-columns:1fr 1fr}
+ .pd-main{grid-template-columns:1fr}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .tile{min-height:122px;padding:14px}
+ .pd-head h1{font-size:23px!important}
+ #ob .hero .big{font-size:23px}
+ .orgbar{top:62px}
+}
+@media(max-width:400px){.pd-kpi b{font-size:22px}.grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.pd-kpi,.tile{transition:none}}
+/* analysis range + charts (all roles) */
+.rangeSeg{display:inline-flex;background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.rangeSeg button{border:0!important;background:none!important;box-shadow:none!important;min-height:34px;padding:5px 14px;
+ border-radius:8px!important;font-weight:750;font-size:13px;color:var(--ink2);cursor:pointer}
+.rangeSeg button.on{background:#121C44!important;color:#fff!important}
+html.dark .rangeSeg button.on{background:#3E57A8!important}
+.an-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.an-bars{display:flex;align-items:flex-end;gap:3px;height:128px;margin-top:14px}
+.an-bars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.an-bars i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:#24387A;min-height:3px}
+.an-bars div.today i{background:#D6336C}
+.an-bars small{font-size:9.5px;color:var(--mut);white-space:nowrap;transform:rotate(-38deg);transform-origin:top left;height:22px}
+.an-stats{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);
+ font-size:13px;color:var(--ink2)}
+.an-stats b{color:var(--ink);font-size:16px;margin-left:4px;font-variant-numeric:tabular-nums}
+.td-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 12px}
+@media(max-width:820px){.td-kpis{grid-template-columns:1fr 1fr}.an-bars small{display:none}}
+#oanalysis{grid-column:1/-1}
+.org-head h1{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.org-head h1 .tl{font-size:16px;color:var(--mut);font-weight:700}
+
+
+</style>
+</head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;font-family:sans-serif">
 <h1>ManabiFly — 学んで、世界へ羽ばたこう</h1>
@@ -1062,14 +1185,54 @@ const ACADJ=()=>[
  {h:'#review',g:'g8',wm:'誤',ic:'🩹',ja:'まちがい復習',k:'review',d:t('review_d')}];
 const ACAD0=ACAD;
 const tiles=only=>[{h:'#tools',g:'g3',wm:'具',ic:'🧰',ja:'便利ツール',k:'tools',d:A('সংখ্যা, দাম, সময়, তারিখ, জরুরি কার্ড, টাইমার…','Numbers, prices, time, dates, emergency card, timer…')},{h:'#search',g:'g8',wm:'探',ic:'🔍',ja:'さがす',k:'search',d:A('পাঠ, গ্রামার, জীবন গাইড — সব এক জায়গায় খুঁজুন','Search lessons, grammar and life guide')},...ACAD()].filter(a=>!only||only.includes(a.h)).map(a=>`<a class="tile ${a.g}" ${a.h?`href="${a.h}"`:''}><span class="wm">${a.wm}</span>${a.soon?`<span class="soon">${esc(t('soon'))}</span>`:''}<span class="ic">${a.ic}</span><span class="jl">${esc(a.ja)}</span><span class="tl">${esc(a.soon?'AI Tutor':a.k==='tools'?A('দরকারি টুলস','Handy tools'):a.k==='search'?A('খুঁজুন','Search'):t(a.k))}</span>${a.d?`<span class="d">${esc(a.d)}</span>`:''}</a>`).join('');
-function vHome(){const s=S.st,today=s.day===new Date().toISOString().slice(0,10)?s.today:0,g=Math.min(100,today*5),LR=S.lastRead;
- view.innerHTML=topBanners()+`<div class="hero"><div class="row" style="gap:16px;margin:0"><div class="ring" style="--p:${g}"><i>${g}%</i></div><div class="grow"><div class="sm2">おかえりなさい · ${esc(t('welcome'))}</div><div class="big">${esc(ME.name||'')}</div><div class="sm2">今日の目標 · ${esc(t('goal'))}: ${today}/20</div></div></div>
- <div class="row"><span class="chip">🔥 ${s.run||0} ${esc(t('streak'))}</span><span class="chip">✅ ${s.ok||0}</span><span class="chip">🧠 ${Object.keys(S.wrong).length} ${esc(t('mistakes'))}</span></div>${xpBar()}</div>
- <a class="liveentry" id="homelive" href="#classes"><span class="lic">🎥</span><span class="grow"><b>ライブレッスン · ${esc(t('live'))}</b><span class="lsub" id="homelive-sub">${esc(A('এখন লাইভ ক্লাস নেই — শিডিউল দেখুন','No live class now — see the schedule','現在ライブなし — スケジュールを見る'))}</span></span><span class="chip" id="homelive-chip">${esc(A('শিডিউল','Schedule','予定'))} ›</span></a>
- ${LR&&LR.b?`<a class="card cont" href="#ch-${esc(LR.b)}-${+LR.c||0}"><span style="font-size:34px">📖</span><span class="grow"><b style="display:block;font-size:17px">続きから · ${esc(A('যেখানে থেমেছিলেন, সেখান থেকে','Continue where you left off','続きから'))}</b><span class="mut">${esc(LR.t||'')}</span></span><span class="chip">▶</span></a>`:''}
+function vHome(){const s=S.st||{},today=(s.day===new Date().toISOString().slice(0,10)||s.day===new Date().toLocaleDateString('sv'))?(+s.today||0):0,g=Math.min(100,today*5),LR=S.lastRead;
+ const acc=s.quiz?Math.round((s.ok||0)*100/s.quiz):0,due=dueList().length,xp=S.xp||0,lv=(typeof lvOf==='function'?lvOf(xp):1);
+ const lvA=(typeof lvMin==='function'?lvMin(lv):0),lvB=(typeof lvMin==='function'?lvMin(lv+1):100);
+ view.innerHTML=topBanners()+`<section class="pdash">
+ <div class="pd-head"><div><small>おかえりなさい · ${esc(t('welcome'))}</small>
+ <h1>${esc(ME.name||'')}</h1>
+ <p>${new Date().toLocaleDateString('ja-JP',{weekday:'long',month:'long',day:'numeric'})} · Lv.${lv} · ${xp.toLocaleString()} XP</p></div>
+ <a class="pd-plan" href="#profile">👤 ${esc(A('আমার প্রোফাইল','My profile','プロフィール'))} ›</a></div>
+ <div class="pd-kpis">
+  <a class="pd-kpi" href="#daily"><span class="ic2">🎯</span><small>今日の目標 · ${esc(t('goal'))}</small><b>${today}<span style="font-size:15px;color:var(--mut)"> / 20</span></b><span>${g}% ${esc(A('সম্পন্ন','done','完了'))}</span><span class="pd-bar"><i style="width:${g}%"></i></span></a>
+  <a class="pd-kpi" href="#rank"><span class="ic2">🔥</span><small>${esc(t('streak'))}</small><b>${s.run||0}</b><span>${esc(A('দিন ধারাবাহিক','day streak','連続日数'))}</span></a>
+  <a class="pd-kpi" href="#quiz"><span class="ic2">✅</span><small>${esc(A('সঠিকের হার','Accuracy','正答率'))}</small><b>${acc}%</b><span>${(s.ok||0).toLocaleString()} / ${(s.quiz||0).toLocaleString()} ${esc(A('উত্তর','answers','回答'))}</span></a>
+  <a class="pd-kpi" href="#srs"><span class="ic2">🧠</span><small>毎日の復習 · ${esc(t('srs'))}</small><b>${due}</b><span>${esc(t('due'))} · ${Object.keys(S.wrong).length} ${esc(t('mistakes'))}</span></a>
+ </div>
+ <div class="pd-main">
+  <div class="pd-card"><h2>⚡ Lv.${lv} — ${xp.toLocaleString()} XP</h2>
+   <p class="mut">${esc(A('পরের level পর্যন্ত','To next level','次のレベルまで'))} <b>${Math.max(0,lvB-xp).toLocaleString()} XP</b> · 💎 ${(ME&&ME.pts||0).toLocaleString()}</p>
+   <div class="pd-xpbar"><i style="width:${Math.min(100,Math.round((xp-lvA)*100/Math.max(1,lvB-lvA)))}%"></i></div>
+   <div class="pd-xprow"><span>Lv.${lv}</span><span>Lv.${lv+1}</span></div>
+   <div class="pd-actions">
+    ${LR&&LR.b?`<a href="#ch-${esc(LR.b)}-${+LR.c||0}"><i>📖</i><span>${esc(A('যেখানে থেমেছিলেন, সেখান থেকে','Continue where you left off','続きから'))}<small>${esc(LR.t||'')}</small></span><em>›</em></a>`:''}
+    <a href="#daily"><i>☀️</i><span>${esc(A('আজকের ৫ মিনিটের পাঠ','Today\'s 5-minute lesson','今日の5分レッスン'))}<small>${esc(A('প্রতিদিন অল্প অল্প করে এগিয়ে যান','A little every day','毎日少しずつ'))}</small></span><em>›</em></a>
+    <a href="#review"><i>🩹</i><span>${esc(t('review'))}<small>${Object.keys(S.wrong).length} ${esc(t('mistakes'))}</small></span><em>›</em></a>
+   </div></div>
+  <div class="pd-card"><h2>${esc(A('দ্রুত শুরু','Quick start','クイックスタート'))}</h2>
+   <div class="pd-actions" style="margin-top:4px">
+    <a href="#classes"><i>🎥</i><span>ライブレッスン · ${esc(t('live'))}<small id="homelive-sub">${esc(A('শিডিউল দেখুন','See the schedule','スケジュールを見る'))}</small></span><em>›</em></a>
+    <a href="#quiz"><i>🏆</i><span>${esc(t('quiz_center'))}</span><em>›</em></a>
+    <a href="kanji.html"><i>✍️</i><span>${esc(t('kanji'))}</span><em>›</em></a>
+    <a href="#tutor"><i>🤖</i><span>${esc(t('tutor'))}</span><em>›</em></a>
+    <a href="#tools"><i>🧰</i><span>${esc(A('টুলস','Tools','ツール'))}</span><em>›</em></a>
+   </div></div>
+ </div>
+ ${(()=>{const R=window.__pdRange||14,L=ls.get('ng_xplog',{});
+  const D=Array.from({length:R},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(R-1-i));const k=d.toLocaleDateString('sv');return{d,v:L[k]||0}});
+  const mx=Math.max(10,...D.map(x=>x.v)),tot=D.reduce((a,x)=>a+x.v,0),act=D.filter(x=>x.v>0).length,best=Math.max(0,...D.map(x=>x.v));
+  return `<div class="pd-card" style="margin-top:12px"><div class="an-head">
+   <h2>📈 ${esc(A('আমার অগ্রগতি বিশ্লেষণ','My progress analysis','学習分析'))}</h2>
+   <span class="rangeSeg">${[7,14,30].map(n=>`<button data-pdr="${n}" class="${R===n?'on':''}">${n} ${esc(A('দিন','days','日'))}</button>`).join('')}</span></div>
+   <div class="an-bars">${D.map((x,i)=>`<div class="${i===D.length-1?'today':''}" title="${x.d.toLocaleDateString()}: ${x.v} XP"><i style="height:${Math.max(3,Math.round(x.v*100/mx))}%"></i><small>${x.d.getMonth()+1}/${x.d.getDate()}</small></div>`).join('')}</div>
+   <div class="an-stats"><span>${esc(A('মোট XP','Total XP','合計XP'))}<b>${tot.toLocaleString()}</b></span>
+   <span>${esc(A('দৈনিক গড়','Daily average','1日平均'))}<b>${Math.round(tot/R)}</b></span>
+   <span>${esc(A('সেরা দিন','Best day','最高'))}<b>${best}</b></span>
+   <span>${esc(A('সক্রিয় দিন','Active days','学習日'))}<b>${act} / ${R}</b></span></div></div>`})()}
+ </section>
+
  ${(ME&&ME.org_id&&!mgmtDevOnly())?`<a href="#org" data-orgsec="att" class="card cont" style="border:2px solid #22A274"><span style="font-size:36px">🕐</span><span class="grow"><b style="display:block;font-size:18px">出勤・退勤 · ${esc(A('উপস্থিতি','Attendance','勤怠'))}</b><span class="mut">${esc(A('কাজ শুরু/শেষ, বিরতি, ওভারটাইম ও ছুটির আবেদন','Clock in/out, breaks, overtime and leave requests','出退勤・休憩・残業・休暇申請'))}</span></span><span class="chip">▶</span></a>`:''}
- ${dueList().length?`<a class="card cont" href="#srs"><span style="font-size:34px">🧠</span><span class="grow"><b style="display:block;font-size:17px">毎日の復習 · ${esc(t('srs'))}</b><span class="mut">⏰ ${dueList().length} ${esc(t('due'))}</span></span><span class="chip">▶</span></a>`:''}
- <div class="qrow"><a href="#quiz"><i>🏆</i>${esc(t('quiz_center'))}</a><a href="kanji.html"><i>✍️</i>${esc(t('kanji'))}</a><a href="#tutor"><i>🤖</i>${esc(t('tutor'))}</a><a href="#tools"><i>🧰</i>${esc(A('টুলস','Tools','ツール'))}</a></div>
+
  <a class="card cont" href="#plus" style="border:2px solid #C2477A"><span style="font-size:34px">✨</span><span class="grow"><b style="display:block;font-size:17px">${esc(A('নতুন সুবিধা','New features','新機能'))}</b><span class="mut">${esc(A('আজকের পাঠ · ভুলের খাতা · শোনা · বলা · সার্টিফিকেট · চ্যালেঞ্জ','Daily · mistakes · listening · speaking · certificate · challenge','今日・まちがい・聴解・会話・修了証・対決'))}</span></span><span class="chip">▶</span></a>
  <div class="hsec"><h2>${D('learn')}</h2><span class="ln"></span><a href="#learn">${esc(A('সব কোর্স','All courses','すべて'))} ›</a></div>
  <div class="grid">${tiles(['#jobs','#library','#course','#grammar','#jlpt','#jft','kanji.html','#kana','#aichat'])}</div>
@@ -1078,7 +1241,7 @@ function vHome(){const s=S.st,today=s.day===new Date().toISOString().slice(0,10)
  <div class="hsec"><h2>${esc(A('জাপানে জীবন','Life in Japan','日本の生活'))}</h2><span class="ln"></span></div>
  <div class="grid">${tiles(['#life','#manners','#soji','#tools','#search','#classes','#rewards','#rank'])}</div>
  <div class="hsec"><h2>🏢 ${esc(A('কোম্পানি','Company','管理パネル'))}</h2><span class="ln"></span></div>
- <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;nextClassCard();liveBanner();pushOn(false);pushBanner()}
+ <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;view.querySelectorAll('[data-pdr]').forEach(b=>b.onclick=()=>{window.__pdRange=+b.dataset.pdr;const y=scrollY;vHome();scrollTo(0,y)});nextClassCard();liveBanner();pushOn(false);pushBanner()}
 function vLearn(){const G2=[[A('কোর্স','Courses','コース'),['#jobs','#library','#course','#grammar','#jlpt','#jft','kanji.html','#kana','#aichat']],[A('অনুশীলন','Practice','練習'),['#plus','#daily','#quiz','#srs','#review','#listen2','#speak','#dict','#tutor']],[A('জাপানে জীবন','Life in Japan','日本の生活'),['#life','#manners','#soji']],[A('আরও','More','その他'),['#tools','#search','#classes','#rewards','#rank']]];
  view.innerHTML=topBanners()+`<h1>${D('learn')}</h1>`+G2.map(([h,only])=>`<div class="hsec"><h2>${esc(h)}</h2><span class="ln"></span></div><div class="grid">${tiles(only)}</div>`).join('')}
 /* ============ widgets ============ */
@@ -2646,13 +2809,28 @@ async function orgSuite(anchor,owner,members){
  addPrintBtns();
  if(!window._ngPrintTimer)window._ngPrintTimer=setInterval(()=>{if(document.getElementById('ob'))addPrintBtns()},1500);
  await Promise.allSettled([owner?rKpi():Promise.resolve(),owner?rReport():Promise.resolve(),owner?rProgress():Promise.resolve(),rWork(),rShift(),rAtt(),rLeave(),rReq(),rSos(),rAnn(),rEval(),Promise.resolve(rPrintSet()),owner&&!(ME&&ME.org_id)?rCsv():Promise.resolve(),Promise.resolve(rRoles())]);tabs()}
-async function vOrg(){view.innerHTML=`<div class="row sb" style="align-items:center"><h1 style="margin:0">🛡️ ${DD('管理パネル','org_plan')}</h1><a href="#settings"><button class="sm">⚙️ ${esc(t('settings'))}</button></a></div><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
+async function vOrg(){view.innerHTML=`<div class="org-head"><div><small>Company Dashboard</small><h1>🛡️ ${DD('管理パネル','org_plan')}</h1></div><a href="#settings"><button class="sm">⚙️ ${esc(t('settings'))}</button></a></div><div id="ob"><p class="mut">${esc(t('loading'))}</p></div>`;const box=document.getElementById('ob');let j;
  await refreshCfg();box.classList.toggle('mgmt-gated',mgmtDevOnly());
  try{j=await api('/org')}catch(e){box.innerHTML=`<p class="err">${esc(errMsg(e))}</p>`;return}
  if(!j.org){box.innerHTML=(j.member?`<div class="card">✅ ${esc(j.member.name)} · ${new Date(j.member.until).toLocaleDateString()}</div><div class="card" id="omeet"></div>`:'')+await orgCalcCard();bindOrgCalc();if(j.member){const tch=canCreateMeet(false);meetCard(document.getElementById('omeet'),tch);{const pc=document.createElement('div');pc.className='card';pc.id='ocprofile';document.getElementById('omeet').after(pc);companyProfileCard(pc)}const tc=document.createElement('div');tc.className='card';document.getElementById('omeet').after(tc);orgTasks(tc,tch);orgSuite(tc,tch,[])}return}
  ls.set('ng_isorg',1);box.classList.toggle('org-not-owner',!!(j.my_role&&j.my_role!=='owner'));const o=j.org,M=j.members,active=o.until>Date.now(),link=location.href.split('#')[0].split('?')[0]+'?org='+o.code;
  box.innerHTML=`<div class="hero"><div class="sm2">🏫 ${esc(t('org_plan'))}</div><div class="big">${esc(o.name)}</div><div class="row"><span class="chip">${active?'✅ '+new Date(o.until).toLocaleDateString():'⛔ —'}</span><span class="chip">👥 ${M.length} / ${o.seats}</span></div>
  <div class="bar2" style="background:rgba(255,255,255,.2)"><i style="width:${o.seats?Math.min(100,M.length*100/o.seats):0}%;background:linear-gradient(90deg,#F5B82E,var(--ac))"></i></div>${privHTML(true)}</div>
+ ${(()=>{const R=+sessionStorage.getItem('orgRange')||14,cut=Date.now()-R*864e5;
+  const act=M.filter(u=>(+u.last_seen||0)>=cut).length;
+  const top=M.slice().sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,5);
+  const avgXp=M.length?Math.round(M.reduce((a,u)=>a+(+u.xp||0),0)/M.length):0;
+  const accs=M.filter(u=>u.quiz);const acc=accs.length?Math.round(accs.reduce((a,u)=>a+u.ok*100/u.quiz,0)/accs.length):0;
+  return `<div class="card" id="oanalysis"><div class="an-head">
+   <h2 style="margin:0">📈 ${esc(A('কর্মীদের অগ্রগতি বিশ্লেষণ','Employee progress analysis','従業員学習分析'))}</h2>
+   <span class="rangeSeg">${[7,14,30].map(n=>`<button data-orgr="${n}" class="${R===n?'on':''}">${n} ${esc(A('দিন','days','日'))}</button>`).join('')}</span></div>
+   <div class="stat" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+    <div><b>${act} / ${M.length}</b><span>${esc(A('সক্রিয় কর্মী','Active employees','アクティブ'))} (${R} ${esc(A('দিন','days','日'))})</span></div>
+    <div><b>${M.length?Math.round(act*100/M.length):0}%</b><span>${esc(A('অংশগ্রহণের হার','Participation','参加率'))}</span></div>
+    <div><b>${avgXp.toLocaleString()}</b><span>${esc(A('গড় XP','Average XP','平均XP'))}</span></div>
+    <div><b>${acc}%</b><span>${esc(A('গড় সঠিকের হার','Average accuracy','平均正答率'))}</span></div></div>
+   ${top.length?`<h3 style="margin:14px 0 4px">🏆 ${esc(A('শীর্ষ শিক্ষার্থী','Top learners','トップ学習者'))}</h3>`+top.map((u,i)=>`<div class="row" style="align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><b style="width:28px">${i+1}</b><span class="grow">${esc(u.name)}<span class="mut" style="display:block;font-size:12px">${esc(u.login||'')}</span></span><span class="chip">⚡ ${(+u.xp||0).toLocaleString()} XP</span><span class="chip">🔥 ${u.streak||0}</span></div>`).join(''):''}
+  </div>`})()}
  ${o.code?`<div class="card"><h2>🔑 ${esc(t('org_code'))}</h2><div style="font-size:34px;font-weight:900;letter-spacing:.18em;text-align:center;padding:8px;background:var(--sf2);border-radius:14px;border:2px dashed var(--line)">${esc(o.code)}</div><input readonly value="${esc(link)}" id="olink" style="margin-top:8px"><div class="row" style="margin-top:8px"><button class="b-p" id="oshare">📤 ${esc(t('invite'))}</button><button id="ocopy">📋</button></div></div>`:''}
  <div class="card"><h2>💺 ${esc(t('seats'))} <small class="mut">座席</small></h2>
  <div class="stat"><div><b>${o.seats}</b><span>${esc(A('মোট সিট','Total seats'))}</span></div><div><b>${M.length}</b><span>${esc(A('ব্যবহৃত','Used'))}</span></div><div><b style="color:${o.seats>M.length?'var(--ac)':'var(--red)'}">${Math.max(0,o.seats-M.length)}</b><span>${esc(A('খালি','Free'))}</span></div></div>
@@ -2732,12 +2910,12 @@ async function vOrg(){view.innerHTML=`<div class="row sb" style="align-items:cen
   $('oadd').disabled=true;try{await api('/org/member-requests',{method:'POST',body:{kind:'seats',extra_seats:n}});toast('📨 ✓ '+A('Request গেছে — approve হলে seat যোগ হবে','Request sent — seats added once approved'))}catch(e){toast(errMsg(e))}$('oadd').disabled=false};}
  $('ored').onclick=async()=>{const v=await formSheet('➖ '+esc(t('seats')),[{k:'seats',label:A('নতুন সিট সংখ্যা (সদস্য সংখ্যার চেয়ে কম হবে না)','New seat count (not below current members)'),type:'number',value:Math.max(M.length,1)}]);if(!v)return;const ns=Math.floor(+v.seats||0);if(ns<M.length){toast('⚠️ '+A('আগে কিছু সদস্য সরান','Remove members first'));return}if(ns>o.seats){toast('💺 '+A('সিট বাড়াতে পেমেন্ট করতে হবে — উপরের ➕ বাটন ব্যবহার করুন','Adding seats needs payment — use the ➕ button above'));return}try{await api('/org/seats',{method:'POST',body:{seats:ns}});toast('💺 ✓');vOrg()}catch(e){toast(e.code==='remove_members_first'?A('আগে কিছু সদস্য সরান','Remove members first'):e.code==='buy_more'?A('সিট বাড়াতে পেমেন্ট করতে হবে — উপরের ➕ বাটন ব্যবহার করুন','Adding seats needs payment — use the ➕ button above'):errMsg(e))}};
  $('oren').onclick=async()=>{$('orenew').innerHTML=await orgCalcCard();bindOrgCalc();const s=$('oseat');if(s){s.value=Math.max(o.seats,+s.min);s.dispatchEvent(new Event('input'))}$('orenew').scrollIntoView({behavior:'smooth'})};
- $('ocsv').onclick=()=>{const rows=[['name','login','level','xp','streak','accuracy','life_chapters','last_mock','last_seen']].concat(M.map(u=>[u.name,u.login,lvOf(u.xp),u.xp,u.streak,(u.quiz?Math.round(u.ok*100/u.quiz):0)+'%',u.life,u.mock?u.mock.lv+' '+u.mock.p+'%':'',u.last_seen?new Date(u.last_seen).toISOString().slice(0,10):'']));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a2.download='members.csv';a2.click()};setTimeout(orgTabs,0);setTimeout(orgTabs,1200)}
+ $('ocsv').onclick=()=>{const rows=[['name','login','level','xp','streak','accuracy','life_chapters','last_mock','last_seen']].concat(M.map(u=>[u.name,u.login,lvOf(u.xp),u.xp,u.streak,(u.quiz?Math.round(u.ok*100/u.quiz):0)+'%',u.life,u.mock?u.mock.lv+' '+u.mock.p+'%':'',u.last_seen?new Date(u.last_seen).toISOString().slice(0,10):'']));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a2.download='members.csv';a2.click()};view.querySelectorAll('[data-orgr]').forEach(b=>b.onclick=()=>{sessionStorage.setItem('orgRange',b.dataset.orgr);vOrg()});setTimeout(orgTabs,0);setTimeout(orgTabs,1200)}
 /* company dashboard: one section at a time, big simple tabs */
 let ORGSEC=sessionStorage.getItem('orgsec')||'home';
 function orgTabs(){const box=document.getElementById('ob');if(!box)return;
  const S=[['home','📊',A('সারসংক্ষেপ','Overview')],['att','🕐',A('উপস্থিতি','Attendance')],['people','👥',A('সদস্য','Members')],['meet','🎥',A('লাইভ মিটিং','Live Meeting')],['company','🏢',A('কোম্পানি তথ্য','Company info')],['work','✅',A('কাজ','Work')],['shift','🗓️',A('শিডিউল','Schedule')],['learn','📋',A('পড়া','Lessons')],['news','📢',A('ঘোষণা','Announce')],['hr','🏖️',A('ছুটি','Leave')],['req','📝',A('আবেদন','Requests')],['rep','📈',A('রিপোর্ট','Report')],['sos','🆘','SOS'],['plan','💳',A('চুক্তি','Plan')]];
- const sec=el=>{if(el.id==='okpi')return 'home';if(el.id==='oprogress'||el.id==='oprofile'||el.id==='oprofiles'||el.id==='oeval'||el.id==='ocsv2'||el.id==='oroles')return 'people';if(el.id==='oleave'||el.id==='oreq'||el.id==='osos')return 'people';if(el.id==='oatt')return 'home';if(el.id==='oprint')return 'home';if(el.id==='oreport')return 'home';if(el.id==='oann2')return 'news';if(el.id==='owk'||el.id==='osh')return 'learn';if(el.classList.contains('hero'))return 'home';if(el.id==='omeet')return 'meet';if(el.id==='ocprofile')return 'company';if(el.querySelector('#ocsv,#omn,#ombulk'))return 'people';if(el.querySelector('#oanngo'))return 'news';if(el.querySelector('#tk-go,[data-tw]')||/📋/.test((el.querySelector('h2')||{}).textContent||''))return 'learn';if(el.id==='orenew'||el.querySelector('#ocopy,#oadd,#oren'))return 'plan';return 'home'};
+ const sec=el=>{if(el.id==='okpi'||el.id==='oanalysis')return 'home';if(el.id==='oprogress'||el.id==='oprofile'||el.id==='oprofiles'||el.id==='oeval'||el.id==='ocsv2'||el.id==='oroles')return 'people';if(el.id==='oleave'||el.id==='oreq'||el.id==='osos')return 'people';if(el.id==='oatt')return 'home';if(el.id==='oprint')return 'home';if(el.id==='oreport')return 'home';if(el.id==='oann2')return 'news';if(el.id==='owk'||el.id==='osh')return 'learn';if(el.classList.contains('hero'))return 'home';if(el.id==='omeet')return 'meet';if(el.id==='ocprofile')return 'company';if(el.querySelector('#ocsv,#omn,#ombulk'))return 'people';if(el.querySelector('#oanngo'))return 'news';if(el.querySelector('#tk-go,[data-tw]')||/📋/.test((el.querySelector('h2')||{}).textContent||''))return 'learn';if(el.id==='orenew'||el.querySelector('#ocopy,#oadd,#oren'))return 'plan';return 'home'};
  let bar=document.getElementById('orgbar');if(!bar){bar=document.createElement('div');bar.id='orgbar';bar.className='orgbar';box.prepend(bar)}
  const GRP=[['',['home','people','company','meet','learn','news','plan']]];const btn=([k,i,l])=>`<button data-os="${k}" class="${k===ORGSEC?'on':''}"><i>${i}</i><span>${esc(l)}</span></button>`;bar.innerHTML=GRP.map(([h,ks])=>`<div class="orgrow">${ks.map(k=>S.find(x=>x[0]===k)).filter(Boolean).map(btn).join('')}</div>`).join('');
  [...box.children].forEach(el=>{if(el===bar)return;el.style.display=sec(el)===ORGSEC?'':'none'});
@@ -3294,12 +3472,44 @@ function bindBook(box,after,list){if(list)BKS=list;box.querySelectorAll('[data-i
   b.disabled=true;try{const j=await api('/bookings/'+b.dataset.id+'/'+ap,{method:'POST',body});if(j.url){location.href=j.url;return}
    if(j.manual){const c=await api('/config').catch(()=>({}));payFlow({pid:j.pid,amount:j.amount,label:(bk.title||'')+' / '+(bk.teacher||''),methods:j.methods,info:c.pay_info})}else toast('✓');(after||vClasses)()}catch(e){toast(errMsg(e));b.disabled=false}})}
 /* ============ teacher portal ============ */
-let TC={tab:'cls'};
+let TC={tab:'dash',range:14};
 const WD=()=>{const f=new Intl.DateTimeFormat(LANG==='zt'?'zh-TW':LANG,{weekday:'short'});return [0,1,2,3,4,5,6].map(i=>f.format(new Date(2024,0,7+i)))};
 async function vTeach(){if(!isStaff()){location.hash='#home';return}
- view.innerHTML=`<h1>${DD('講師パネル','teach')}</h1><a href="#voices" class="card" style="display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#7F1D1D,#DC2626);color:#fff"><span style="font-size:38px">🎙️</span><span class="grow"><b style="font-size:17px">${esc(A('নিজের কণ্ঠে রেকর্ড করুন','Record your own voice'))}</b><span style="display:block;opacity:.85;font-size:13px">${esc(A('শিক্ষার্থীরা আপনার উচ্চারণ শুনবে','Students hear your pronunciation'))}</span></span><span>›</span></a>`+seg([['cls','🎥 '+A('আমার ক্লাস','My classes')],['add','➕ '+A('নতুন সময়','New times')],['earn','💴 '+t('earnings')],['prof','👤 '+t('my_tprofile')]],TC.tab,'tt')+`<div id="tb2"><p class="mut">${esc(t('loading'))}</p></div>`;
+ view.innerHTML=`<div class="org-head"><div><small>Teacher Dashboard</small><h1>👩‍🏫 ${DD('講師パネル','teach')}</h1></div>
+ <a href="#voices" class="pd-plan">🎙️ ${esc(A('নিজের কণ্ঠে রেকর্ড করুন','Record your own voice'))} ›</a></div>`+seg([['dash','📊 '+A('ড্যাশবোর্ড','Dashboard','ダッシュボード')],['cls','🎥 '+A('আমার ক্লাস','My classes')],['add','➕ '+A('নতুন সময়','New times')],['earn','💴 '+t('earnings')],['prof','👤 '+t('my_tprofile')]],TC.tab,'tt')+`<div id="tb2"><p class="mut">${esc(t('loading'))}</p></div>`;
  view.querySelectorAll('[data-tt]').forEach(e=>e.onclick=()=>{TC.tab=e.dataset.tt;vTeach()});const box=document.getElementById('tb2');
- try{if(TC.tab==='cls'||TC.tab==='req'||TC.tab==='sched'){await teachClasses(box)}
+ try{if(TC.tab==='dash'){const [{bookings},{slots}]=await Promise.all([api('/bookings'),api('/slots?teacher='+ME.id+'&from='+(Date.now()-31*864e5)+'&to='+(Date.now()+90*864e5))]);
+   const mine=bookings.filter(b=>b.teacher_id===ME.id),R=TC.range||14,cut=Date.now()-R*864e5;
+   const inR=mine.filter(b=>+b.start>=cut),doneR=inR.filter(b=>['done','confirmed','paid'].includes(b.status));
+   const todayN=mine.filter(b=>new Date(b.start).toDateString()===new Date().toDateString()&&!['rejected','cancelled'].includes(b.status)).length;
+   const pend=mine.filter(b=>b.status==='requested').length,studs=new Set(mine.map(b=>b.student_id)).size;
+   const earnR=doneR.reduce((a,b)=>a+(+b.price||0),0),hrsR=Math.round(doneR.reduce((a,b)=>a+(+b.dur||0),0)/6)/10;
+   const att=inR.length?Math.round(inR.filter(b=>b.attended).length*100/inR.length):0;
+   const D=Array.from({length:R},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(R-1-i));
+     const v=mine.filter(b=>new Date(b.start).toDateString()===d.toDateString()&&!['rejected','cancelled'].includes(b.status)).length;return{d,v}});
+   const mx=Math.max(1,...D.map(x=>x.v));
+   const upcoming=mine.filter(b=>+b.start>Date.now()&&['confirmed','paid','approved'].includes(b.status)).sort((a,b)=>a.start-b.start).slice(0,5);
+   box.innerHTML=`<div class="td-kpis">
+    <div class="pd-kpi"><span class="ic2">🎥</span><small>${esc(A('আজকের ক্লাস','Classes today','本日の授業'))}</small><b>${todayN}</b><span>${esc(A('আসন্ন','Upcoming','予定'))}: ${upcoming.length}</span></div>
+    <div class="pd-kpi"><span class="ic2">📥</span><small>${esc(t('st_requested'))}</small><b>${pend}</b><span>${esc(A('অনুমোদনের অপেক্ষায়','Awaiting approval','承認待ち'))}</span></div>
+    <div class="pd-kpi"><span class="ic2">👥</span><small>${esc(t('student'))}</small><b>${studs}</b><span>${esc(A('মোট শিক্ষার্থী','Total students','総生徒数'))}</span></div>
+    <div class="pd-kpi"><span class="ic2">💴</span><small>${esc(t('earnings'))} (${R} ${esc(A('দিন','days','日'))})</small><b>¥${earnR.toLocaleString()}</b><span>${hrsR}h · ${doneR.length} ${esc(A('ক্লাস','classes','授業'))}</span></div>
+   </div>
+   <div class="pd-card"><div class="an-head"><h2>📈 ${esc(A('ক্লাস বিশ্লেষণ','Class analysis','授業分析'))}</h2>
+    <span class="rangeSeg">${[7,14,30].map(n=>`<button data-tdr="${n}" class="${R===n?'on':''}">${n} ${esc(A('দিন','days','日'))}</button>`).join('')}</span></div>
+    <div class="an-bars">${D.map((x,i)=>`<div class="${i===D.length-1?'today':''}" title="${x.d.toLocaleDateString()}: ${x.v}"><i style="height:${Math.max(3,Math.round(x.v*100/mx))}%"></i><small>${x.d.getMonth()+1}/${x.d.getDate()}</small></div>`).join('')}</div>
+    <div class="an-stats"><span>${esc(A('মোট ক্লাস','Total classes','総授業数'))}<b>${inR.length}</b></span>
+    <span>${esc(A('উপস্থিতি','Attendance','出席率'))}<b>${att}%</b></span>
+    <span>${esc(A('আয়','Earnings','収入'))}<b>¥${earnR.toLocaleString()}</b></span>
+    <span>${esc(A('খোলা সময়','Open slots','空き枠'))}<b>${slots.filter(x=>+x.start>Date.now()).length}</b></span></div></div>
+   <div class="pd-card" style="margin-top:12px"><h2>🗓️ ${esc(A('পরবর্তী ক্লাস','Next classes','次の授業'))}</h2>
+    ${upcoming.length?upcoming.map(b=>`<div class="row" style="align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span class="grow"><b>${esc(b.title||A('জাপানি ক্লাস','Japanese class','日本語レッスン'))}</b><span class="mut" style="display:block;font-size:12.5px">${new Date(b.start).toLocaleString()} · ${b.dur} ${esc(t('minutes'))} · ${esc(b.student||'')}</span></span><span class="chip">${esc(b.status)}</span></div>`).join(''):`<p class="mut">${esc(A('আসন্ন ক্লাস নেই — নতুন সময় যোগ করুন।','No upcoming classes — add new times.','予定の授業はありません。'))}</p>`}
+    <div class="pd-actions"><a href="#teach" data-ttgo="add"><i>➕</i><span>${esc(A('নতুন ক্লাসের সময় যোগ করুন','Add class times','授業枠を追加'))}</span><em>›</em></a>
+    <a href="#org"><i>🏢</i><span>${esc(A('কোম্পানি ড্যাশবোর্ড','Company dashboard','会社ダッシュボード'))}</span><em>›</em></a></div></div>`;
+   box.querySelectorAll('[data-tdr]').forEach(b=>b.onclick=()=>{TC.range=+b.dataset.tdr;vTeach()});
+   box.querySelectorAll('[data-ttgo]').forEach(a=>a.onclick=e=>{e.preventDefault();TC.tab=a.dataset.ttgo;vTeach()});
+  }
+  else if(TC.tab==='cls'||TC.tab==='req'||TC.tab==='sched'){await teachClasses(box)}
   else if(TC.tab==='add'){teachAdd(box)}
   else if(TC.tab==='old_req'){const {bookings}=await api('/bookings');const mine=bookings.filter(b=>b.teacher_id===ME.id);const order=['requested','paid','payment_pending','approved','confirmed','done','rejected','cancelled'];mine.sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||a.start-b.start);
    const cnt=s=>mine.filter(b=>b.status===s).length,today=mine.filter(b=>b.status==='confirmed'&&new Date(b.start).toDateString()===new Date().toDateString()).length,studs=new Set(mine.map(b=>b.student_id)).size;
