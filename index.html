@@ -891,6 +891,29 @@ html.dark .rangeSeg button.on{background:#3E57A8!important}
 
 
 </style>
+<style id="mf-jlpt">
+@supports (overflow:clip){html,body{overflow-x:clip!important}}
+.gacc>summary .pt{color:var(--ink)!important}
+.jlbar{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:6;background:var(--bg);margin:6px -14px 4px;padding:8px 14px 8px;border-bottom:1px solid var(--line)}
+.jlrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+.jlrow::-webkit-scrollbar{display:none}
+.jlrow+.jlrow{margin-top:6px}
+.jlrow button{flex:none;border-radius:99px;min-height:40px;padding:6px 14px;font-size:14px;font-weight:700;background:var(--sf);border:1px solid var(--line);color:var(--ink)}
+.jlrow.lv button{min-width:52px;font-weight:800}
+.jlrow button.on{background:var(--c1);border-color:var(--c1);color:#fff}
+details.gacc{padding:0;overflow:hidden}
+details.gacc>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+details.gacc>summary::-webkit-details-marker{display:none}
+details.gacc>summary::after{content:'›';font-size:22px;color:var(--mut);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+details.gacc[open]>summary::after{transform:rotate(90deg)}
+details.gacc>summary .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+details.gacc>summary .pt{font-size:16.5px;font-weight:700}
+details.gacc>summary .mn{font-size:14px;color:var(--ink2)}
+details.gacc .gn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:var(--soft);color:var(--ink)}
+details.gacc>*:not(summary){margin-left:14px;margin-right:14px}
+details.gacc[open]{padding-bottom:12px}
+@media print{.jlbar{position:static}}
+</style>
 </head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;font-family:sans-serif">
@@ -1332,7 +1355,7 @@ const CATS=()=>[
    ['', ['#jlpt-hub','#jft','#quiz','#mockana','#cert2']]]},
  {id:'speak',ic:'🗣️',ja:'聞く・話す',tl:A('শোনা ও বলা','Listening & speaking','聞く・話す'),d:A('শুনে বোঝা, মুখে বলা, AI-এর সাথে অনুশীলন','Understand by ear, speak aloud, practise with AI','聴解・会話・AI練習'),subs:[
    ['', ['#listen2','#speak','#aichat','#tutor']]]},
- {id:'work',ic:'🧑‍🏭',ja:'仕事の日本語',tl:A('কাজের জাপানি','Work Japanese','仕事の日本語'),d:A('১১ পেশার শব্দ-কথোপকথন ও介護 (কেয়ারগিভার)','Words & dialogues for 11 jobs, plus caregiving','11職種の言葉・会話と介護'),subs:[
+ {id:'work',ic:'🧑‍🏭',ja:'仕事の日本語',tl:A('কাজের জাপানি','Work Japanese','仕事の日本語'),d:A('১১টি পেশার শব্দ ও কথোপকথন, সাথে কাইগো (কেয়ারগিভার)','Words & dialogues for 11 jobs, plus caregiving','11職種の言葉・会話と介護'),subs:[
    ['', ['#jobs','#library']]]},
  {id:'life',ic:'🗾',ja:'日本の生活',tl:A('জাপানে জীবন','Life in Japan','日本の生活'),d:A('দৈনন্দিন জীবন, আচার-আচরণ, ঘরের কাজ ও টুলস','Daily life, manners, housework & handy tools','暮らし・マナー・家事・ツール'),subs:[
    ['', ['#life','#manners','#soji','#tools']]]},
@@ -1379,7 +1402,7 @@ function quiz(box,W,{n=10,mode,onEnd,note='',timer,listen,ordered,title}={}){con
  draw()}
 const seg=(items,cur,attr)=>`<div class="seg">${items.map(([k,l,dis])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}" ${dis?'disabled':''}>${l}</button>`).join('')}</div>`;
 /* ============ data helpers for JLPT / quizzes ============ */
-const LVS=['N5','N4','N3','N2','N1'],TIER={N5:'basic',N4:'basic',N3:'intermediate',N2:'advanced',N1:'pro'};
+const LVS=['N5','N4','N3','N2','N1'],TIER={N5:'tier5',N4:'tier4',N3:'intermediate',N2:'advanced',N1:'pro'};
 async function lvData(lv){const [V,GR,K,ALL]=await Promise.all([load('vocab'),load('grammar'),load('jlpt'),load('all')]);const g=G();
  const words=V[lv].map(w=>[w[0],w[1],(g===0?w[3]:g===2?w[4]:'')||w[2]]);
  const cur={};K[lv].k.forEach(k=>cur[k[0]]=k);
@@ -1453,7 +1476,7 @@ function vJlptHub(){const sk=(h,ic,ja,tl,d,tab)=>rowHTML({h,ic,ja,lbl:tl,d},fals
  <div class="lvpills">${LVS.map(l=>`<a href="#jlpt-hub" data-jlv="${l}" class="${JL.lv===l?'on':''}">${l}</a>`).join('')}</div></section>
  <div class="hsec"><h2>${esc(A('কী পড়বেন','What to study','何を学ぶ'))} · ${JL.lv}</h2><span class="ln"></span></div>
  <div class="lrows">${[
-  sk('#course','🎓','コース',A('কোর্স','Course','コース'),A('N5/N4 ধাপে ধাপে পাঠ','N5/N4 step-by-step lessons','N5/N4ステップレッスン')),
+  (JL.lv==='N5'||JL.lv==='N4')?sk('#course','🎓','コース',A('কোর্স','Course','コース'),A('ধাপে ধাপে পাঠ','Step-by-step lessons','ステップレッスン')):'',
   sk('#grammar','📘','文法',A('ব্যাকরণ','Grammar','文法'),A('N5 থেকে N1 ব্যাকরণ + প্র্যাকটিস','Grammar N5 to N1 + practice','N5からN1の文法＋練習')),
   sk('#jlpt','🔤','語彙',A('শব্দভান্ডার','Vocabulary','語彙'),A('Level অনুযায়ী শব্দ ও অর্থ','Words and meanings by level','レベル別の単語と意味'),'vocab'),
   sk('#jlpt','漢','漢字',A('কাঞ্জি','Kanji','漢字'),A('Level অনুযায়ী কাঞ্জি ও উচ্চারণ','Kanji and readings by level','レベル別の漢字と読み'),'kanji'),
@@ -1468,14 +1491,16 @@ function vJlptHub(){const sk=(h,ic,ja,tl,d,tab)=>rowHTML({h,ic,ja,lbl:tl,d},fals
  <div class="lrows">${['#kana','#srs','#review'].map(x=>rowHTML(tileOf(x))).join('')}</div>`;
  view.querySelectorAll('[data-jlv]').forEach(a=>a.onclick=e=>{e.preventDefault();JL.lv=a.dataset.jlv;JL.page=0;vJlptHub()});
  view.querySelectorAll('[data-jtab]').forEach(a=>a.onclick=()=>{JL.tab=a.dataset.jtab;JL.page=0})}
-async function vJlpt(){
- view.innerHTML=topBanners()+`<h1>🎓 JLPT ${JL.lv}</h1><p class="sub">${esc(A('Level বদলাতে উপরের বোতাম, বিষয় বদলাতে নিচের বোতাম চাপুন।','Use the top buttons for level, the next row for topic.','レベルとテーマを選んでください。'))}</p>`+
- seg(LVS.map(l=>[l,`<span class="lv ${l}">${l}</span> ${esc(t(TIER[l]))}`]),JL.lv,'lv')+seg([['grammar','📘 文法 · '+t('grammar')],['vocab','🔤 語彙 · '+t('vocab')],['kanji','漢 漢字'],['reading','📄 読解 · '+t('reading')],['listen','🎧 聴解 · '+t('listening')],['kaiwa','💬 会話 · '+t('conv')],['flash','🃏 '+t('flash')],['mock','⏱ 模試 · '+t('mock')]],JL.tab,'tb')+`<div id="jb"><p class="mut">${esc(t('loading'))}</p></div>`;
+async function vJlpt(){const TB=[['grammar','📘','文法',t('grammar')],['vocab','🔤','語彙',t('vocab')],['kanji','漢','漢字',A('কাঞ্জি','Kanji','漢字')],['reading','📄','読解',t('reading')],['listen','🎧','聴解',t('listening')],['kaiwa','💬','会話',t('conv')],['flash','🃏','カード',t('flash')],['mock','⏱️','模試',t('mock')]];
+ view.innerHTML=topBanners()+`<a class="backrow" href="#jlpt-hub">‹ JLPT N5〜N1</a><h1 style="margin-bottom:4px">🎓 JLPT ${JL.lv} <small class="hja">${esc(t(TIER[JL.lv]))}</small></h1>
+ <div class="jlbar"><div class="jlrow lv">${LVS.map(l=>`<button data-lv="${l}" class="${JL.lv===l?'on':''}">${l}</button>`).join('')}</div>
+ <div class="jlrow">${TB.map(([k,ic,ja,tl])=>`<button data-tb="${k}" class="${JL.tab===k?'on':''}">${ic} ${esc(LANG==='ja'?ja:tl)}</button>`).join('')}</div></div><div id="jb"><p class="mut">${esc(t('loading'))}</p></div>`;
+ {const on=view.querySelector('.jlrow:not(.lv) .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
  view.querySelectorAll('[data-lv]').forEach(e=>e.onclick=()=>{JL.lv=e.dataset.lv;JL.page=0;vJlpt()});view.querySelectorAll('[data-tb]').forEach(e=>e.onclick=()=>{JL.tab=e.dataset.tb;JL.page=0;vJlpt()});
  const box=document.getElementById('jb');const g=G();const d=await lvData(JL.lv);const [KW,RD]=await Promise.all([load('kaiwa'),load('reading')]);
  const fb='';
  const CANDO={N5:['🌱','ひらがな・カタカナ・基本の漢字100字。ゆっくり話せば、あいさつや自己紹介ができる。','বেসিক: হিরাগানা, কাতাকানা, ১০০ কাঞ্জি। ধীরে বললে অভিবাদন ও পরিচয় দিতে পারা।','Basic kana and ~100 kanji; greetings and self-introduction.'],N4:['🌿','身近な話題の会話を理解。漢字約300字。介護の現場の簡単な指示が分かる。','পরিচিত বিষয়ের কথা বোঝা, প্রায় ৩০০ কাঞ্জি; কাজের সহজ নির্দেশ বোঝা।','Everyday conversation, ~300 kanji, simple workplace instructions.'],N3:['🌸','日常の文章や会話をほぼ理解。報告・連絡が日本語でできる。','দৈনন্দিন লেখা ও কথা প্রায় বোঝা; জাপানিতে রিপোর্ট দিতে পারা।','Most daily texts and talk; can report at work in Japanese.'],N2:['🎋','新聞やビジネスの日本語。介護福祉士の試験レベルに近い。','সংবাদপত্র ও ব্যবসায়িক জাপানি; কেয়ারওয়ার্কার পরীক্ষার কাছাকাছি।','Newspapers and business Japanese; close to the care-worker exam.'],N1:['🏯','幅広い場面で高度な日本語。専門的な話も理解。','সব ক্ষেত্রে উচ্চ স্তরের জাপানি; বিশেষায়িত আলোচনাও বোঝা।','Advanced Japanese in all situations.']}[JL.lv];
- if(JL.tab==='grammar'){const GN=((await load('gnotes').catch(()=>({})))||{})[JL.lv]||[];box.innerHTML=fb+`<div class="card" style="display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,var(--grS),var(--sf))"><span style="font-size:44px">${CANDO[0]}</span><div class="grow"><b>${JL.lv}: ${esc(CANDO[1])}</b><div class="mut">${esc(g===0?CANDO[2]:CANDO[3])}</div></div></div><button class="b-g w100" id="gslides" style="margin-top:10px">▶ ${esc(A('স্লাইডে ব্যাকরণ','Grammar slides'))} · ${d.gram.length}</button><p class="mut">${d.gram.length} · 🔊</p>`+d.gram.map((x,i)=>`<div class="gram"><div class="row sb"><span class="pt">${i+1}. ${rb(x[0])}</span><button class="say" data-say="${esc(x[3])}">🔊</button></div><div class="mn">${esc(d.gm(x))}</div><div class="ex">${rb(x[3])}</div><div class="mut">${esc(g===0?x[4]:x[5])}</div>${GN[i]?gnoteHTML(GN[i],g):''}</div>`).join('')+`<a href="#quiz"><button class="b-p w100" style="margin-top:10px" onclick="QC={src:'${JL.lv}',type:'gram'}">📘 ${esc(t('quiz'))} (${d.fill.length})</button></a>`;}
+ if(JL.tab==='grammar'){const GN=((await load('gnotes').catch(()=>({})))||{})[JL.lv]||[];box.innerHTML=fb+`<div class="card" style="display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,var(--grS),var(--sf))"><span style="font-size:44px">${CANDO[0]}</span><div class="grow"><b>${JL.lv}: ${esc(CANDO[1])}</b><div class="mut">${esc(g===0?CANDO[2]:CANDO[3])}</div></div></div><button class="b-g w100" id="gslides" style="margin-top:10px">▶ ${esc(A('স্লাইডে ব্যাকরণ','Grammar slides'))} · ${d.gram.length}</button><p class="mut" style="margin:10px 0 4px">${esc(A('নিয়মে চাপ দিলে উদাহরণ ও ব্যাখ্যা খুলবে','Tap a pattern to see the example and notes','タップすると例文と説明が開きます'))}</p>`+d.gram.map((x,i)=>`<details class="gram gacc"><summary><span class="gn">${i+1}</span><span class="grow"><span class="pt">${rb(x[0])}</span><span class="mn">${esc(d.gm(x))}</span></span></summary><div class="row sb" style="gap:8px"><div class="ex">${rb(x[3])}</div><button class="say" data-say="${esc(x[3])}">🔊</button></div><div class="mut">${esc(g===0?x[4]:x[5])}</div>${GN[i]?gnoteHTML(GN[i],g):''}</details>`).join('')+`<a href="#quiz"><button class="b-p w100" style="margin-top:10px" onclick="QC={src:'${JL.lv}',type:'gram'}">📘 ${esc(t('quiz'))} (${d.fill.length})</button></a>`;}
  if(JL.tab==='grammar'&&box.querySelector('#gslides'))box.querySelector('#gslides').onclick=()=>story('文法 '+JL.lv,d.gram.flatMap((x,k)=>[{ic:'📘',bg:BGS[k%BGS.length],tag:'📘',jp:x[0],tr:d.gm(x),say:plain(x[3])},{ic:'💬',bg:BGS[(k+2)%BGS.length],tag:'💬',jp:x[3],tr:g===0?x[4]:x[5]}]));
  else if(JL.tab==='vocab'){const q=JL.q.toLowerCase();const F=q?d.words.filter(w=>w[0].includes(JL.q)||w[1].includes(JL.q)||String(w[2]).toLowerCase().includes(q)):d.words;const per=80,P=F.slice(JL.page*per,(JL.page+1)*per);
   box.innerHTML=fb+`<input id="vq" placeholder="🔎 ${esc(t('search'))}" value="${esc(JL.q)}"><p class="mut">${F.length} ${esc(t('words'))}</p>`+wlHTML(P,`<div class="row sb" style="border:0"><button class="sm" id="pv" ${JL.page?'':'disabled'}>‹</button><span class="mut">${JL.page+1} / ${Math.max(1,Math.ceil(F.length/per))}</span><button class="sm" id="nx" ${(JL.page+1)*per<F.length?'':'disabled'}>›</button></div>`);
@@ -1491,10 +1516,10 @@ async function vJlpt(){
   box.innerHTML=`<div class="card q"><div class="mut">${i+1} / ${R.length}</div><div style="white-space:pre-line;font-size:18px;line-height:2.1;background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0">${rb(r[0])}</div><button class="say" data-say="${esc(r[0])}">🔊</button><div class="ask" style="font-size:17px;margin-top:8px">${esc(r[1])}</div><div class="mut" style="text-align:center">${esc(g===0?r[2]:r[3])}</div><div class="opts">${opts.map(o=>`<button data-ok="${o[1]?1:0}">${esc(o[0])}</button>`).join('')}</div></div>`;
   box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(box.querySelector('.ok'))return;const good=b.dataset.ok==='1';b.classList.add(good?'ok':'no');box.querySelector('[data-ok="1"]').classList.add('ok');if(good)ok++;tick(good);setTimeout(()=>{i++;draw()},1400)})};draw()}
  else if(JL.tab==='listen'){const items=d.gram.map(x=>[plain(x[3]),plain(x[3]),g===0?x[4]:x[5]]).concat(KW.filter(k=>k.lv===JL.lv).flatMap(k=>k.l.map(l=>[plain(l[1]),plain(l[1]),g===0?l[2]:l[3]])));quiz(box,items,{n:10,listen:true})}
- else if(JL.tab==='kaiwa'){const C=KW.filter(k=>k.lv===JL.lv);box.innerHTML=(C.length?C:KW).map(c=>`<div class="card conv"><div class="row sb"><h2 style="margin:0">${esc(c.t[g===0?0:1])}</h2><button class="sm" data-pa="1">▶ ${esc(t('play_all'))}</button></div>${c.l.map(l=>`<div class="ln" data-say="${esc(l[1])}"><span class="who">${esc(l[0])}</span><div class="grow"><div class="jj">${rb(l[1])}</div><div class="mut">${esc(g===0?l[2]:l[3])}</div></div></div>`).join('')}</div>`).join('');
-  box.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const L2=[...b.closest('.conv').querySelectorAll('.ln')].map(x=>x.dataset.say);let k=0;const nx=()=>{if(k>=L2.length)return;try{const u=new SpeechSynthesisUtterance(L2[k++]);u.lang='ja-JP';u.rate=.9;if(VO)u.voice=VO;u.onend=()=>setTimeout(nx,350);speechSynthesis.speak(u)}catch(e){}};speechSynthesis.cancel();nx()})}
+ else if(JL.tab==='kaiwa'){const C=KW.filter(k=>k.lv===JL.lv);box.innerHTML=(C.length?C:KW).map(c=>`<div class="card conv"><div class="row sb"><h2 style="margin:0">${esc(c.t[g===0?0:1])}${c.t[2]?`<small style="display:block;font-size:13px;font-weight:500;color:var(--mut)">${rb(c.t[2].replace(/^\S+\s/,''))}</small>`:''}</h2><button class="sm" data-pa="1">▶ ${esc(t('play_all'))}</button></div>${c.l.map(l=>`<div class="ln" data-say="${esc(l[1])}"><span class="who">${esc(l[0])}</span><div class="grow"><div class="jj">${rb(l[1])}</div><div class="mut">${esc(g===0?l[2]:l[3])}</div></div></div>`).join('')}</div>`).join('');
+  box.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const L2=[...b.closest('.conv').querySelectorAll('.ln')].map(x=>plain(x.dataset.say));let k=0;const nx=()=>{if(k>=L2.length)return;try{const u=new SpeechSynthesisUtterance(L2[k++]);u.lang='ja-JP';u.rate=.9;if(VO)u.voice=VO;u.onend=()=>setTimeout(nx,350);speechSynthesis.speak(u)}catch(e){}};speechSynthesis.cancel();nx()})}
  else if(JL.tab==='flash')flash(box,d.words);
- else{box.innerHTML=`<div class="card"><h2>⏱ 模試 ${JL.lv}</h2><p class="sub">${esc(t('mock'))}: 50 ${esc(t('questions'))} · 25 ${esc(t('minutes'))} — ${esc(t('vocab'))} 15 · ${esc(t('qread'))} 10 · Kanji 10 · ${esc(t('grammar'))} 10 · ${esc(t('listening'))} 5</p><button class="b-p" id="ms">${esc(t('start'))}</button></div><div id="mb"></div>`;
+ else{box.innerHTML=`<div class="card"><h2>⏱ 模試 ${JL.lv}</h2><p class="sub">${esc(t('mock'))}: 45 ${esc(t('questions'))} · 25 ${esc(t('minutes'))} — ${esc(A('শব্দের অর্থ','Word meaning','語の意味'))} 15 · ${esc(A('শব্দের উচ্চারণ','Word reading','語の読み'))} 10 · ${esc(A('কাঞ্জির অর্থ','Kanji meaning','漢字の意味'))} 10 · ${esc(t('grammar'))} 10</p><button class="b-p" id="ms">${esc(t('start'))}</button></div><div id="mb"></div>`;
   document.getElementById('ms').onclick=()=>{const mix=shuffle(d.words).slice(0,15).map(w=>[w[0],w[1],w[2],shuffle(d.words.filter(x=>x[2]!==w[2])).slice(0,3).map(x=>x[2]),t('qmean')])
    .concat(shuffle(d.words.filter(w=>w[0]!==w[1])).slice(0,10).map(w=>[w[0],w[2],w[1],shuffle(d.words.filter(x=>x[1]!==w[1])).slice(0,3).map(x=>x[1]),t('qread')]))
    .concat(shuffle(d.kanji).slice(0,10).map(k=>[k[0],k[1],k[2],shuffle(d.kanji.filter(x=>x[2]!==k[2])).slice(0,3).map(x=>x[2]),t('qmean')]))
