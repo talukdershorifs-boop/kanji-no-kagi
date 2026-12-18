@@ -116,7 +116,7 @@ function render(){const v=document.querySelector('#view')||document.querySelecto
   setTimeout(()=>{Q.i++;if(Q.i>=Q.items.length)Q.done=true;render();
    const qz=document.getElementById('ono-quiz');if(qz&&qz.scrollIntoView)qz.scrollIntoView({behavior:'smooth',block:'start'})},1100)});
 }
-const isOno=()=>location.hash==='#onomatopoeia'||location.pathname==='/onomatopoeia';
+const isOno=()=>location.hash?location.hash==='#onomatopoeia':location.pathname==='/onomatopoeia'; /* hash wins: clean-URL rewrite lags 900ms */
 function injectCard(){if(location.hash!=='#plus'&&location.pathname!=='/plus')return;
  if(document.getElementById('ono-card'))return;
  const v=document.querySelector('#view')||document.querySelector('main');if(!v||!v.children.length)return;
