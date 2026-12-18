@@ -1403,10 +1403,10 @@ function quiz(box,W,{n=10,mode,onEnd,note='',timer,listen,ordered,title}={}){con
 const seg=(items,cur,attr)=>`<div class="seg">${items.map(([k,l,dis])=>`<button data-${attr}="${k}" class="${cur===k?'on':''}" ${dis?'disabled':''}>${l}</button>`).join('')}</div>`;
 /* ============ data helpers for JLPT / quizzes ============ */
 const LVS=['N5','N4','N3','N2','N1'],TIER={N5:'tier5',N4:'tier4',N3:'intermediate',N2:'advanced',N1:'pro'};
-async function lvData(lv){const [V,GR,K,ALL]=await Promise.all([load('vocab'),load('grammar'),load('jlpt'),load('all')]);const g=G();
- const words=V[lv].map(w=>[w[0],w[1],(g===0?w[3]:g===2?w[4]:'')||w[2]]);
+async function lvData(lv){const [V,GR,K,ALL,KB]=await Promise.all([load('vocab'),load('grammar'),load('jlpt'),load('all'),load('kanji_bn').catch(()=>({}))]);const g=G();
+ const aff=w=>/^[～〜(（]/.test(w[0])?1:0;const words=V[lv].map(w=>[w[0],w[1],(g===0?w[3]:g===2?w[4]:'')||w[2]]).sort((a,b)=>aff(a)-aff(b));
  const cur={};K[lv].k.forEach(k=>cur[k[0]]=k);
- const kanji=ALL.filter(r=>r[1]===LVS.indexOf(lv)+1).map(r=>{const c=cur[r[0]];return [r[0],(r[4]||r[5]||'').split('・')[0].replace(/[.\-]/g,''),(c&&[c[3],c[4],c[5]][g])||r[3],r[5],r[2],r[4]]});
+ const kanji=ALL.filter(r=>r[1]===LVS.indexOf(lv)+1).map(r=>{const c=cur[r[0]];return [r[0],(r[4]||r[5]||'').split('・')[0].replace(/[.\-]/g,''),(c&&[c[3],c[4],c[5]][g])||(g===0&&KB&&KB[r[0]])||r[3],r[5],r[2],r[4]]});
  const gram=GR[lv];const gm=x=>g===0?x[1]:x[2];
  const cores=gram.map(x=>plain(x[0]).split(/[／/]/)[0].replace(/（[^）]*）|\([^)]*\)/g,'').replace(/[～〜]/g,'').trim());
  const fill=[];gram.forEach((x,i)=>{const c=cores[i];const ex=plain(x[3]);if(c.length<1||!ex.includes(c))return;const others=shuffle(cores.filter((o,j)=>j!==i&&o&&o!==c&&!ex.includes(o))).slice(0,3);if(others.length<3)return;fill.push([ex.replace(c,'（　　）'),ex,c,others,t('qgram')])});
