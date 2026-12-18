@@ -631,10 +631,8 @@ function injectPlusCards(){
     <span class="grow"><b style="display:block;font-size:17px">${E(title)}</b>
     <span class="mut">${E(sub)}</span></span><span class="chip">▶</span></a>`;
   wrap.innerHTML=
-    card('#course','🎓',T('JLPT N5/N4 কোর্স','JLPT N5/N4 course','JLPT N5/N4コース'),
-      T('ধাপে ধাপে পাঠ: শব্দ + ব্যাকরণ + কাঞ্জি + কুইজ','Step-by-step: words + grammar + kanji + quiz','単語＋文法＋漢字＋クイズ'))+
-    card('#grammar','📘',T('ব্যাকরণ ধাপে ধাপে (N5)','Grammar step by step (N5)','文法ステップ（N5）'),
-      bnN(GRAMMAR_LESSONS.length)+' '+T('টা পাঠ · বাংলা ব্যাখ্যা · উদাহরণ · কুইজ','lessons · explanations · examples · quiz','レッスン・例文・クイズ'));
+    card('#jlpt-hub','🎓',T('JLPT N5〜N1 — সব এক জায়গায়','JLPT N5–N1 — all in one place','JLPT N5〜N1を一か所に'),
+      T('কোর্স · ব্যাকরণ · শব্দ · কাঞ্জি · শোনা · মক পরীক্ষা','Course · grammar · words · kanji · listening · mock exam','コース・文法・語彙・漢字・聴解・模試'));
   const sub=v.querySelector('p.sub');
   if(sub&&sub.parentNode===v)sub.after(wrap);else v.appendChild(wrap);
 }

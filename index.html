@@ -1234,12 +1234,12 @@ const ACADJ=()=>[
  {h:'#soji',g:'g7',wm:'掃',ic:'🧹',ja:'そうじ・家事',k:'soji',d:t('soji_d')},
  {h:'#tutor',g:'g6',wm:'AI',ic:'🤖',ja:'AIチューター',k:'tutor',d:t('tutor_d')},
  {h:'kanji.html',g:'g1',wm:'漢',ic:'✍️',ja:'漢字マスター',k:'kanji',d:t('kanji_d')},
- {h:'#course',g:'g2',wm:'課',ic:'🎓',ja:'JLPTコース',k:'course',d:A('N5/N4 ধাপে ধাপে পাঠ','JLPT N5/N4 step-by-step course')},
- {h:'#grammar',g:'g4',wm:'文',ic:'📘',ja:'文法 N5〜N1',k:'grammar',d:A('N5 থেকে N1 গ্রামার + প্র্যাকটিস','Grammar N5 to N1 + practice')},
+ {h:'#course',g:'g2',wm:'課',ic:'🎓',ja:'コース',k:'course',lbl:A('কোর্স','Course','コース'),d:A('N5/N4 ধাপে ধাপে পাঠ','N5/N4 step-by-step lessons','N5/N4ステップレッスン')},
+ {h:'#grammar',g:'g4',wm:'文',ic:'📘',ja:'文法 N5〜N1',k:'grammar',lbl:A('ব্যাকরণ N5–N1','Grammar N5–N1','文法 N5〜N1'),d:A('N5 থেকে N1 ব্যাকরণ + প্র্যাকটিস','Grammar N5 to N1 + practice','N5からN1の文法＋練習')},
  {h:'#aichat',g:'g6',wm:'話',ic:'🗣️',ja:'AI会話',k:'aichat',d:A('AI-এর সাথে জাপানি কথা বলা','Speak Japanese with AI')},
  {h:'#jlpt-hub',g:'g2',wm:'N',ic:'🎓',ja:'JLPT N5〜N1',k:'jlpt',feat:1,d:A('কোর্স, ব্যাকরণ, শব্দ, কাঞ্জি, শোনা ও মক টেস্ট — সব এক জায়গায়','Course, grammar, words, kanji, listening & mock tests — all in one place','コース・文法・語彙・漢字・聴解・模試を一か所に')},
- {h:'#jlpt',g:'g2',wm:'N',ic:'🏫',ja:'JLPT対策',k:'jlpt',d:t('jlpt_d2')},
- {h:'#jlpt-mock',g:'g6',wm:'試',ic:'⏱️',ja:'模擬試験',k:'mock',d:A('সময় ধরে JLPT মক পরীক্ষা','Timed JLPT mock exam','時間制限つきJLPT模試')},
+ {h:'#jlpt',g:'g2',wm:'N',ic:'🏫',ja:'レベル別学習',k:'jlpt',lbl:A('Level অনুযায়ী পড়া','Study by level','レベル別学習'),d:t('jlpt_d2')},
+ {h:'#jlpt-mock',g:'g6',wm:'試',ic:'⏱️',ja:'模擬試験',k:'mock',d:A('সময় ধরে মক পরীক্ষা','Timed mock exam','時間制限つき模試')},
  {h:'#quiz',g:'g6',wm:'問',ic:'🏆',ja:'クイズセンター',k:'quiz_center',d:t('quiz_center_d')},
  {h:'#jft',g:'g3',wm:'J',ic:'🌏',ja:'JFT-Basic',k:'jft',d:t('jft_d2')},
  {h:'#library',g:'g4',wm:'介',ic:'📚',ja:'介護アカデミー',k:'kaigo',d:t('kaigo_d2')},
@@ -1315,9 +1315,8 @@ function vHome(){const s=S.st||{},today=(s.day===new Date().toISOString().slice(
  <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;view.querySelectorAll('[data-pdr]').forEach(b=>b.onclick=()=>{window.__pdRange=+b.dataset.pdr;const y=scrollY;vHome();scrollTo(0,y)});nextClassCard();liveBanner();pushOn(false);pushBanner()}
 /* ===== category-wise arrangement: every topic in exactly one category ===== */
 const CATS=()=>[
- {id:'exam',ic:'🎓',ja:'試験対策',tl:A('পরীক্ষার প্রস্তুতি — JLPT ও JFT','Exam preparation — JLPT & JFT','試験対策 JLPT・JFT'),d:A('কোর্স, ব্যাকরণ, মক টেস্ট ও ফলাফল — পরীক্ষার সবকিছু এখানে','Course, grammar, mock tests and results — everything for the exam','コース・文法・模試・結果'),subs:[
-   [A('JLPT N5〜N1','JLPT N5–N1','JLPT N5〜N1'),['#jlpt-hub','#course','#grammar','#jlpt','#jlpt-mock']],
-   [A('JFT-Basic ও ফলাফল','JFT-Basic & results','JFT-Basicと結果'),['#jft','#quiz','#mockana','#cert2']]]},
+ {id:'exam',ic:'🎓',ja:'試験対策',tl:A('পরীক্ষার প্রস্তুতি','Exam preparation','試験対策'),d:A('পরীক্ষার সবকিছু এখানে — একটা কার্ড খুললেই ভিতরে সব পাবেন','Everything for the exam — open one card and find it all inside','試験のすべてをここに'),subs:[
+   ['', ['#jlpt-hub','#jft','#quiz','#mockana','#cert2']]]},
  {id:'basics',ic:'🔤',ja:'基礎',tl:A('ভিত্তি — কানা, কাঞ্জি ও শব্দ','Basics — kana, kanji & words','基礎 かな・漢字・言葉'),d:A('শুরু থেকে শক্ত ভিত্তি: অক্ষর, কাঞ্জি, অভিধান ও শব্দ-ছবি','A strong start: letters, kanji, dictionary and sound words','文字・漢字・辞書・オノマトペ'),subs:[
    ['', ['#kana','kanji.html','#kanjichallenge','#dict','#onomatopoeia']]]},
  {id:'speak',ic:'🗣️',ja:'聞く・話す',tl:A('শোনা ও বলা','Listening & speaking','聞く・話す'),d:A('শুনে বোঝা আর মুখে বলা — AI-এর সাথেও অনুশীলন','Understand by ear and speak aloud — practice with AI too','聴解・会話・AI練習'),subs:[
@@ -1432,16 +1431,29 @@ async function vCh(id,ci){if(!kaigoOK())return kaigoLock();const B=await load('b
  const dn=document.getElementById('chdone');if(dn)dn.onclick=()=>{if(!st.done)addXP(50);st.done=1;saveS();toast('🎉 '+t('done'))}}
 /* ============ JLPT ============ */
 let JL={lv:'N5',tab:'grammar',q:'',page:0};
-function vJlptHub(){view.innerHTML=topBanners()+`<section class="jlhub"><h1>🎓 JLPT N5〜N1</h1>
- <p>${esc(A('JLPT-এর সবকিছু এক জায়গায় — কোর্স, ব্যাকরণ, শব্দ, কাঞ্জি, শোনা, কথোপকথন ও মক টেস্ট। নিজের level বেছে শুরু করুন।','Everything JLPT in one place — course, grammar, words, kanji, listening, conversation and mock tests. Pick your level and start.','JLPTのすべてを一か所に。レベルを選んで始めましょう。'))}</p>
- <div class="lvpills">${LVS.map(l=>`<a href="#jlpt" data-jlv="${l}" class="${JL.lv===l?'on':''}">${l}</a>`).join('')}</div></section>
- <div class="hsec"><h2>${esc(A('কোথা থেকে শুরু করবেন','Where to start','スタート'))}</h2><span class="ln"></span></div>
- <div class="grid">${tiles(['#course','#grammar','#jlpt','#jlpt-mock','kanji.html','#quiz'])}</div>
+function vJlptHub(){const sk=(h,ic,ja,tl,d,tab)=>`<a class="tile g2" href="${h}"${tab?` data-jtab="${tab}"`:''}><span class="tgo">›</span><span class="ic">${ic}</span><span class="jl">${esc(ja)}</span><span class="tl">${esc(tl)}</span><span class="d">${esc(d)}</span></a>`;
+ view.innerHTML=topBanners()+`<section class="jlhub"><h1>🎓 JLPT N5〜N1</h1>
+ <p>${esc(A('সবকিছু এক জায়গায় — আগে নিজের level বেছে নিন, তারপর যেটা পড়তে চান সেটা খুলুন।','Everything in one place — pick your level first, then open what you want to study.','すべて一か所に。まずレベルを選んで、学びたいものを開きましょう。'))}</p>
+ <div class="lvpills">${LVS.map(l=>`<a href="#jlpt-hub" data-jlv="${l}" class="${JL.lv===l?'on':''}">${l}</a>`).join('')}</div></section>
+ <div class="hsec"><h2>${esc(A('কী পড়বেন','What to study','何を学ぶ'))} · ${JL.lv}</h2><span class="ln"></span></div>
+ <div class="grid">${[
+  sk('#course','🎓','コース',A('কোর্স','Course','コース'),A('N5/N4 ধাপে ধাপে পাঠ','N5/N4 step-by-step lessons','N5/N4ステップレッスン')),
+  sk('#grammar','📘','文法',A('ব্যাকরণ','Grammar','文法'),A('N5 থেকে N1 ব্যাকরণ + প্র্যাকটিস','Grammar N5 to N1 + practice','N5からN1の文法＋練習')),
+  sk('#jlpt','🔤','語彙',A('শব্দভান্ডার','Vocabulary','語彙'),A('Level অনুযায়ী শব্দ ও অর্থ','Words and meanings by level','レベル別の単語と意味'),'vocab'),
+  sk('#jlpt','漢','漢字',A('কাঞ্জি','Kanji','漢字'),A('Level অনুযায়ী কাঞ্জি ও উচ্চারণ','Kanji and readings by level','レベル別の漢字と読み'),'kanji'),
+  sk('#jlpt','📄','読解',A('পড়া','Reading','読解'),A('ছোট লেখা পড়ে উত্তর দিন','Read short texts and answer','短い文章を読んで答える'),'reading'),
+  sk('#jlpt','🎧','聴解',A('শোনা','Listening','聴解'),A('শুনে সঠিক উত্তর বাছুন','Listen and choose the answer','聞いて答えを選ぶ'),'listen'),
+  sk('#jlpt','💬','会話',A('কথোপকথন','Conversation','会話'),A('দৈনন্দিন কথোপকথন শুনুন ও বলুন','Hear and practise daily conversation','日常会話を聞いて話す'),'kaiwa'),
+  sk('#jlpt','🃏','フラッシュ',A('ফ্ল্যাশকার্ড','Flashcards','フラッシュカード'),A('কার্ড উল্টে শব্দ মনে রাখুন','Flip cards to remember words','カードで単語を覚える'),'flash'),
+  sk('#jlpt-mock','⏱️','模擬試験',A('মক পরীক্ষা','Mock exam','模擬試験'),A('সময় ধরে পরীক্ষা দিন','Take a timed exam','時間制限つきで受験')),
+  sk('#quiz','🏆','クイズ',A('কুইজ সেন্টার','Quiz center','クイズセンター'),A('বিষয় ধরে কুইজ অনুশীলন','Quiz practice by topic','テーマ別クイズ練習'))
+ ].join('')}</div>
  <div class="hsec"><h2>${esc(A('আরও অনুশীলন','More practice','もっと練習'))}</h2><span class="ln"></span></div>
- <div class="grid">${tiles(['#kana','#listen2','#srs','#review'])}</div>`;
- view.querySelectorAll('[data-jlv]').forEach(a=>a.onclick=()=>{JL.lv=a.dataset.jlv;JL.tab='grammar';JL.page=0})}
+ <div class="grid">${tiles(['#kana','#srs','#review'])}</div>`;
+ view.querySelectorAll('[data-jlv]').forEach(a=>a.onclick=e=>{e.preventDefault();JL.lv=a.dataset.jlv;JL.page=0;vJlptHub()});
+ view.querySelectorAll('[data-jtab]').forEach(a=>a.onclick=()=>{JL.tab=a.dataset.jtab;JL.page=0})}
 async function vJlpt(){
- view.innerHTML=topBanners()+`<h1>${DD('JLPT対策','jlpt')}</h1><p class="sub">${esc(t('jlpt_d2'))}</p>`+
+ view.innerHTML=topBanners()+`<h1>🎓 JLPT ${JL.lv}</h1><p class="sub">${esc(A('Level বদলাতে উপরের বোতাম, বিষয় বদলাতে নিচের বোতাম চাপুন।','Use the top buttons for level, the next row for topic.','レベルとテーマを選んでください。'))}</p>`+
  seg(LVS.map(l=>[l,`<span class="lv ${l}">${l}</span> ${esc(t(TIER[l]))}`]),JL.lv,'lv')+seg([['grammar','📘 文法 · '+t('grammar')],['vocab','🔤 語彙 · '+t('vocab')],['kanji','漢 漢字'],['reading','📄 読解 · '+t('reading')],['listen','🎧 聴解 · '+t('listening')],['kaiwa','💬 会話 · '+t('conv')],['flash','🃏 '+t('flash')],['mock','⏱ 模試 · '+t('mock')]],JL.tab,'tb')+`<div id="jb"><p class="mut">${esc(t('loading'))}</p></div>`;
  view.querySelectorAll('[data-lv]').forEach(e=>e.onclick=()=>{JL.lv=e.dataset.lv;JL.page=0;vJlpt()});view.querySelectorAll('[data-tb]').forEach(e=>e.onclick=()=>{JL.tab=e.dataset.tb;JL.page=0;vJlpt()});
  const box=document.getElementById('jb');const g=G();const d=await lvData(JL.lv);const [KW,RD]=await Promise.all([load('kaiwa'),load('reading')]);
@@ -1516,7 +1528,7 @@ function srsAdd(item,ok){if(!item||!item[0]||!item[2])return;S.srs=S.srs||{};con
 const dueList=()=>Object.values(S.srs||{}).filter(c=>c.d<=Date.now()).sort((a,b)=>a.d-b.d);
 async function vSrs(){const D2=dueList(),all=Object.keys(S.srs||{}).length;
  view.innerHTML=topBanners()+`<h1>${DD('毎日の復習','srs')}</h1><p class="sub">${esc(t('srs_d'))}</p><div class="stat"><div><b>${D2.length}</b><span>⏰ ${esc(t('due'))}</span></div><div><b>${all}</b><span>🧠 ${esc(t('words'))}</span></div><div><b>${Object.values(S.srs||{}).filter(c=>c.b>=4).length}</b><span>🏆 ✓✓✓</span></div></div><div id="sb"></div>`;
- const box=document.getElementById('sb');if(!D2.length){box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">🎉</div><b>0 ${esc(t('due'))}</b><p class="mut">${esc(t('srs_d'))}</p><div class="row" style="justify-content:center"><a href="#quiz"><button class="b-p">🏆 ${esc(t('quiz_center'))}</button></a><a href="#jlpt"><button>🎓 JLPT</button></a></div></div>`;return}
+ const box=document.getElementById('sb');if(!D2.length){box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">🎉</div><b>0 ${esc(t('due'))}</b><p class="mut">${esc(t('srs_d'))}</p><div class="row" style="justify-content:center"><a href="#quiz"><button class="b-p">🏆 ${esc(t('quiz_center'))}</button></a><a href="#jlpt-hub"><button>🎓 JLPT</button></a></div></div>`;return}
  let i=0;const Q=D2.slice(0,40);const draw=()=>{if(i>=Q.length){box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">✅</div><h2>${Q.length} ${esc(t('done'))}</h2><button class="b-p" id="sag">↻</button></div>`;document.getElementById('sag').onclick=vSrs;return}
   const c=Q[i],w=c.i;box.innerHTML=`<div class="mut" style="text-align:center;margin-top:10px">${i+1} / ${Q.length}</div><div class="qbar"><i style="width:${(i+1)*100/Q.length}%"></i></div><div class="fc" id="fc"><div class="in"><div class="f"><div class="j">${esc(w[0])}</div><div class="mut">${esc(t('tap_card'))}</div></div><div class="bk"><div class="r">${esc(w[1])}</div><div class="m">${esc(w[2])}</div></div></div></div>
   <div class="row"><button class="grow b-r" data-g="0">😕 ${esc(t('again'))}</button><button class="grow b-p" data-g="1">✓ ${esc(t('got_it'))}</button></div>`;
@@ -1589,7 +1601,7 @@ const plusCard=(href,ic,title,sub)=>`<a class="card cont" href="${href}"><span s
 function vPlus(){const wrongN=Object.keys(S.wrong||{}).length,mock=(S.mock||[]).slice(-1)[0];
  view.innerHTML=topBanners()+`<h1>✨ ${esc(A('নতুন সুবিধা','New features','新機能'))}</h1><p class="sub">${esc(A('প্রতিদিন অল্প পড়ুন, ভুল শুধরান, পরীক্ষার জন্য তৈরি হোন','Study a little daily, fix mistakes, get exam-ready','毎日少しずつ、間違いを直して試験対策'))}</p>`
  +plusCard('#daily','📅',A('আজকের ৫ মিনিটের পাঠ','Daily 5-minute lesson','今日の5分レッスン'),A('৫টা শব্দ + ছোট কুইজ · streak বাড়ান','5 words + mini quiz · grow your streak','単語5つ＋ミニクイズ'))
- +plusCard('#jlpt','⏱️',A('JLPT / JFT মক পরীক্ষা','JLPT / JFT mock exam','JLPT・JFT模試'),mock?A('শেষ ফল: ','Last score: ','前回: ')+mock.lv+' '+mock.p+'%':A('সময় ধরে পরীক্ষা + ফল বিশ্লেষণ','Timed exam + result analysis','時間制限＋結果分析'))
+ +plusCard('#jlpt-mock','⏱️',A('মক পরীক্ষা','Mock exam','模擬試験'),mock?A('শেষ ফল: ','Last score: ','前回: ')+mock.lv+' '+mock.p+'%':A('সময় ধরে পরীক্ষা + ফল বিশ্লেষণ','Timed exam + result analysis','時間制限＋結果分析'))
  +plusCard('#mockana','📊',A('মক ফল বিশ্লেষণ','Mock result analysis','模試の分析'),A('কোথায় দুর্বল, এরপর কী পড়বেন','Weak areas and what to study next','弱点と次の学習'))
  +plusCard('#review','📓',A('ভুলের খাতা','Mistake notebook','まちがいノート'),wrongN+' '+A('টা ভুল আবার অনুশীলন করুন','mistakes to practise again','件を復習'))
  +plusCard('#listen2','🎧',A('শোনার অনুশীলন','Listening practice','聴解練習'),A('ধীরে / স্বাভাবিক গতিতে শুনে উত্তর','Slow or normal speed, then answer','ゆっくり／通常速度'))

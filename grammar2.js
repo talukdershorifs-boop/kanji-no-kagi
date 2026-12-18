@@ -65,7 +65,7 @@ function vHub(){const v=viewEl();if(!v)return;style();
   <span class="mut">${bnN(t)} ${E(T('পাঠ','lessons','レッスン'))} · ✅ ${bnN(d)} ${E(T('শেষ','done','完了'))}</span>
   <span class="g2-bar" style="display:block"><i style="width:${t?Math.round(d*100/t):0}%"></i></span></span><span class="chip">▶</span></a></div>`}).join('')}
  ${practiceBtns}
- <p class="mut" style="margin-top:16px">🎓 <a href="#course" style="font-weight:900;color:#C2477A">${E(T('শব্দ+কাঞ্জিসহ JLPT কোর্স','JLPT course with words+kanji','コース'))}</a> · ✨ <a href="#plus" style="font-weight:900;color:#C2477A">${E(T('নতুন সুবিধা','New features','新機能'))}</a></p></div>`;
+ <p class="mut" style="margin-top:16px">🎓 <a href="#course" style="font-weight:900;color:#C2477A">${E(T('শব্দ+কাঞ্জিসহ কোর্স','Course with words+kanji','コース'))}</a> · ✨ <a href="#plus" style="font-weight:900;color:#C2477A">${E(T('নতুন সুবিধা','New features','新機能'))}</a></p></div>`;
  window.scrollTo(0,0)}
 
 function lessonRow(lv,l,i){const done=lv==='N5'?st().grammar.done[i]!=null:(st().grammar2.done[lv]||{})[i]!=null;
