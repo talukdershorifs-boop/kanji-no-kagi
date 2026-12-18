@@ -824,6 +824,50 @@ html.dark .cathead h2 .cja,html.dark .catcard .cja,html.dark .learnsearch b{colo
 
 
 @media(prefers-reduced-motion:reduce){.pd-kpi,.tile{transition:none}}
+/* ===== calm rows: front page / learn / category / hub (2026-12-19) ===== */
+.lrows{display:grid;gap:10px;margin-top:12px}
+@media(min-width:821px){.lrows{grid-template-columns:1fr 1fr}}
+.lrow{display:flex;align-items:center;gap:13px;background:var(--sf,#fff);border:1px solid var(--line,#E2E8F0);border-radius:16px;padding:14px 16px;text-decoration:none;color:inherit;box-shadow:0 3px 12px rgba(16,23,54,.05)}
+.lrow:active{transform:scale(.99)}
+.lrow .lic{flex:none;width:44px;height:44px;border-radius:13px;background:#EEF2FB;display:flex;align-items:center;justify-content:center;font-size:22px}
+html.dark .lrow .lic{background:#1E2A55}
+.lrow .lic.big{width:52px;height:52px;border-radius:15px;font-size:27px}
+.lrow .lmain{flex:1;min-width:0}
+.lrow .lt{display:block;font-size:16.5px;font-weight:800;line-height:1.35;color:var(--ink,#16204A)}
+.lrow .lt small{font-size:12.5px;font-weight:700;color:#8A97B8;margin-inline-start:6px;white-space:nowrap}
+.lrow .ld{display:block;font-size:13px;line-height:1.45;color:var(--mut,#5B6B8C);margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lrow .lgo{flex:none;font-size:20px;font-weight:800;color:#B9C4DE;line-height:1}
+.lrow .ccount{flex:none;font-size:11.5px;font-weight:800;color:#B02557;background:#FDEEF4;border-radius:99px;padding:3px 10px;white-space:nowrap}
+html.dark .lrow .ccount{background:#3A1E2E;color:#FF8FB8}
+.lrow.feat{background:linear-gradient(125deg,#0E1B45,#1C2E5E 55%,#27408A);border-color:#1C2E5E;color:#fff}
+.lrow.feat .lic{background:rgba(255,255,255,.14)}
+.lrow.feat .lt{color:#fff;font-size:18px}
+.lrow.feat .lt small{color:#FFC2D6}
+.lrow.feat .ld{color:#D7DEF5}
+.lrow.feat .lgo{color:#8FA5D6}
+.searchrow{display:flex;align-items:center;gap:10px;background:var(--sf,#fff);border:1.5px solid #C9D5F2;border-radius:14px;padding:11px 16px;margin-top:12px;text-decoration:none;color:var(--mut,#5B6B8C);font-weight:700;font-size:14.5px}
+.searchrow .lgo{margin-inline-start:auto;font-size:18px;font-weight:800;color:#B9C4DE}
+.backrow{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:#B02557;text-decoration:none;font-size:15px}
+html.dark .backrow{color:#FF8FB8}
+.cathead2{display:flex;align-items:center;gap:14px;margin:2px 0 4px}
+.cathead2 .lic{flex:none;width:56px;height:56px;border-radius:16px;background:#EEF2FB;display:flex;align-items:center;justify-content:center;font-size:29px}
+html.dark .cathead2 .lic{background:#1E2A55}
+.cathead2 h1{margin:0!important;font-size:23px!important;line-height:1.3}
+.cathead2 h1 small{font-size:14px;font-weight:700;color:#8A97B8;margin-inline-start:6px}
+.cathead2 p{margin:2px 0 0;font-size:13.5px;color:var(--mut,#5B6B8C);line-height:1.5}
+h1 .hja{font-size:14px;font-weight:700;color:#8A97B8;margin-inline-start:6px}
+.homehead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:16px 0 12px}
+.homehead small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B02557}
+html.dark .homehead small{color:#FF8FB8}
+.homehead h1{margin:3px 0 2px!important;font-size:26px!important;font-weight:800;letter-spacing:-.02em}
+.homehead p{margin:0;color:var(--ink2);font-size:13.5px}
+.todaycard{background:var(--sf,#fff);border:1px solid var(--line,#E2E8F0);border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(16,23,54,.06)}
+.tc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.tc-top span{color:var(--mut,#5B6B8C);font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+.todaycard .pd-bar{margin-top:10px}
+.tc-stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink2)}
+.tc-stats b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+
 /* analysis range + charts (all roles) */
 .rangeSeg{display:inline-flex;background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
 .rangeSeg button{border:0!important;background:none!important;box-shadow:none!important;min-height:34px;padding:5px 14px;
@@ -1259,86 +1303,57 @@ const ACADJ=()=>[
  {h:'#report',g:'g4',wm:'報',ic:'📋',ja:'学習レポート',k:'report',lbl:A('আমার অগ্রগতি রিপোর্ট','My progress report','学習レポート'),d:A('XP, streak, মক ফল — এক পেজে','XP, streak, mock results — one page','XP・連続・模試結果を1ページに')},
  {h:'#refer2',g:'g5',wm:'招',ic:'🎁',ja:'友達招待',k:'refer2',lbl:A('বন্ধুকে আমন্ত্রণ','Invite friends','友達招待'),d:A('দুজনেই +৭ দিন ফ্রি — লিংক পাঠান','You both get +7 free days — send your link','2人とも+7日無料')}];
 const ACAD0=ACAD;
-const tiles=only=>[{h:'#tools',g:'g3',wm:'具',ic:'🧰',ja:'便利ツール',k:'tools',d:A('সংখ্যা, দাম, সময়, তারিখ, জরুরি কার্ড, টাইমার…','Numbers, prices, time, dates, emergency card, timer…')},{h:'#search',g:'g8',wm:'探',ic:'🔍',ja:'さがす',k:'search',d:A('পাঠ, গ্রামার, জীবন গাইড — সব এক জায়গায় খুঁজুন','Search lessons, grammar and life guide')},...ACAD()].filter(a=>!only||only.includes(a.h)).sort((x,y)=>only?only.indexOf(x.h)-only.indexOf(y.h):0).map(a=>`<a class="tile ${a.g}${a.feat?' feat':''}" ${a.h?`href="${a.h}"`:''}><span class="tgo">›</span>${a.soon?`<span class="soon">${esc(t('soon'))}</span>`:''}<span class="ic">${a.ic}</span><span class="jl">${esc(a.ja)}</span><span class="tl">${esc(a.soon?'AI Tutor':a.k==='tools'?A('দরকারি টুলস','Handy tools'):a.k==='search'?A('খুঁজুন','Search'):a.lbl?a.lbl:a.feat?A('JLPT — সব এক জায়গায়','JLPT — all in one place','JLPTを一か所に'):t(a.k))}</span>${a.d?`<span class="d">${esc(a.d)}</span>`:''}${a.feat?`<span class="lvpills">${['N5','N4','N3','N2','N1'].map(l=>`<i>${l}</i>`).join('')}</span>`:''}</a>`).join('');
+const tiles=only=>[{h:'#tools',g:'g3',wm:'具',ic:'🧰',ja:'便利ツール',k:'tools',d:A('সংখ্যা, দাম, সময়, তারিখ, জরুরি কার্ড, টাইমার…','Numbers, prices, time, dates, emergency card, timer…')},{h:'#search',g:'g8',wm:'探',ic:'🔍',ja:'さがす',k:'search',d:A('পাঠ, গ্রামার, জীবন গাইড — সব এক জায়গায় খুঁজুন','Search lessons, grammar and life guide')},...ACAD()].filter(a=>!only||only.includes(a.h)).sort((x,y)=>only?only.indexOf(x.h)-only.indexOf(y.h):0).map(a=>`<a class="tile ${a.g}${a.feat?' feat':''}" ${a.h?`href="${a.h}"`:''}><span class="tgo">›</span>${a.soon?`<span class="soon">${esc(t('soon'))}</span>`:''}<span class="ic">${a.ic}</span><span class="jl">${esc(a.soon?'AI Tutor':a.k==='tools'?A('দরকারি টুলস','Handy tools'):a.k==='search'?A('খুঁজুন','Search'):a.lbl?a.lbl:a.feat?A('JLPT — সব এক জায়গায়','JLPT — all in one place','JLPTを一か所に'):t(a.k))}</span><span class="tl">${LANG==='ja'?'':esc(a.ja)}</span>${a.d?`<span class="d">${esc(a.d)}</span>`:''}${a.feat?`<span class="lvpills">${['N5','N4','N3','N2','N1'].map(l=>`<i>${l}</i>`).join('')}</span>`:''}</a>`).join('');
 function vHome(){const s=S.st||{},today=(s.day===new Date().toISOString().slice(0,10)||s.day===new Date().toLocaleDateString('sv'))?(+s.today||0):0,g=Math.min(100,today*5),LR=S.lastRead;
- const acc=s.quiz?Math.round((s.ok||0)*100/s.quiz):0,due=dueList().length,xp=S.xp||0,lv=(typeof lvOf==='function'?lvOf(xp):1);
- const lvA=(typeof lvMin==='function'?lvMin(lv):0),lvB=(typeof lvMin==='function'?lvMin(lv+1):100);
- view.innerHTML=topBanners()+`<section class="pdash">
- <div class="pd-head"><div><small>おかえりなさい · ${esc(t('welcome'))}</small>
+ const acc=s.quiz?Math.round((s.ok||0)*100/s.quiz):0,due=dueList().length,xp=S.xp||0,lv=(typeof lvOf==='function'?lvOf(xp):1),wrongN=Object.keys(S.wrong||{}).length;
+ view.innerHTML=topBanners()+`<section class="homehead"><div><small>${esc(t('welcome'))}</small>
  <h1>${esc(ME.name||'')}</h1>
- <p>${new Date().toLocaleDateString('ja-JP',{weekday:'long',month:'long',day:'numeric'})} · Lv.${lv} · ${xp.toLocaleString()} XP</p></div>
- <a class="pd-plan" href="#profile">👤 ${esc(A('আমার প্রোফাইল','My profile','プロフィール'))} ›</a></div>
- <div class="pd-kpis">
-  <a class="pd-kpi" href="#daily"><span class="ic2">🎯</span><small>今日の目標 · ${esc(t('goal'))}</small><b>${today}<span style="font-size:15px;color:var(--mut)"> / 20</span></b><span>${g}% ${esc(A('সম্পন্ন','done','完了'))}</span><span class="pd-bar"><i style="width:${g}%"></i></span></a>
-  <a class="pd-kpi" href="#rank"><span class="ic2">🔥</span><small>${esc(t('streak'))}</small><b>${s.run||0}</b><span>${esc(A('দিন ধারাবাহিক','day streak','連続日数'))}</span></a>
-  <a class="pd-kpi" href="#quiz"><span class="ic2">✅</span><small>${esc(A('সঠিকের হার','Accuracy','正答率'))}</small><b>${acc}%</b><span>${(s.ok||0).toLocaleString()} / ${(s.quiz||0).toLocaleString()} ${esc(A('উত্তর','answers','回答'))}</span></a>
-  <a class="pd-kpi" href="#srs"><span class="ic2">🧠</span><small>毎日の復習 · ${esc(t('srs'))}</small><b>${due}</b><span>${esc(t('due'))} · ${Object.keys(S.wrong).length} ${esc(t('mistakes'))}</span></a>
- </div>
- <div class="pd-main">
-  <div class="pd-card"><h2>⚡ Lv.${lv} — ${xp.toLocaleString()} XP</h2>
-   <p class="mut">${esc(A('পরের level পর্যন্ত','To next level','次のレベルまで'))} <b>${Math.max(0,lvB-xp).toLocaleString()} XP</b> · 💎 ${(ME&&ME.pts||0).toLocaleString()}</p>
-   <div class="pd-xpbar"><i style="width:${Math.min(100,Math.round((xp-lvA)*100/Math.max(1,lvB-lvA)))}%"></i></div>
-   <div class="pd-xprow"><span>Lv.${lv}</span><span>Lv.${lv+1}</span></div>
-   <div class="pd-actions">
-    ${LR&&LR.b?`<a href="#ch-${esc(LR.b)}-${+LR.c||0}"><i>📖</i><span>${esc(A('যেখানে থেমেছিলেন, সেখান থেকে','Continue where you left off','続きから'))}<small>${esc(LR.t||'')}</small></span><em>›</em></a>`:''}
-    <a href="#daily"><i>☀️</i><span>${esc(A('আজকের ৫ মিনিটের পাঠ','Today\'s 5-minute lesson','今日の5分レッスン'))}<small>${esc(A('প্রতিদিন অল্প অল্প করে এগিয়ে যান','A little every day','毎日少しずつ'))}</small></span><em>›</em></a>
-    <a href="#review"><i>🩹</i><span>${esc(t('review'))}<small>${Object.keys(S.wrong).length} ${esc(t('mistakes'))}</small></span><em>›</em></a>
-   </div></div>
-  <div class="pd-card"><h2>${esc(A('দ্রুত শুরু','Quick start','クイックスタート'))}</h2>
-   <div class="pd-actions" style="margin-top:4px">
-    <a href="#classes"><i>🎥</i><span>ライブレッスン · ${esc(t('live'))}<small id="homelive-sub">${esc(A('শিডিউল দেখুন','See the schedule','スケジュールを見る'))}</small></span><em>›</em></a>
-    <a href="#quiz"><i>🏆</i><span>${esc(t('quiz_center'))}</span><em>›</em></a>
-    <a href="kanji.html"><i>✍️</i><span>${esc(t('kanji'))}</span><em>›</em></a>
-    <a href="#tutor"><i>🤖</i><span>${esc(t('tutor'))}</span><em>›</em></a>
-    <a href="#tools"><i>🧰</i><span>${esc(A('টুলস','Tools','ツール'))}</span><em>›</em></a>
-   </div></div>
- </div>
- ${(()=>{const R=window.__pdRange||14,L=ls.get('ng_xplog',{});
-  const D=Array.from({length:R},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(R-1-i));const k=d.toLocaleDateString('sv');return{d,v:L[k]||0}});
-  const mx=Math.max(10,...D.map(x=>x.v)),tot=D.reduce((a,x)=>a+x.v,0),act=D.filter(x=>x.v>0).length,best=Math.max(0,...D.map(x=>x.v));
-  return `<div class="pd-card" style="margin-top:12px"><div class="an-head">
-   <h2>📈 ${esc(A('আমার অগ্রগতি বিশ্লেষণ','My progress analysis','学習分析'))}</h2>
-   <span class="rangeSeg">${[7,14,30].map(n=>`<button data-pdr="${n}" class="${R===n?'on':''}">${n} ${esc(A('দিন','days','日'))}</button>`).join('')}</span></div>
-   <div class="an-bars">${D.map((x,i)=>`<div class="${i===D.length-1?'today':''}" title="${x.d.toLocaleDateString()}: ${x.v} XP"><i style="height:${Math.max(3,Math.round(x.v*100/mx))}%"></i><small>${x.d.getMonth()+1}/${x.d.getDate()}</small></div>`).join('')}</div>
-   <div class="an-stats"><span>${esc(A('মোট XP','Total XP','合計XP'))}<b>${tot.toLocaleString()}</b></span>
-   <span>${esc(A('দৈনিক গড়','Daily average','1日平均'))}<b>${Math.round(tot/R)}</b></span>
-   <span>${esc(A('সেরা দিন','Best day','最高'))}<b>${best}</b></span>
-   <span>${esc(A('সক্রিয় দিন','Active days','学習日'))}<b>${act} / ${R}</b></span></div></div>`})()}
+ <p>${(()=>{try{return new Date().toLocaleDateString(LANG==='bn'?'bn-BD':LANG==='zt'?'zh-TW':LANG,{weekday:'long',month:'long',day:'numeric'})}catch(e){return new Date().toLocaleDateString('en-GB',{weekday:'long',month:'long',day:'numeric'})}})()} · Lv.${lv} · ${xp.toLocaleString()} XP</p></div>
+ <a class="pd-plan" href="#profile">👤 ${esc(A('আমার প্রোফাইল','My profile','プロフィール'))} ›</a></section>
+ ${(ME&&ME.org_id&&!mgmtDevOnly())?`<a href="#org" data-orgsec="att" class="card cont" style="border:2px solid #22A274"><span style="font-size:36px">🕐</span><span class="grow"><b style="display:block;font-size:18px">${esc(A('উপস্থিতি','Attendance','勤怠'))} <small style="color:#8A97B8;font-size:13px">出勤・退勤</small></b><span class="mut">${esc(A('কাজ শুরু/শেষ, বিরতি, ওভারটাইম ও ছুটির আবেদন','Clock in/out, breaks, overtime and leave requests','出退勤・休憩・残業・休暇申請'))}</span></span><span class="chip">▶</span></a>`:''}
+ <section class="todaycard">
+  <div class="tc-top"><b>🎯 ${esc(A('আজকের লক্ষ্য','Today\'s goal','今日の目標'))}</b><span>${today} / 20 · ${g}%</span></div>
+  <div class="pd-bar"><i style="width:${g}%"></i></div>
+  <div class="tc-stats"><span>🔥 <b>${s.run||0}</b> ${esc(A('দিনের streak','day streak','日連続'))}</span><span>✅ <b>${acc}%</b> ${esc(A('সঠিকের হার','accuracy','正答率'))}</span><a href="#srs" style="color:inherit;text-decoration:none">🧠 <b>${due}</b> ${esc(t('due'))}</a></div>
+  <div class="pd-actions">
+   ${LR&&LR.b?`<a href="#ch-${esc(LR.b)}-${+LR.c||0}"><i>📖</i><span>${esc(A('যেখানে থেমেছিলেন, সেখান থেকে','Continue where you left off','続きから'))}<small>${esc(LR.t||'')}</small></span><em>›</em></a>`:''}
+   <a href="#daily"><i>☀️</i><span>${esc(A('আজকের ৫ মিনিটের পাঠ','Today\'s 5-minute lesson','今日の5分レッスン'))}<small>${esc(A('প্রতিদিন অল্প অল্প করে এগিয়ে যান','A little every day','毎日少しずつ'))}</small></span><em>›</em></a>
+   ${wrongN?`<a href="#review"><i>🩹</i><span>${esc(t('review'))}<small>${wrongN} ${esc(t('mistakes'))}</small></span><em>›</em></a>`:''}
+  </div>
  </section>
-
- ${(ME&&ME.org_id&&!mgmtDevOnly())?`<a href="#org" data-orgsec="att" class="card cont" style="border:2px solid #22A274"><span style="font-size:36px">🕐</span><span class="grow"><b style="display:block;font-size:18px">出勤・退勤 · ${esc(A('উপস্থিতি','Attendance','勤怠'))}</b><span class="mut">${esc(A('কাজ শুরু/শেষ, বিরতি, ওভারটাইম ও ছুটির আবেদন','Clock in/out, breaks, overtime and leave requests','出退勤・休憩・残業・休暇申請'))}</span></span><span class="chip">▶</span></a>`:''}
-
- <a class="card cont" href="#plus" style="border:2px solid #C2477A"><span style="font-size:34px">✨</span><span class="grow"><b style="display:block;font-size:17px">${esc(A('নতুন সুবিধা','New features','新機能'))}</b><span class="mut">${esc(A('আজকের পাঠ · ভুলের খাতা · শোনা · বলা · সার্টিফিকেট · চ্যালেঞ্জ','Daily · mistakes · listening · speaking · certificate · challenge','今日・まちがい・聴解・会話・修了証・対決'))}</span></span><span class="chip">▶</span></a>
- <div class="hsec"><h2>${esc(A('ক্যাটাগরি অনুযায়ী পড়ুন','Study by category','カテゴリで学ぶ'))}</h2><span class="ln"></span><a href="#learn">${esc(A('সব বিষয়','All topics','すべて'))} ›</a></div>
- ${catCards()}
- <div class="hsec"><h2>🏢 ${esc(A('কোম্পানি','Company','管理パネル'))}</h2><span class="ln"></span></div>
- <a class="card cmp" href="#org"><span style="font-size:36px">🏢</span><span class="grow"><b style="display:block;font-size:17px">従業員管理 · ${esc(A('কর্মী ব্যবস্থাপনা','Employee management','従業員管理'))}</b><span class="mut">${esc(A('কে কী পড়ছে, কতটুকু এগিয়েছে — পড়ার অগ্রগতি এক জায়গায়','Who is studying what and how far they have progressed — all in one place','学習状況と進捗を一か所で'))}</span></span><span class="chip">${esc(A('খুলুন','Open','開く'))} ›</span></a>`;view.querySelectorAll('[data-pdr]').forEach(b=>b.onclick=()=>{window.__pdRange=+b.dataset.pdr;const y=scrollY;vHome();scrollTo(0,y)});nextClassCard();liveBanner();pushOn(false);pushBanner()}
+ <div class="hsec"><h2>${esc(A('কী পড়বেন?','What will you study?','何を学ぶ？'))}</h2><span class="ln"></span><a href="#search">🔍 ${esc(A('খুঁজুন','Search','さがす'))}</a></div>
+ <div class="lrows">${CATS().map(catRow).join('')}</div>`;
+ liveBanner();pushOn(false);pushBanner()}
 /* ===== category-wise arrangement: every topic in exactly one category ===== */
 const CATS=()=>[
- {id:'exam',ic:'🎓',ja:'試験対策',tl:A('পরীক্ষার প্রস্তুতি','Exam preparation','試験対策'),d:A('পরীক্ষার সবকিছু এখানে — একটা কার্ড খুললেই ভিতরে সব পাবেন','Everything for the exam — open one card and find it all inside','試験のすべてをここに'),subs:[
-   ['', ['#jlpt-hub','#jft','#quiz','#mockana','#cert2']]]},
- {id:'basics',ic:'🔤',ja:'基礎',tl:A('ভিত্তি — কানা, কাঞ্জি ও শব্দ','Basics — kana, kanji & words','基礎 かな・漢字・言葉'),d:A('শুরু থেকে শক্ত ভিত্তি: অক্ষর, কাঞ্জি, অভিধান ও শব্দ-ছবি','A strong start: letters, kanji, dictionary and sound words','文字・漢字・辞書・オノマトペ'),subs:[
+ {id:'basics',ic:'🔤',ja:'基礎',tl:A('ভিত্তি','Basics','基礎'),d:A('কানা, কাঞ্জি, অভিধান ও শব্দ-ছবি','Kana, kanji, dictionary & sound words','かな・漢字・辞書・オノマトペ'),subs:[
    ['', ['#kana','kanji.html','#kanjichallenge','#dict','#onomatopoeia']]]},
- {id:'speak',ic:'🗣️',ja:'聞く・話す',tl:A('শোনা ও বলা','Listening & speaking','聞く・話す'),d:A('শুনে বোঝা আর মুখে বলা — AI-এর সাথেও অনুশীলন','Understand by ear and speak aloud — practice with AI too','聴解・会話・AI練習'),subs:[
+ {id:'exam',ic:'🎓',ja:'試験対策',tl:A('পরীক্ষার প্রস্তুতি','Exam preparation','試験対策'),d:A('JLPT ও JFT-Basic — পরীক্ষার সবকিছু','JLPT & JFT-Basic — everything for the exam','JLPTとJFT-Basicのすべて'),subs:[
+   ['', ['#jlpt-hub','#jft','#quiz','#mockana','#cert2']]]},
+ {id:'speak',ic:'🗣️',ja:'聞く・話す',tl:A('শোনা ও বলা','Listening & speaking','聞く・話す'),d:A('শুনে বোঝা, মুখে বলা, AI-এর সাথে অনুশীলন','Understand by ear, speak aloud, practise with AI','聴解・会話・AI練習'),subs:[
    ['', ['#listen2','#speak','#aichat','#tutor']]]},
- {id:'work',ic:'🧑‍🏭',ja:'仕事の日本語',tl:A('কাজের জাপানি — পেশা ও介護','Work Japanese — jobs & caregiving','仕事の日本語 職種・介護'),d:A('১১টি পেশার কাজের শব্দ-কথোপকথন, আর介護 (কেয়ারগিভার) একাডেমি','Work words & dialogues for 11 professions, plus the caregiving academy','11職種の言葉・会話と介護'),subs:[
+ {id:'work',ic:'🧑‍🏭',ja:'仕事の日本語',tl:A('কাজের জাপানি','Work Japanese','仕事の日本語'),d:A('১১ পেশার শব্দ-কথোপকথন ও介護 (কেয়ারগিভার)','Words & dialogues for 11 jobs, plus caregiving','11職種の言葉・会話と介護'),subs:[
    ['', ['#jobs','#library']]]},
- {id:'life',ic:'🗾',ja:'日本の生活',tl:A('জাপানে জীবন','Life in Japan','日本の生活'),d:A('দৈনন্দিন জীবন, আচার-আচরণ, ঘরের কাজ ও দরকারি টুলস','Daily life, manners, housework and handy tools','暮らし・マナー・家事・ツール'),subs:[
+ {id:'life',ic:'🗾',ja:'日本の生活',tl:A('জাপানে জীবন','Life in Japan','日本の生活'),d:A('দৈনন্দিন জীবন, আচার-আচরণ, ঘরের কাজ ও টুলস','Daily life, manners, housework & handy tools','暮らし・マナー・家事・ツール'),subs:[
    ['', ['#life','#manners','#soji','#tools']]]},
- {id:'daily',ic:'📈',ja:'毎日と進捗',tl:A('প্রতিদিন, লাইভ ক্লাস ও অগ্রগতি','Daily, live class & progress','毎日・ライブ・進捗'),d:A('প্রতিদিনের পাঠ, লাইভ ক্লাস, র‍্যাংকিং আর নিজের অগ্রগতি','Daily lessons, live classes, ranking and your progress','今日の学習・ライブ・ランキング・進捗'),subs:[
+ {id:'daily',ic:'📈',ja:'毎日と進捗',tl:A('প্রতিদিন ও অগ্রগতি','Daily & progress','毎日と進捗'),d:A('আজকের পাঠ, লাইভ ক্লাস, র‍্যাংকিং ও রিপোর্ট','Daily lesson, live class, ranking & report','今日のレッスン・ライブ・ランキング・レポート'),subs:[
    [A('প্রতিদিনের অনুশীলন','Daily practice','毎日の練習'),['#daily','#srs','#review']],
    [A('লাইভ ক্লাস ও প্রতিযোগিতা','Live class & competition','ライブと対決'),['#classes','#rank','#challenge']],
    [A('আমার অগ্রগতি ও পুরস্কার','My progress & rewards','進捗とごほうび'),['#report','#rewards','#refer2']]]}];
 const catCount=c=>c.subs.reduce((n,x)=>n+x[1].length,0);
-const catSection=c=>`<section class="catsec" id="cat-${c.id}">
- <div class="cathead"><span class="cic">${c.ic}</span><div class="ct"><h2><span class="cja">${esc(c.ja)}</span> · ${esc(c.tl)}</h2><p>${esc(c.d)}</p></div><span class="ccount">${catCount(c)} ${esc(A('টি বিষয়','topics','項目'))}</span></div>
- ${c.subs.map(([h,only])=>`${h?`<div class="catsub"><h3>${esc(h)}</h3><span class="ln"></span></div>`:''}<div class="grid">${tiles(only)}</div>`).join('')}</section>`;
-const catCards=()=>`<div class="catgrid">${CATS().map(c=>`<a class="catcard" href="#learn-${c.id}"><span class="ccount">${catCount(c)}</span><span class="cic">${c.ic}</span><span class="cja">${esc(c.ja)}</span><span class="ctl">${esc(c.tl)}</span><span class="cd">${esc(c.d)}</span></a>`).join('')}</div>`;
-function vLearn(sub){view.innerHTML=topBanners()+`<h1>${D('learn')}</h1>
- <p class="sub">${esc(A('সব বিষয় ৬টি ক্যাটাগরিতে সাজানো — যেটা পড়তে চান, সেই ক্যাটাগরিতে যান।','Everything is arranged in 6 categories — open the one you want to study.','すべて6つのカテゴリに整理しました。'))}</p>
- <a class="learnsearch" href="#search"><span style="font-size:22px">🔍</span><span class="grow"><b>${esc(A('খুঁজুন','Search','さがす'))}</b><br><span>${esc(A('পাঠ, গ্রামার, জীবন গাইড — সব এক জায়গায় খুঁজুন','Search lessons, grammar and life guide','レッスン・文法・生活ガイドを検索'))}</span></span><span>›</span></a>`
- +CATS().map(catSection).join('');
- if(sub){const el=document.getElementById('cat-'+sub);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60)}else scrollTo(0,0)}
+const tileOf=h=>[{h:'#tools',g:'g3',ic:'🧰',ja:'便利ツール',k:'tools',d:A('সংখ্যা, দাম, সময়, তারিখ, জরুরি কার্ড, টাইমার…','Numbers, prices, time, dates, emergency card, timer…','数字・値段・時間・日付・緊急カード')},{h:'#search',g:'g8',ic:'🔍',ja:'さがす',k:'search',d:A('পাঠ, গ্রামার, জীবন গাইড — সব এক জায়গায় খুঁজুন','Search lessons, grammar and life guide','レッスン・文法・生活ガイドを検索')},...ACAD()].find(a=>a.h===h);
+const rowTitle=a=>a.feat?'JLPT N5〜N1':a.k==='tools'?A('দরকারি টুলস','Handy tools','便利ツール'):a.k==='search'?A('খুঁজুন','Search','さがす'):a.lbl?a.lbl:t(a.k);
+const rowHTML=(a,feat)=>{if(!a)return '';const title=rowTitle(a),ja=(LANG!=='ja'&&a.ja&&a.ja!==title)?a.ja:'';
+ return `<a class="lrow${feat?' feat':''}" href="${a.h}"><span class="lic">${a.ic}</span><span class="lmain"><span class="lt">${esc(title)}${ja?`<small>${esc(ja)}</small>`:''}${a.h==='#library'&&!kaigoOK()?' 🔒':''}</span>${a.d?`<span class="ld">${esc(a.d)}</span>`:''}</span><span class="lgo">›</span></a>`};
+const catRow=c=>`<a class="lrow" href="#learn-${c.id}"><span class="lic big">${c.ic}</span><span class="lmain"><span class="lt">${esc(c.tl)}${LANG!=='ja'?`<small>${esc(c.ja)}</small>`:''}</span><span class="ld">${esc(c.d)}</span></span><span class="ccount">${catCount(c)} ${esc(A('টি বিষয়','topics','件'))}</span><span class="lgo">›</span></a>`;
+function vLearn(sub){const c=CATS().find(x=>x.id===sub);if(c)return vCat(c);
+ view.innerHTML=topBanners()+`<h1>${esc(t('learn'))}${LANG!=='ja'?'<small class="hja">学ぶ</small>':''}</h1>
+ <p class="sub">${esc(A('কী পড়তে চান? একটা ক্যাটাগরি বেছে নিন।','What do you want to study? Pick one category.','何を学びますか？カテゴリを1つ選んでください。'))}</p>
+ <a class="searchrow" href="#search"><span>🔍</span><span>${esc(A('খুঁজুন','Search','さがす'))}</span><span class="lgo">›</span></a>
+ <div class="lrows">${CATS().map(catRow).join('')}</div>`;scrollTo(0,0)}
+function vCat(c){view.innerHTML=topBanners()+`<a class="backrow" href="#learn">‹ ${esc(A('সব ক্যাটাগরি','All categories','カテゴリ一覧'))}</a>
+ <div class="cathead2"><span class="lic">${c.ic}</span><div><h1>${esc(c.tl)}${LANG!=='ja'?`<small>${esc(c.ja)}</small>`:''}</h1><p>${esc(c.d)}</p></div></div>
+ ${c.subs.map(([h,only])=>`${h?`<div class="catsub"><h3>${esc(h)}</h3><span class="ln"></span></div>`:''}<div class="lrows">${only.map(x=>rowHTML(tileOf(x),x==='#jlpt-hub')).join('')}</div>`).join('')}`;scrollTo(0,0)}
 /* ============ widgets ============ */
 const wlHTML=(W,more)=>`<div class="card wl">${W.map(w=>`<div><span><span class="j">${esc(w[0])}</span> <span class="r">${esc(w[1]!==w[0]?w[1]:'')}</span></span><button class="say" data-say="${esc(w[1]||w[0])}">🔊</button><div class="m">${esc(w[2])}</div>${w[3]?`<div class="x">${esc(w[3])}</div>`:''}</div>`).join('')}${more||''}</div>`;
 const glossNote=src=>{const g=G();if(src==='bn'&&LANG!=='bn')return `<div class="banner b">ℹ️ ${esc(t('glossnote'))} বাংলা</div>`;if(src!=='bn'&&!['bn','en','id','ja'].includes(LANG))return `<div class="banner b">ℹ️ ${esc(t('en_fb'))}</div>`;return ''};
@@ -1431,12 +1446,13 @@ async function vCh(id,ci){if(!kaigoOK())return kaigoLock();const B=await load('b
  const dn=document.getElementById('chdone');if(dn)dn.onclick=()=>{if(!st.done)addXP(50);st.done=1;saveS();toast('🎉 '+t('done'))}}
 /* ============ JLPT ============ */
 let JL={lv:'N5',tab:'grammar',q:'',page:0};
-function vJlptHub(){const sk=(h,ic,ja,tl,d,tab)=>`<a class="tile g2" href="${h}"${tab?` data-jtab="${tab}"`:''}><span class="tgo">›</span><span class="ic">${ic}</span><span class="jl">${esc(ja)}</span><span class="tl">${esc(tl)}</span><span class="d">${esc(d)}</span></a>`;
- view.innerHTML=topBanners()+`<section class="jlhub"><h1>🎓 JLPT N5〜N1</h1>
+function vJlptHub(){const sk=(h,ic,ja,tl,d,tab)=>rowHTML({h,ic,ja,lbl:tl,d},false).replace('<a class="lrow"',`<a class="lrow"${tab?` data-jtab="${tab}"`:''}`);
+ view.innerHTML=topBanners()+`<a class="backrow" href="#learn-exam">‹ ${esc(A('পরীক্ষার প্রস্তুতি','Exam preparation','試験対策'))}</a>
+ <section class="jlhub"><h1>🎓 JLPT N5〜N1</h1>
  <p>${esc(A('সবকিছু এক জায়গায় — আগে নিজের level বেছে নিন, তারপর যেটা পড়তে চান সেটা খুলুন।','Everything in one place — pick your level first, then open what you want to study.','すべて一か所に。まずレベルを選んで、学びたいものを開きましょう。'))}</p>
  <div class="lvpills">${LVS.map(l=>`<a href="#jlpt-hub" data-jlv="${l}" class="${JL.lv===l?'on':''}">${l}</a>`).join('')}</div></section>
  <div class="hsec"><h2>${esc(A('কী পড়বেন','What to study','何を学ぶ'))} · ${JL.lv}</h2><span class="ln"></span></div>
- <div class="grid">${[
+ <div class="lrows">${[
   sk('#course','🎓','コース',A('কোর্স','Course','コース'),A('N5/N4 ধাপে ধাপে পাঠ','N5/N4 step-by-step lessons','N5/N4ステップレッスン')),
   sk('#grammar','📘','文法',A('ব্যাকরণ','Grammar','文法'),A('N5 থেকে N1 ব্যাকরণ + প্র্যাকটিস','Grammar N5 to N1 + practice','N5からN1の文法＋練習')),
   sk('#jlpt','🔤','語彙',A('শব্দভান্ডার','Vocabulary','語彙'),A('Level অনুযায়ী শব্দ ও অর্থ','Words and meanings by level','レベル別の単語と意味'),'vocab'),
@@ -1449,7 +1465,7 @@ function vJlptHub(){const sk=(h,ic,ja,tl,d,tab)=>`<a class="tile g2" href="${h}"
   sk('#quiz','🏆','クイズ',A('কুইজ সেন্টার','Quiz center','クイズセンター'),A('বিষয় ধরে কুইজ অনুশীলন','Quiz practice by topic','テーマ別クイズ練習'))
  ].join('')}</div>
  <div class="hsec"><h2>${esc(A('আরও অনুশীলন','More practice','もっと練習'))}</h2><span class="ln"></span></div>
- <div class="grid">${tiles(['#kana','#srs','#review'])}</div>`;
+ <div class="lrows">${['#kana','#srs','#review'].map(x=>rowHTML(tileOf(x))).join('')}</div>`;
  view.querySelectorAll('[data-jlv]').forEach(a=>a.onclick=e=>{e.preventDefault();JL.lv=a.dataset.jlv;JL.page=0;vJlptHub()});
  view.querySelectorAll('[data-jtab]').forEach(a=>a.onclick=()=>{JL.tab=a.dataset.jtab;JL.page=0})}
 async function vJlpt(){
