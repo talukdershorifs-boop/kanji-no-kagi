@@ -15,7 +15,7 @@ const QUIZ=[{q:'「短い」の反対は？',o:['長い','高い','早い'],a:0}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(){
  const v=document.querySelector('#view')||document.querySelector('main'); if(!v)return;
- v.innerHTML='<div id="kc-root"></div><h1>🗓️ 漢字チャレンジ N4</h1><p class="sub">সপ্তাহে ৭ দিনের কানজি পরিকল্পনা · বিপরীত জোড়া · মিল-কানজি · সাইন পড়া · কুইজ (সব উদাহরণ ManabiFly-এর নিজের)</p>'
+ v.innerHTML='<div id="kc-root"></div><h1>🗓️ 漢字チャレンジ N4</h1><p class="sub">'+esc(typeof A==='function'?A('সপ্তাহে ৭ দিনের কানজি পরিকল্পনা · বিপরীত জোড়া · মিল-কানজি · সাইন পড়া · কুইজ','7-day kanji plan · opposite pairs · look-alike kanji · reading signs · quiz','7日間の漢字プラン・反対語・似ている漢字・標識を読む・クイズ'):'')+'</p>'
  +DAYS.map((d,i)=>`<div class="card"><b>Day ${i+1}: ${esc(d.t)}</b> <span class="mut">${esc(d.r)} — ${esc(d.bn)}</span><p>${esc(d.ex)}<br><span class="mut">${esc(d.exbn)}</span></p><button class="btn" onclick="say&&say('${d.ex}')">🔊 শুনুন</button></div>`).join('')
  +'<h2>👀 মিল-কানজি সাবধান</h2><div class="card">'+SIM.map(s=>`<p><b style="font-size:28px">${s[0]}</b> ${s[1]} — ${s[2]}</p>`).join('')+'</div>'
  +'<h2>🚪 ভবনের সাইন পড়ুন</h2><div class="card">'+SIGNS.map(s=>`<p><b>${s[0]}</b>（${s[1]}）— ${s[2]}</p>`).join('')+'</div>'
