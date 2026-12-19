@@ -399,7 +399,7 @@ function vReport(){
    +'<div style="padding:18px">'
    +'<div class="stat">'
    +stat(xp.toLocaleString()+' XP',A('মোট XP','Total XP','合計XP'))
-   +stat('🔥 '+streak,A('দিনের streak','Day streak','連続日数'))
+   +stat('🔥 '+streak,A('টানা দিন','Day streak','連続日数'))
    +stat(studyDays,A('পড়ার দিন','Study days','学習日数'))
    +stat((S.wxp||0).toLocaleString()+' XP',A('এই সপ্তাহে','This week','今週'))
    +'</div>'
@@ -441,7 +441,7 @@ function vReport(){
         '印刷は管理者の許可制です。共有はできます'))+'</p>');
 
   const summary='📋 ManabiFly '+A('অগ্রগতি রিপোর্ট','Progress report','学習レポート')+' — '+(ME.name||'')+'\n'
-    +'⭐ '+xp.toLocaleString()+' XP · Lv.'+lv+' · 🔥 '+streak+' '+A('দিন streak','day streak','日連続')+'\n'
+    +'⭐ '+xp.toLocaleString()+' XP · Lv.'+lv+' · 🔥 '+streak+' '+A('টানা দিন','day streak','日連続')+'\n'
     +'📚 '+A('অধ্যায় শেষ','Chapters finished','完了した章')+': '+(lifeDone+bookCh)
     +' · 🧠 SRS: '+srsN+'\n'
     +(mocks.length?'⏱️ '+A('মক সেরা','Best mock','模試最高')+': '+best+'% ('+mocks.length+' '+A('বার','times','回')+')\n':'')
@@ -565,7 +565,7 @@ function injectPlus(){
       A('দৃশ্য বেছে মুখে বলুন — ভুল শুধরে দেবে, বাংলা সাহায্যও আছে',
         'Pick a scene and speak — mistakes corrected, Bengali help included','場面を選んで話そう'))
       +card('#report','📋',A('আমার অগ্রগতি রিপোর্ট','My progress report','学習レポート'),
-      A('XP, streak, মক ফল — এক পেজে, শেয়ার করা যায়',
+      A('XP, টানা দিন, মক ফল — এক পেজে, শেয়ার করা যায়',
         'XP, streak, mock results — one page, easy to share','XP・連続・模試結果を1ページに'))
    +card('#refer2','🎁',A('বন্ধুকে আমন্ত্রণ','Invite friends','友達招待'),
       A('দুজনেই +৭ দিন ফ্রি — লিংক পাঠান',

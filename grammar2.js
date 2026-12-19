@@ -48,20 +48,20 @@ function style(){if(document.getElementById('g2-style'))return;const s=document.
  .g2-fav{flex:none;background:none;border:none;font-size:24px;cursor:pointer;padding:4px}`;
  document.head.appendChild(s)}
 const lvTabs=cur=>`<div class="g2-lv">${LV.map(l=>`<a href="#grammar-${l}" class="${l===cur?'on':''}">${l}<small>${bnN(doneCount(l))}/${bnN(total(l))}</small></a>`).join('')}</div>`;
-const practiceBtns=`<div class="g2-card"><h2>✏️ ${E(T('গ্রামার প্র্যাকটিস','Grammar practice','文法練習'))}</h2>
+const practiceBtns=`<div class="g2-card"><h2>✏️ ${E(T('ব্যাকরণ অনুশীলন','Grammar practice','文法練習'))}</h2>
  <p class="mut" style="margin:0">${E(T('লেভেল বেছে ১০ প্রশ্নের সেট দিন — সঙ্গে সঙ্গে বাংলা ব্যাখ্যাসহ ফল।','Pick a level, 10 questions, instant feedback.','レベルを選んで10問'))}</p>
  <div class="g2-lv">${LV.map(l=>`<a href="#gpractice-${l}">${l}</a>`).join('')}<a href="#gpractice-mix">🔀 ${E(T('মিশ্র','Mix','ミックス'))}</a><a href="#gpractice-order">🧩 ${E(T('বাক্য সাজান','Order','並べ替え'))}</a></div></div>`;
 
 function vHub(){const v=viewEl();if(!v)return;style();
  const tot=LV.reduce((a,l)=>a+total(l),0),done=LV.reduce((a,l)=>a+doneCount(l),0);
  v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root">
- <h1>📘 ${E(T('গ্রামার N5 → N1','Grammar N5 → N1','文法 N5→N1'))}</h1>
+ <h1>📘 ${E(T('ব্যাকরণ N5 → N1','Grammar N5 → N1','文法 N5→N1'))}</h1>
  <p class="sub">${E(T('ধাপে ধাপে সব লেভেল: নিয়ম, গঠন, উদাহরণ, সাধারণ ভুল, তারপর কুইজ।','Step by step, every level.','段階的に全レベル'))}</p>
  <div class="g2-card"><div class="row sb"><h2 style="margin:0">✅ ${bnN(done)} / ${bnN(tot)} ${E(T('পাঠ শেষ','lessons done','完了'))}</h2><span class="chip">${bnN(Math.round(done*100/tot))}%</span></div>
  <div class="g2-bar"><i style="width:${Math.round(done*100/tot)}%"></i></div></div>
  ${lvTabs('')}
  ${LV.map(l=>{const d=doneCount(l),t=total(l);return `<div class="g2-row ${d>=t?'done':''}"><a href="#grammar-${l}">
-  <span class="g2-num">${l}</span><span class="grow"><b style="display:block;font-size:16.5px">${l} ${E(T('গ্রামার','grammar','文法'))}</b>
+  <span class="g2-num">${l}</span><span class="grow"><b style="display:block;font-size:16.5px">${l} ${E(T('ব্যাকরণ','grammar','文法'))}</b>
   <span class="mut">${bnN(t)} ${E(T('পাঠ','lessons','レッスン'))} · ✅ ${bnN(d)} ${E(T('শেষ','done','完了'))}</span>
   <span class="g2-bar" style="display:block"><i style="width:${t?Math.round(d*100/t):0}%"></i></span></span><span class="chip">▶</span></a></div>`}).join('')}
  ${practiceBtns}
@@ -76,19 +76,20 @@ function lessonRow(lv,l,i){const done=lv==='N5'?st().grammar.done[i]!=null:(st()
  ${sub?`<span class="mut">${E(sub)}</span>`:''}</span><span class="chip">▶</span></a>
  ${lv!=='N5'?`<button class="g2-fav" data-fav="${lv}-${i}" aria-label="bookmark">${isFav(lv,i)?'⭐':'☆'}</button>`:''}</div>`}
 
-function vList(lv){const v=viewEl();if(!v)return;style();
+const allPts=lv=>`<a class="g2-row" href="#jlpt" onclick="try{JL.lv='${lv}';JL.tab='grammar';JL.page=0}catch(e){}" style="text-decoration:none;color:inherit">📋 ${E(T(lv+'-এর সব ব্যাকরণ পয়েন্ট এক তালিকায় (উদাহরণসহ)','All '+lv+' grammar points in one list',lv+'の文法一覧'))} ›</a>`;
+function vList(lv){const v=viewEl();if(!v)return;style();try{JL.lv=lv}catch(e){}
  if(lv==='N5'){ /* titles only; lessons rendered by plus2-b */
   const names=['〜は 〜です','〜か / 〜も','〜の','これ・それ・あれ','あります / います','〜を 〜ます','〜へ / 〜に','〜で','〜から 〜まで','〜と / 〜や','い形容詞','な形容詞','〜ました / 〜ません','〜たいです','〜てください','〜てもいいです','〜てはいけません','〜ています','〜たことがあります','〜より / 〜のほうが','〜がいちばん','〜つもりです','〜ましょうか','〜から / 〜けど'];
-  v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root"><p style="margin:14px 0 0"><a href="#grammar" class="mut" style="font-weight:800;text-decoration:none">‹ N5–N1</a></p>
-  <h1>📘 N5 ${E(T('গ্রামার','grammar','文法'))}</h1>${lvTabs('N5')}
-  <input class="g2-search" id="g2q" placeholder="🔍 ${E(T('গ্রামার খুঁজুন…','Search grammar…','文法を検索'))}">
-  <div id="g2list">${names.map((n,i)=>lessonRow('N5',n,i)).join('')}</div>${practiceBtns}</div>`;
+  v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root"><p style="margin:14px 0 0"><a href="#jlpt-hub" class="mut" style="font-weight:800;text-decoration:none">‹ JLPT ${lv}</a></p>
+  <h1>📘 N5 ${E(T('ব্যাকরণ','grammar','文法'))}</h1>
+  <input class="g2-search" id="g2q" placeholder="🔍 ${E(T('ব্যাকরণ খুঁজুন…','Search grammar…','文法を検索'))}">
+  <div id="g2list">${names.map((n,i)=>lessonRow('N5',n,i)).join('')}</div>${allPts('N5')}${practiceBtns}</div>`;
  }else{const d=DATA()[lv]||[];
-  v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root"><p style="margin:14px 0 0"><a href="#grammar" class="mut" style="font-weight:800;text-decoration:none">‹ N5–N1</a></p>
-  <h1>📘 ${lv} ${E(T('গ্রামার','grammar','文法'))}</h1>${lvTabs(lv)}
+  v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root"><p style="margin:14px 0 0"><a href="#jlpt-hub" class="mut" style="font-weight:800;text-decoration:none">‹ JLPT ${lv}</a></p>
+  <h1>📘 ${lv} ${E(T('ব্যাকরণ','grammar','文法'))}</h1>
   <p class="sub">${bnN(doneCount(lv))} / ${bnN(d.length)} ${E(T('পাঠ শেষ','lessons done','完了'))} · ⭐ ${E(T('বুকমার্ক করতে তারায় চাপুন','tap star to bookmark','星でブックマーク'))}</p>
-  <input class="g2-search" id="g2q" placeholder="🔍 ${E(T('গ্রামার খুঁজুন…','Search grammar…','文法を検索'))}">
-  <div id="g2list">${d.map((l,i)=>lessonRow(lv,l,i)).join('')}</div>${practiceBtns}</div>`;}
+  <input class="g2-search" id="g2q" placeholder="🔍 ${E(T('ব্যাকরণ খুঁজুন…','Search grammar…','文法を検索'))}">
+  <div id="g2list">${d.map((l,i)=>lessonRow(lv,l,i)).join('')}</div>${allPts(lv)}${practiceBtns}</div>`;}
  const q=v.querySelector('#g2q');
  if(q)q.oninput=()=>{const s=q.value.trim().toLowerCase();
   v.querySelectorAll('#g2list .g2-row').forEach(r=>r.style.display=!s||r.dataset.search.includes(s)?'':'none')};
@@ -143,7 +144,7 @@ function vLesson(lv,n){const v=viewEl();if(!v)return;style();const d=DATA()[lv]|
  ${n>1?`<a href="#grammar-${lv}-${n-1}"><button>‹ ${E(T('আগের','Previous','前へ'))}</button></a>`:''}
  <a href="#grammar-${lv}"><button>${E(T('তালিকা','List','一覧'))}</button></a>
  ${n<d.length?`<a href="#grammar-${lv}-${n+1}"><button class="b-p">${E(T('পরের পাঠ','Next lesson','次へ'))} ›</button></a>`
-  :`<a href="#gpractice-${lv}"><button class="b-p">✏️ ${E(T('এবার প্র্যাকটিস','Practice now','練習へ'))} ›</button></a>`}
+  :`<a href="#gpractice-${lv}"><button class="b-p">✏️ ${E(T('এবার অনুশীলন','Practice now','練習へ'))} ›</button></a>`}
  </div></div>`;
  v.querySelector('#g2fav').onclick=()=>{const k=lv+'-'+(n-1);
   if(st().grammar2.fav[k])delete st().grammar2.fav[k];else st().grammar2.fav[k]=1;save();vLesson(lv,n)};
@@ -171,14 +172,14 @@ function orderPool(){const out=[];
     opts,ans:opts.indexOf(correct),why:ex[2],tag:x+' '+l[0]})}})));
  return out}
 function vPractice(kind){const v=viewEl();if(!v)return;style();
- const title=kind==='mix'?T('মিশ্র প্র্যাকটিস (N4–N1)','Mixed practice','ミックス練習')
-  :kind==='order'?T('বাক্য সাজানো প্র্যাকটিস','Sentence ordering','並べ替え練習'):kind+' '+T('প্র্যাকটিস','practice','練習');
+ const title=kind==='mix'?T('মিশ্র অনুশীলন (N4–N1)','Mixed practice','ミックス練習')
+  :kind==='order'?T('বাক্য সাজানো অনুশীলন','Sentence ordering','並べ替え練習'):kind+' '+T('অনুশীলন','practice','練習');
  const pool=kind==='order'?orderPool():poolFor(kind);
  const qs=sh(pool).slice(0,10);
  v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root">
- <p style="margin:14px 0 0"><a href="#grammar" class="mut" style="font-weight:800;text-decoration:none">‹ ${E(T('গ্রামার','Grammar','文法'))}</a></p>
+ <p style="margin:14px 0 0"><a href="#grammar" class="mut" style="font-weight:800;text-decoration:none">‹ ${E(T('ব্যাকরণ','Grammar','文法'))}</a></p>
  <h1>✏️ ${E(title)}</h1>
- <p class="sub">${bnN(pool.length)} ${E(T('প্রশ্ন থেকে ১০টি · XP ও streak যোগ হবে','questions in pool, 10 per set · XP + streak','問から10問'))}${st().grammar2.best[kind]!=null?' · 🎯 '+E(T('সেরা','Best','最高'))+' '+bnN(st().grammar2.best[kind])+'%':''}</p>
+ <p class="sub">${bnN(pool.length)} ${E(T('প্রশ্ন থেকে ১০টি · XP ও টানা দিন যোগ হবে','questions in pool, 10 per set · XP + streak','問から10問'))}${st().grammar2.best[kind]!=null?' · 🎯 '+E(T('সেরা','Best','最高'))+' '+bnN(st().grammar2.best[kind])+'%':''}</p>
  ${practiceBtns}<div id="g2pq" style="margin-top:14px"></div></div>`;
  if(qs.length)quizEngine(document.getElementById('g2pq'),qs,(ok,tot,p)=>{
   const prev=st().grammar2.best[kind];if(prev==null||p>prev)st().grammar2.best[kind]=p;save()},q=>q.tag);
@@ -197,13 +198,13 @@ function injectPlus(){const v=viewEl();if(!v||document.getElementById('g2-plus')
  if(!v.querySelector('h1'))return;style();
  const wrap=document.createElement('div');wrap.id='g2-plus';
  wrap.innerHTML=`<a class="card cont" href="#grammar" style="border:2px solid #C2477A"><span style="font-size:34px">📘</span>
- <span class="grow"><b style="display:block;font-size:17px">${E(T('গ্রামার N5 → N1 + প্র্যাকটিস','Grammar N5 → N1 + practice','文法 N5→N1＋練習'))}</b>
+ <span class="grow"><b style="display:block;font-size:17px">${E(T('ব্যাকরণ N5 → N1 + অনুশীলন','Grammar N5 → N1 + practice','文法 N5→N1＋練習'))}</b>
  <span class="mut">${E(T('সব লেভেলের পাঠ, কুইজ, বাক্য সাজানো, বুকমার্ক','All levels, quizzes, ordering, bookmarks','全レベル・クイズ・並べ替え'))}</span></span><span class="chip">▶</span></a>`;
  v.appendChild(wrap)}
 function injectCourse(){const v=viewEl();if(!v||document.getElementById('g2-course'))return;
  const root=document.getElementById('mf2-root');if(!root)return;style();
  const d=document.createElement('div');d.id='g2-course';d.innerHTML=practiceBtns+
- `<p class="mut" style="margin-top:12px">📘 <a href="#grammar" style="font-weight:900;color:#C2477A">${E(T('গ্রামার N5 → N1 সব পাঠ','All grammar N5 → N1','文法 N5→N1'))}</a></p>`;
+ `<p class="mut" style="margin-top:12px">📘 <a href="#grammar" style="font-weight:900;color:#C2477A">${E(T('ব্যাকরণ N5 → N1 সব পাঠ','All grammar N5 → N1','文法 N5→N1'))}</a></p>`;
  root.appendChild(d)}
 window.addEventListener('hashchange',()=>{setTimeout(route,0);setTimeout(route,300)});
 [0,400,1000,2000].forEach(ms=>setTimeout(()=>{const h=__mfH();

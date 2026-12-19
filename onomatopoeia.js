@@ -26,8 +26,7 @@ function card(d){const kn=known().includes(d[0]);
   <div class="ono-body">
    <div class="ono-top"><div><b class="ono-word" translate="no">${esc(d[0])}</b><span class="ono-rom" translate="no">${esc(romaji(d[0]))}</span></div>
    <button class="ono-say" data-ono-say="${esc(d[0])}" aria-label="Listen">🔊</button></div>
-   <div class="ono-mean">${esc(isJa()?d[2]:d[1])}</div>
-   <div class="ono-en">${esc(isBn()?d[2]:d[1])}</div>
+   <div class="ono-mean">${esc(isBn()?d[1]:d[2])}</div>
    <div class="ono-ex"><span translate="no">${esc(d[5])}</span><br><span class="ono-exbn">${esc(isBn()?d[6]:d[7])}</span>
    <button class="ono-exsay" data-ono-say="${esc(d[5])}">🔊 ${esc(L('উদাহরণ শুনুন','Hear example','例を聞く'))}</button></div>
    <div class="ono-foot"><span class="ono-chip">${CATS[d[4]][0]} ${esc(isBn()?CATS[d[4]][1]:isJa()?CATS[d[4]][3]:CATS[d[4]][2])}</span>
