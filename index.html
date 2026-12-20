@@ -40,7 +40,7 @@ window.__mfClean=clean;window.__mfH=function(){return location.hash||(location.p
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ManabiFly">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://8x8.vc https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* wss://livekit.manabifly.com https://livekit.manabifly.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://8x8.vc">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://8x8.vc https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://api.manabifly.com https://manabifly.com https://www.manabifly.com wss://livekit.manabifly.com https://livekit.manabifly.com https://8x8.vc https://*.8x8.vc wss://*.8x8.vc https://cdn.jsdelivr.net http://localhost:* http://127.0.0.1:*; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://8x8.vc">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#080D24">
 <meta name="description" content="ManabiFly — 33言語で学ぶ日本語。JLPT N5〜N1・JFT-Basic・介護・漢字・日本の生活ルール・ライブ授業・ネイティブ音声。Learn Japanese in your own language.">
@@ -933,7 +933,7 @@ details.gacc[open]{padding-bottom:12px}
 <script>
 'use strict';
 /* ============ config ============ */
-let API=(()=>{try{return localStorage.getItem('ng_api')||'https://api.manabifly.com/api'}catch(e){return 'https://api.manabifly.com/api'}})();
+let API=(()=>{try{const v=localStorage.getItem('ng_api');return v&&/^(https:\/\/api\.manabifly\.com|http:\/\/(localhost|127\.0\.0\.1):\d+)\/api$/.test(v)?v:'https://api.manabifly.com/api'}catch(e){return 'https://api.manabifly.com/api'}})();
 const LN={ja:'日本語',bn:'বাংলা',en:'English',hi:'हिन्दी',ur:'اردو',ne:'नेपाली',si:'සිංහල',zh:'简体中文',zt:'繁體中文',ko:'한국어',mn:'Монгол',vi:'Tiếng Việt',id:'Bahasa Indonesia',fil:'Filipino',th:'ไทย',ms:'Bahasa Melayu',my:'မြန်မာ',km:'ខ្មែរ',lo:'ລາວ',uz:'Oʻzbek',kk:'Қазақ',fr:'Français',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',ru:'Русский',ar:'العربية',fa:'فارسی',tr:'Türkçe',sw:'Kiswahili',ta:'தமிழ்',te:'తెలుగు'};
 const RTL=['ar','ur','fa'];
 const BRAND='ManabiFly',BRAND_JA='学んで、世界へ羽ばたこう';const brand=()=>(CFG.app_name&&!['Nihongo Global','Manabi'].includes(CFG.app_name))?CFG.app_name:BRAND;
@@ -3870,7 +3870,7 @@ async function refreshMe(){try{const j=await api('/me');ME=j.user;ls.set('ng_me'
 async function refreshCfg(){try{const c=await api('/config');CFG=c;ls.set('ng_cfg',c);applyTheme()}catch(e){}}
 function render(){applyLang();try{applyPrefs()}catch(e){}if(!ME||!TOKEN){const lh=location.hash.match(/^#legal(?:-(\w+))?/);if(lh){root.innerHTML=`<div class="wrap" style="max-width:820px;margin:0 auto;padding:16px"><p><a href="./" style="font-weight:800">‹ ManabiFly</a></p><div id="view"></div></div>`;view=document.getElementById('view');vLegal(lh[1]||'privacy');return}vLanding();return}if(location.hash==='#lang'){vLang();return}shell();route();setTimeout(consentCheck,1500);setTimeout(()=>{try{if(!ls.get('ng_tour')){ls.set('ng_wn','v13');tour()}else whatsNew()}catch(e){}},2500)}
 window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheet').forEach(x=>x.remove());if(location.hash==='#lang'||!document.getElementById('view')||!ME||!TOKEN)render();else route()});
-Promise.all([load('i18n').then(d=>{I18=d}).catch(()=>{}),fetch('data/server.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.api&&!ls.get('ng_api_raw',null)){try{if(!localStorage.getItem('ng_api'))API=j.api}catch(e){}}}).catch(()=>{})]).finally(()=>{render();refreshCfg().then(()=>{if(!ME&&AUTH.mode==='start'&&!/^#legal/.test(location.hash))vLanding()});if(TOKEN)refreshMe()});
+Promise.all([load('i18n').then(d=>{I18=d}).catch(()=>{}),fetch('data/server.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.api&&!ls.get('ng_api_raw',null)){try{if(!localStorage.getItem('ng_api')&&/^https:\/\/api\.manabifly\.com\/api$/.test(j.api))API=j.api}catch(e){}}}).catch(()=>{})]).finally(()=>{render();refreshCfg().then(()=>{if(!ME&&AUTH.mode==='start'&&!/^#legal/.test(location.hash))vLanding()});if(TOKEN)refreshMe()});
 
 async function forceUpdate(){try{const r=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/ng-v(\d+)/);if(!m)return;const v=+m[1],cur=+(localStorage.getItem('ng_build')||0);if(cur&&v>cur){localStorage.setItem('ng_build',v);if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(x=>x.update()))}location.reload()}else localStorage.setItem('ng_build',v)}catch(e){}}
 forceUpdate();setInterval(forceUpdate,60e3);
