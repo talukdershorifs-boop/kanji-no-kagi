@@ -150,5 +150,10 @@
 "magazine, journal": "雑誌",
 "Sunday": "日曜日",
 "sea, beach": "海",
-"grapes": "ぶどう"
+"grapes": "ぶどう",
+"Too many wrong tries — please try again in 30 seconds": "まちがいが多すぎます。30秒後にもう一度お試しください",
+"Too many wrong tries — please try again in 2 minutes": "まちがいが多すぎます。2分後にもう一度お試しください",
+"Too many wrong tries — please try again in 10 minutes": "まちがいが多すぎます。10分後にもう一度お試しください",
+"Too many wrong tries — try again in 15 minutes or reset your password": "まちがいが多すぎます。15分後にもう一度お試しいただくか、パスワードを再設定してください",
+"Too many attempts — please try again a little later": "試行回数が多すぎます。しばらくしてからもう一度お試しください"
 }
