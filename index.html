@@ -1075,6 +1075,35 @@ html.dark .jblk{border-color:#2c2c2e!important}
 .feat>div>small{color:#6e6e73!important}
 @media print{body{background:#fff!important}.card,.tile{background:#fff!important;box-shadow:none!important}}
 
+/* ===== Design 2 Glass blocks (2026-12-23, chosen by Shorifs from demo) =====
+   Frosted glass category blocks + nav, soft category tints, light stagger
+   rise + tap press (transform/opacity only), titles stay fully readable. */
+html:not(.dark) body{background-image:radial-gradient(560px 380px at 8% -4%,rgba(0,113,227,.13),rgba(0,113,227,0) 70%),radial-gradient(520px 360px at 102% 16%,rgba(255,45,85,.09),rgba(255,45,85,0) 70%),radial-gradient(600px 420px at 50% 108%,rgba(52,199,89,.10),rgba(52,199,89,0) 70%)!important;background-attachment:fixed}
+header.top,.top{background:rgba(251,251,253,.86)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(0,0,0,.08)!important}
+nav.tab{background:rgba(251,251,253,.86)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-top:1px solid rgba(0,0,0,.08)!important}
+html.dark header.top,html.dark .top,html.dark nav.tab{background:rgba(22,22,23,.86)!important;border-color:rgba(255,255,255,.12)!important}
+.catblocks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(min-width:821px){.catblocks{grid-template-columns:repeat(3,1fr);gap:14px}}
+@keyframes cbRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.catblk{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;color:var(--ink)!important;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:1px solid rgba(255,255,255,.7)!important;border-radius:22px;padding:18px 16px 16px;min-height:172px;box-shadow:0 8px 26px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:cbRise .45s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0s);transition:transform .15s ease}
+.catblk:active{transform:scale(.97)}
+.catblk .cbic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:var(--tint);margin-bottom:13px}
+.catblk .cbt{font-size:18.5px;font-weight:700;line-height:1.38;letter-spacing:-.2px;color:var(--ink)}
+.catblk .cbja{margin-top:3px;font-size:13px;font-weight:600;color:var(--mut)}
+.catblk .cbd{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.catblk .cbfoot{margin-top:auto;padding-top:14px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.catblk .ccount{font-size:12.5px;font-weight:700;color:var(--c);background:var(--tint);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.catblk .cbarr{width:28px;height:28px;border-radius:50%;background:#f5f5f7;color:#6e6e73;display:grid;place-items:center;font-size:17px;font-weight:700;flex:none}
+.todaycard{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.7)!important;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.85)!important}
+.glassrows .lrow{background:rgba(255,255,255,.76)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 6px 22px rgba(0,0,0,.05),inset 0 1px 0 rgba(255,255,255,.85)!important;animation:cbRise .4s cubic-bezier(.22,1,.36,1) both}
+.glassrows .lrow.feat{background:#1d1d1f!important}
+html.dark .catblk,html.dark .todaycard,html.dark .glassrows .lrow{background:rgba(28,28,30,.72)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)!important}
+html.dark .catblk .cbic{background:color-mix(in srgb,var(--c) 26%,transparent)}
+html.dark .catblk .ccount{background:color-mix(in srgb,var(--c) 26%,transparent);color:color-mix(in srgb,var(--c) 45%,#fff)}
+html.dark .catblk .cbarr{background:rgba(255,255,255,.09);color:#a1a1a6}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.top,.top,nav.tab{background:rgba(251,251,253,.97)!important}.catblk,.todaycard,.glassrows .lrow{background:rgba(255,255,255,.96)!important}html.dark header.top,html.dark .top,html.dark nav.tab{background:rgba(22,22,23,.97)!important}html.dark .catblk,html.dark .todaycard,html.dark .glassrows .lrow{background:rgba(28,28,30,.96)!important}}
+@media print{.catblk,.todaycard,.glassrows .lrow{background:#fff!important;box-shadow:none!important}}
+
 </style>
 </head>
 <body>
@@ -1505,7 +1534,7 @@ function vHome(){const s=S.st||{},today=(s.day===new Date().toISOString().slice(
   </div>`:''}
  </section>
  <div class="hsec"><h2>${esc(A('কী পড়বেন?','What will you study?','何を学ぶ？'))}</h2><span class="ln"></span><a href="#search">🔍 ${esc(A('খুঁজুন','Search','さがす'))}</a></div>
- <div class="lrows">${CATS().map(catRow).join('')}</div>`;
+ <div class="catblocks">${CATS().map(catRow).join('')}</div>`;
  liveBanner();pushOn(false);pushBanner()}
 /* ===== category-wise arrangement: every topic in exactly one category ===== */
 const CATS=()=>[
@@ -1528,15 +1557,16 @@ const tileOf=h=>[{h:'#tools',g:'g3',ic:'🧰',ja:'便利ツール',k:'tools',d:A
 const rowTitle=a=>a.feat?'JLPT N5〜N1':a.k==='tools'?A('দরকারি টুলস','Handy tools','便利ツール'):a.k==='search'?A('খুঁজুন','Search','さがす'):a.lbl?a.lbl:t(a.k);
 const rowHTML=(a,feat)=>{if(!a)return '';const title=rowTitle(a),ja=(LANG!=='ja'&&a.ja&&a.ja!==title)?a.ja:'';
  return `<a class="lrow${feat?' feat':''}" href="${a.h}"><span class="lic">${a.ic}</span><span class="lmain"><span class="lt">${esc(title)}${ja?`<small>${esc(ja)}</small>`:''}${a.h==='#library'&&!kaigoOK()?' 🔒':''}</span>${a.d?`<span class="ld">${esc(a.d)}</span>`:''}</span><span class="lgo">›</span></a>`};
-const catRow=c=>`<a class="lrow" href="#learn-${c.id}"><span class="lic big">${c.ic}</span><span class="lmain"><span class="lt">${esc(c.tl)}${LANG!=='ja'?`<small>${esc(c.ja)}</small>`:''}</span><span class="ld">${esc(c.d)}</span></span><span class="ccount">${catCount(c)} ${esc(A('টি বিষয়','topics','件'))}</span><span class="lgo">›</span></a>`;
+const CAT_TINT={basics:['#0066cc','#e8f2fd'],exam:['#5e35b1','#efeafd'],speak:['#0a7d62','#e2f4ee'],work:['#b25000','#fdefe2'],life:['#c2185b','#fde8f0'],daily:['#0071a4','#e3f2f9']};
+const catRow=(c,i)=>{const tn=CAT_TINT[c.id]||CAT_TINT.basics;return `<a class="catblk" href="#learn-${c.id}" style="--d:${(0.05+(i||0)*0.06).toFixed(2)}s;--c:${tn[0]};--tint:${tn[1]}"><span class="cbic">${c.ic}</span><span class="cbt">${esc(c.tl)}</span>${LANG!=='ja'?`<span class="cbja">${esc(c.ja)}</span>`:''}<span class="cbd">${esc(c.d)}</span><span class="cbfoot"><span class="ccount">${catCount(c)} ${esc(A('টি বিষয়','topics','件'))}</span><span class="cbarr">›</span></span></a>`};
 function vLearn(sub){const c=CATS().find(x=>x.id===sub);if(c)return vCat(c);
  view.innerHTML=topBanners()+`<h1>${esc(t('learn'))}${LANG!=='ja'?'<small class="hja">学ぶ</small>':''}</h1>
  <p class="sub">${esc(A('কী পড়তে চান? একটা ক্যাটাগরি বেছে নিন।','What do you want to study? Pick one category.','何を学びますか？カテゴリを1つ選んでください。'))}</p>
  <a class="searchrow" href="#search"><span>🔍</span><span>${esc(A('খুঁজুন','Search','さがす'))}</span><span class="lgo">›</span></a>
- <div class="lrows">${CATS().map(catRow).join('')}</div>`;scrollTo(0,0)}
+ <div class="catblocks">${CATS().map(catRow).join('')}</div>`;scrollTo(0,0)}
 function vCat(c){view.innerHTML=topBanners()+`<a class="backrow" href="#learn">‹ ${esc(A('সব ক্যাটাগরি','All categories','カテゴリ一覧'))}</a>
  <div class="cathead2"><span class="lic">${c.ic}</span><div><h1>${esc(c.tl)}${LANG!=='ja'?`<small>${esc(c.ja)}</small>`:''}</h1><p>${esc(c.d)}</p></div></div>
- ${c.subs.map(([h,only])=>`${h?`<div class="catsub"><h3>${esc(h)}</h3><span class="ln"></span></div>`:''}<div class="lrows">${only.map(x=>rowHTML(tileOf(x),x==='#jlpt-hub')).join('')}</div>`).join('')}`;scrollTo(0,0)}
+ ${c.subs.map(([h,only])=>`${h?`<div class="catsub"><h3>${esc(h)}</h3><span class="ln"></span></div>`:''}<div class="lrows glassrows">${only.map(x=>rowHTML(tileOf(x),x==='#jlpt-hub')).join('')}</div>`).join('')}`;scrollTo(0,0)}
 /* ============ widgets ============ */
 const wlHTML=(W,more)=>`<div class="card wl">${W.map(w=>`<div><span><span class="j">${esc(w[0])}</span> <span class="r">${esc(w[1]!==w[0]?w[1]:'')}</span></span><button class="say" data-say="${esc(w[1]||w[0])}">🔊</button><div class="m">${esc(w[2])}</div>${w[3]?`<div class="x">${esc(w[3])}</div>`:''}</div>`).join('')}${more||''}</div>`;
 const glossNote=src=>{const g=G();if(src==='bn'&&LANG!=='bn')return `<div class="banner b">ℹ️ ${esc(t('glossnote'))} বাংলা</div>`;if(src!=='bn'&&!['bn','en','id','ja'].includes(LANG))return `<div class="banner b">ℹ️ ${esc(t('en_fb'))}</div>`;return ''};
