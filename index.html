@@ -1539,7 +1539,9 @@ html.dark #view .ono-hero{background:#1a2342!important;color:var(--ink)!importan
 #view .ono-cat:nth-child(6n+3){background:#ffeef5!important}#view .ono-cat:nth-child(6n+4){background:#e9f9f1!important}
 #view .ono-cat:nth-child(6n+5){background:#f3eeff!important}#view .ono-cat:nth-child(6n+6){background:#fff9e0!important}
 @media(min-width:1020px){nav.tab{left:max(12px,calc(50% - 664px))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:86px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:14px 6px!important;border-radius:999px!important}nav.tab a{width:100%!important;min-height:60px!important}nav.tab a[href="#classes"]{margin-top:0!important}}
-#mf-install{background:linear-gradient(135deg,#ffe9a8,#ffd166)!important;color:#17233b!important;border:2px solid #fff!important;font-size:14px!important;bottom:96px!important}
+#mf-install{background:linear-gradient(135deg,#ffe9a8,#ffd166)!important;color:#17233b!important;border:2px solid #fff!important;font-size:12.5px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;padding:8px 14px!important;white-space:nowrap!important;max-width:calc(100vw - 20px)!important;line-height:1.2!important}
+.banner{flex-wrap:wrap}.banner button{flex:none;white-space:nowrap}
+#pushb .grow{flex:1 1 150px;min-width:0}
 #view .ono-cat{color:#17233b!important}#view .ono-cat-name{color:#17233b!important}#view .ono-cat.on{outline:3px solid #ff7aa8!important;outline-offset:2px}
 #view .ono-card{border:0!important;border-radius:26px!important;box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(35,60,140,.09)!important;overflow:hidden}
 #view .ono-pic{border-radius:22px!important}
@@ -1642,12 +1644,12 @@ async function api(path,{method='GET',body}={}){
     const j=await r.json().catch(()=>({error:'bad_response'}));
     if(r.status===401&&TOKEN&&!path.startsWith('/login'))logout(true);
     if(!r.ok)throw Object.assign(new Error(j.error||'error'),{code:j.error,status:r.status});return j};
-  try{try{return await once()}
+  try{return await once()}
     catch(e){/* brief server restart during deploy must not block login: retry network/5xx twice */
       const retryable=path.startsWith('/login')&&(!e.code||e.status>=502);
       if(!retryable)throw e;
       for(const wait of [1500,3000]){await new Promise(r=>setTimeout(r,wait));try{return await once()}catch(e2){if(e2.code&&e2.status<502)throw e2}}
-      throw e}}
+      throw e}
   }
 const LEGAL_VER='2026-12-12';
 const ERR2={wait_30s:['অনেকবার ভুল হয়েছে — ৩০ সেকেন্ড পর আবার চেষ্টা করুন','Too many wrong tries — please try again in 30 seconds'],wait_2m:['অনেকবার ভুল হয়েছে — ২ মিনিট পর আবার চেষ্টা করুন','Too many wrong tries — please try again in 2 minutes'],wait_10m:['অনেকবার ভুল হয়েছে — ১০ মিনিট পর আবার চেষ্টা করুন','Too many wrong tries — please try again in 10 minutes'],locked:['অনেকবার ভুল হয়েছে — ১৫ মিনিট পর আবার চেষ্টা করুন, অথবা পাসওয়ার্ড রিসেট করুন','Too many wrong tries — try again in 15 minutes or reset your password'],too_many:['অনেক বেশি চেষ্টা — একটু পরে আবার চেষ্টা করুন','Too many attempts — please try again a little later'],bad_2fa:['২-ধাপ যাচাইয়ের কোড ভুল','Wrong two-step verification code'],need_2fa:['২-ধাপ যাচাইয়ের কোড লাগবে','Two-step verification code needed'],wait_1m:['১ মিনিট পর আবার চেষ্টা করুন','Please wait 1 minute and try again'],mail_failed:['ইমেইল পাঠানো যায়নি, একটু পরে আবার চেষ্টা করুন','Could not send the email. Please try again later'],must_agree:['শর্তাবলি ও প্রাইভেসি পলিসিতে সম্মতি দিন','Please agree to the Terms and Privacy Policy'],wrong_password:['পাসওয়ার্ড ভুল','Wrong password'],same_password:['নতুন পাসওয়ার্ড আগেরটার মতোই — আলাদা দিন','New password is the same as the old one'],bad_login:['ID শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা, _ বা - দিয়ে ৩–৩০ অক্ষর','ID must be 3-30 chars: lowercase letters, numbers, _ or -'],email_login:['আপনার আইডি-ই ইমেইল, এটা বদলানো যাবে না','Your ID is your email and cannot be changed here'],has_classes:['আপনার সামনের ক্লাস আছে — আগে সেগুলো বাতিল/শেষ করুন','You have upcoming classes — cancel or finish them first'],owner_account:['মালিকের অ্যাকাউন্ট মোছা যাবে না','The owner account cannot be deleted'],link_expired:['লিংকের মেয়াদ শেষ — আবার চেষ্টা করুন','This link has expired — please try again']};
@@ -4602,7 +4604,7 @@ async function vJobs(sub){if(!['bn','en'].includes(LANG))trFile(LANG);if(LANG===
 <script>/* PWA install prompt */
 (function(){var deferred=null;try{if(localStorage.getItem('mf_install_dismissed')||matchMedia('(display-mode: standalone)').matches)return}catch(e){}
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;
-var b=document.createElement('button');b.id='mf-install';b.textContent='📲 アプリをインストール · অ্যাপ ইনস্টল করুন · Install app';
+var b=document.createElement('button');b.id='mf-install';b.textContent='📲 アプリ · অ্যাপ ইনস্টল · Install';
 b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;background:#080D24;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:12px 20px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.35);max-width:92vw';
 b.onclick=function(){b.remove();if(deferred){deferred.prompt();deferred.userChoice.then(function(c){if(c.outcome!=='accepted')try{localStorage.setItem('mf_install_dismissed','1')}catch(e){}})}};
 var x=document.createElement('span');x.textContent=' ✕';x.onclick=function(ev){ev.stopPropagation();b.remove();try{localStorage.setItem('mf_install_dismissed','1')}catch(e){}};
