@@ -75,9 +75,12 @@ async function boot(){const h=await fetch(API+'/health').then(r=>r.json()).catch
  $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=(ME.name||ME.login)+' · '+ME.role;
  $('#health').innerHTML=h&&h.ok?'<span class="ok">● API চলছে</span>':'<span class="err">● API বন্ধ</span>';show('stats')}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';
- try{const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({login:$('#lid').value.trim(),password:$('#lpw').value})}).then(x=>x.json());
- if(!r.token)throw new Error(r.error||'Login হয়নি');T=r.token;localStorage.setItem('ng_admin_token',T);boot()}
- catch(err){$('#lerr').textContent='Login হয়নি — ID/password মিলছে না।'}};
+ try{let otp='';for(let i=0;i<4;i++){const r=await fetch(API+'/login',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({login:$('#lid').value.trim(),password:$('#lpw').value,otp,remember:true})}).then(x=>x.json());
+ if(r.token){T=r.token;localStorage.setItem('ng_admin_token',T);boot();return}
+ if(r.error!=='need_2fa'&&r.error!=='bad_2fa')throw new Error(r.error||'Login হয়নি');
+ otp=(prompt((r.error==='bad_2fa'?'কোড ভুল। ':'')+'Authenticator অ্যাপের ৬ সংখ্যার কোড দিন (এই ডিভাইস ৩০ দিন মনে থাকবে)')||'').trim();if(!otp)throw new Error('need_2fa')}
+ throw new Error('bad_2fa')}
+ catch(err){$('#lerr').textContent='Login হয়নি — ID/password/কোড মিলছে না।'}};
 boot();
 </script></body></html>
