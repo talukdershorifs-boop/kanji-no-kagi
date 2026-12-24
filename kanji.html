@@ -477,7 +477,16 @@ async function pushDb(){if(!dbDoc)return;if(writing){pending=true;return}writing
 loadLocal();
 (async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;const id=await user.id();dbDoc=db.collection('data/users/'+id).doc('progress');const snap=await dbDoc.get();const v=snap&&(snap.data?snap.data():snap);if(v&&v.json){const r=JSON.parse(v.json);if(Object.keys(r.cards||{}).length>=Object.keys(S.cards).length){S=Object.assign(S,r);try{localStorage.setItem('kagi',JSON.stringify(S))}catch(e){}route()}else pushDb()}else pushDb();toast('অগ্রগতি সব ডিভাইসে সেভ হচ্ছে')}catch(e){}})();
 let tts=null;(async()=>{try{if(window.claude&&claude.use)tts=await claude.use('tts')}catch(e){}})();
-function say(t){if(tts){tts.speak(t,{language:'ja',rate:.85}).catch(()=>webSay(t));return}webSay(t)}
+function say(t){t=String(t||'').replace(/\[[^\]]*\]/g,'').trim();if(!t)return;
+ /* same natural server voice as the main site (Nanami default / chosen voice), device voice as fallback */
+ let v='nanami';try{const sv=JSON.parse(localStorage.getItem('ng_vv')||'"nanami"');if(['nanami','keita','kokoro-f','kokoro-m'].includes(sv))v=sv}catch(e){}
+ try{if(window.__kau)__kau.pause();try{speechSynthesis.cancel()}catch(_){}
+  const au=new Audio('https://api.manabifly.com/api/tts?voice='+v+'&t='+encodeURIComponent(t.slice(0,300)));
+  window.__kau=au;au.playsInline=true;
+  let started=false,fell=false;const fb=()=>{if(fell||started)return;fell=true;try{au.pause()}catch(_){}webSay(t)};
+  au.addEventListener('playing',()=>{started=true});
+  au.addEventListener('error',fb);setTimeout(fb,4500);
+  au.play().catch(fb)}catch(e){webSay(t)}}
 let VOICES=[];function loadV(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}}try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 function webSay(t){try{if(!('speechSynthesis' in window)){toast('এই ডিভাইসে উচ্চারণ শোনা যাচ্ছে না');return}const sy=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;if(!VOICES.length)loadV();const v=VOICES.find(v=>/^ja/i.test(v.lang||''));if(v)u.voice=v;sy.resume();sy.speak(u)};if(sy.speaking||sy.pending){sy.cancel();setTimeout(go,120)}else go()}catch(e){toast('এই ডিভাইসে উচ্চারণ শোনা যাচ্ছে না')}}
 let AC=null;function tone(f,ms,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+ms/1000);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch(e){}}
@@ -862,7 +871,7 @@ function bindBackup(){const t=document.getElementById('bk');if(!t)return;t.value
  document.getElementById('bkc').onclick=async()=>{try{await navigator.clipboard.writeText(t.value);document.getElementById('bkm').textContent='✓'}catch(e){t.select();document.getElementById('bkm').textContent='⌘C / Ctrl+C'}};
  document.getElementById('bkr').onclick=()=>{try{const r=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!r.cards)throw 0;S=Object.assign(S,r);sess=null;save();route();toast('✓')}catch(e){document.getElementById('bkm').textContent='❌'}}}
 function kotd(){const t=today();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%100000;const x=ITEMS[h%ITEMS.length];
- return `<div class="panel kotd" data-open="${esc(x.k)}"><span class="kk">${esc(x.k)}</span><div><div class="muted">🌟 আজকের কাঞ্জি</div><div class="mean">${esc(x.m)}</div><div class="jp muted">${esc(x.on)} / ${esc(x.kun)}</div>${x.ex&&x.ex[0]?`<div class="jp" style="margin-top:4px">${fur(x.ex[0][0])}</div>`:x.w[0]?`<div class="jp" style="margin-top:4px">${esc(x.w[0][0])} (${esc(x.w[0][1])}) — ${esc(x.w[0][2])}</div>`:''}</div></div>`}
+ return `<div class="panel kotd" data-open="${esc(x.k)}"><span class="kk">${esc(x.k)}</span><div><div class="muted">🌟 আজকের কাঞ্জি</div><div class="mean">${esc(x.m)}</div><div class="jp muted">${esc(x.on)} / ${esc(x.kun)} <button type="button" class="spk" data-say="${esc((x.kun||x.on||'').split(/[・、,\s]/)[0])}" aria-label="Listen">🔊</button></div>${x.ex&&x.ex[0]?`<div class="jp" style="margin-top:4px">${fur(x.ex[0][0])}</div>`:x.w[0]?`<div class="jp" style="margin-top:4px">${esc(x.w[0][0])} (${esc(x.w[0][1])}) — ${esc(x.w[0][2])}</div>`:''}</div></div>`}
 
 /* ---------- learn ---------- */
 function vLearn(){const sub=location.hash.split('-')[1]||'web';

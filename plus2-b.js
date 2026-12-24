@@ -99,7 +99,8 @@ function runQuiz(box,questions,onDone){
       box.querySelector('#mf2-fb').innerHTML=
         `<div class="mf2-fb ${good?'ok':'no'}">${good?'✅ '+E(T('ঠিক হয়েছে!','Correct!','正解！'))
           :'❌ '+E(T('ভুল হয়েছে। সঠিক উত্তর: ','Wrong. Correct answer: ','不正解。正解は '))+E(q.opts[q.ans])}
-         ${q.why?`<div style="font-weight:600;margin-top:4px">${E(q.why)}</div>`:''}</div>
+         ${q.why?`<div style="font-weight:600;margin-top:4px">${E(q.why)}</div>`:''}
+         <button type="button" class="say" data-say="${E(q.opts[q.ans])}" aria-label="Listen" style="margin-top:6px">🔊</button></div>
          <button class="b-p w100" id="mf2-next" style="margin-top:12px;min-height:52px">
            ${i+1>=questions.length?'🏁 '+E(T('ফল দেখুন','See result','結果を見る'))
              :E(T('পরের প্রশ্ন','Next question','次の問題'))+' ›'}</button>`;
@@ -232,7 +233,7 @@ async function vCourseLesson(lv,n){
         <div class="mut">${E(g===0?l.gram[4]:l.gram[5]||l.gram[4]||'')}</div></div>
         ${sayBtn(l.gram[3]||'')}</div></div>`:'';
   const kanjiHTML=l.kanji.length?`<div class="mf2-card"><h2>漢 ${E(T('এই পাঠের কাঞ্জি','Kanji in this lesson','このレッスンの漢字'))}</h2>
-      <div class="mf2-kj">${l.kanji.map(k=>`<span><b>${E(k[0])}</b><small>${E(k[1]||'')}${k[2]?' · '+E(String(k[2]).split(/[,;]/)[0]):''}</small></span>`).join('')}</div></div>`:'';
+      <div class="mf2-kj">${l.kanji.map(k=>`<span data-say="${E(k[1]||k[0])}" style="cursor:pointer"><b>${E(k[0])}</b> 🔊<small>${E(k[1]||'')}${k[2]?' · '+E(String(k[2]).split(/[,;]/)[0]):''}</small></span>`).join('')}</div></div>`:'';
   v.innerHTML=banners()+`<div class="mf2" id="mf2-root">
     <p style="margin:14px 0 0"><a href="#course" class="mut" style="font-weight:800;text-decoration:none">‹ ${E(T('কোর্সে ফিরুন','Back to course','コースに戻る'))}</a></p>
     <h1>${lv} · ${E(T('পাঠ','Lesson','レッスン'))} ${bnN(n+1)} ${done?'✅':''}</h1>

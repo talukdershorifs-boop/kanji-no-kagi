@@ -1457,6 +1457,11 @@ html.dark #view .list>*,html.dark #view .members>*,html.dark #view .orgrow,html.
 #view .tag,#view .lv,#view .status{border-radius:999px!important;font-weight:900;border:0!important}
 #view .say{border-radius:50%!important;background:#e8f0ff!important;color:#1e4fc4!important;border:0!important;box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(35,60,140,.12)!important}
 #view .say img.ic3d{width:22px;height:22px;vertical-align:-5px}
+#view .say.mf-vs{min-width:36px;min-height:36px;padding:2px 8px;font-size:15px}
+button.mf-loading{animation:mfPulse .7s ease-in-out infinite}
+button.mf-saying{background:#c7f0d8!important;color:#0a6b35!important}
+@keyframes mfPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.65}}
+@media (prefers-reduced-motion:reduce){button.mf-loading{animation:none}}
 /* quiz / flashcard / daily interiors */
 #view .card.q{background:linear-gradient(165deg,#ffffff,#f7f9fe)!important;border-radius:30px!important;padding:22px 18px}
 html.dark #view .card.q{background:#1a2342!important}
@@ -1725,13 +1730,99 @@ const vScore=v=>(/premium|enhanced|拡張|高品質/i.test(v.name)?50:0)+(/o-?re
 function pickVoice(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^ja(-|_|$)/i.test(v.lang));const want=ls.get('ng_voice','');VO=VOICES.find(v=>v.name===want)||VOICES.slice().sort((a,b)=>vScore(b)-vScore(a))[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 let TTSAU=null;
-function say(x,rate){try{x=speechText(String(x)).replace(/[～〜]/g,'');if(!x)return;const vu=voxURL(x);if(vu){try{if(TTSAU)TTSAU.pause();try{speechSynthesis.cancel()}catch(_){}TTSAU=new Audio(vu);TTSAU.playsInline=true;if(ls.get('ng_slow',false)){TTSAU.preservesPitch=true;TTSAU.playbackRate=.8}TTSAU.play().catch(()=>sayDev(x,rate));return}catch(e){}}if(CFG.tts&&x.length<=300&&!ls.get('ng_devvoice',false)){try{if(TTSAU)TTSAU.pause();TTSAU=new Audio(API+'/tts?voice='+(vvSel()[1]==='neural'?vvSel()[0]:'nanami')+'&t='+encodeURIComponent(x)+'&r='+(rate||1));TTSAU.playsInline=true;TTSAU.play().catch(()=>sayDev(x,rate));return}catch(e){}}sayDev(x,rate)}catch(e){toast('🔇')}}
+let SAYBTN=null;
+function sayMark(btn,state){try{if(SAYBTN&&SAYBTN!==btn)SAYBTN.classList.remove('mf-saying','mf-loading');if(btn)SAYBTN=btn;if(SAYBTN){SAYBTN.classList.toggle('mf-loading',state==='loading');SAYBTN.classList.toggle('mf-saying',state==='playing');if(!state)SAYBTN.classList.remove('mf-saying','mf-loading')}}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-say],button.say,[data-ono-say],#d5say,#lplay,#replay,#sph,.ono-say');if(b&&b.tagName==='BUTTON')sayMark(b,'loading')},true);
+function say(x,rate){try{x=speechText(String(x)).replace(/[～〜]/g,'').trim();if(!x)return;
+ const playURL=(url)=>{try{if(TTSAU)TTSAU.pause();try{speechSynthesis.cancel()}catch(_){}const au=new Audio(url);TTSAU=au;au.playsInline=true;if(ls.get('ng_slow',false)){au.preservesPitch=true;au.playbackRate=.8}
+  let started=false,fell=false;const fb=()=>{if(fell||started)return;fell=true;try{au.pause()}catch(_){}sayDev(x,rate)};
+  au.addEventListener('playing',()=>{started=true;sayMark(null,'playing')});
+  au.addEventListener('ended',()=>sayMark(null,null));
+  au.addEventListener('error',fb);
+  /* server voice can take seconds on first generation: never leave the tap silent */
+  setTimeout(fb,4500);
+  au.play().catch(fb);return true}catch(e){return false}};
+ const vu=(typeof voxURL==='function')?voxURL(x):null;
+ if(vu&&playURL(vu))return;
+ if(CFG.tts&&x.length<=300&&!ls.get('ng_devvoice',false)){
+   const v=(typeof vvSel==='function'&&vvSel()[1]==='neural')?vvSel()[0]:'nanami';
+   if(playURL(API+'/tts?voice='+v+'&t='+encodeURIComponent(x)+'&r='+(rate||(ls.get('ng_slow',false)?0.85:1))))return}
+ sayDev(x,rate)}catch(e){toast('🔇')}}
 function sayDev(x,rate){try{if(!VO)pickVoice();const ss=window.speechSynthesis;if(ss.speaking||ss.pending)ss.cancel();
  const u=new SpeechSynthesisUtterance(x);u.lang='ja-JP';if(VO)u.voice=VO;u.rate=rate||ls.get('ng_rate',0.9);u.pitch=1;u.volume=1;ss.speak(u);if(ss.paused)ss.resume()}catch(e){toast('🔇')}}
 /* unlock audio on first touch (iOS) */
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function unlockAudio(){try{const au=new Audio(SIL);au.playsInline=true;au.play().catch(()=>{});const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u)}catch(e){}}
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,function un(){unlockAudio();document.removeEventListener(ev,un,true)},{capture:true,once:true}));
+/* ===== voice everywhere (2026-12-24): every Japanese word/sentence gets a speaker =====
+   Templates already carry data-say in most places; this sweep covers the rest
+   (titles inside chapters, patterns, phrases, examples) so no Japanese text is silent.
+   Quiz/mock question cards (.q) are excluded so answers are never read aloud. */
+const VOICE_SKIP=['admin','org','teach','profile','settings','display','plans','paid','legal','classes','support','ticket','room','meet','lang','rewards','rank','cert2','report','refer2','company','challenge','mockana','voices'];
+function jpExtract(el){try{const c=el.cloneNode(true);c.querySelectorAll('rt,button,.mf-vs').forEach(n=>n.remove());
+ const t=(c.innerText||c.textContent||'').replace(/\s+/g,' ');
+ const parts=t.match(/[぀-ヿ一-鿿々ー・、。？！「」『』（）0-9０-９〜～]+/g)||[];
+ return parts.filter(x=>/[぀-ヿ一-鿿]/.test(x)).join(' ').replace(/^[、。・\s]+|[、。・\s]+$/g,'').slice(0,180)}catch(e){return ''}}
+function voiceSweep(){try{
+ if(!ME||!TOKEN)return;
+ const route=(location.hash.slice(1)||'home').split('-')[0];
+ if(VOICE_SKIP.includes(route))return;
+ const view=document.getElementById('view');if(!view)return;
+ const JP=/[぀-ヿ一-鿿]/;let added=0;
+ if(view.querySelectorAll('.mf-vs').length>=50)return;
+ const els=view.querySelectorAll('div,p,li,td,span,b,strong,h2,h3,h4,summary');
+ for(const el of els){
+  if(added>=50)break;
+  if(el.dataset.vdone)continue;
+  el.dataset.vdone='1';
+  if(el.closest('nav,header,footer,button,a,.q,.opts,.seg,.sheet,#toast,.tabbar,.wl,.kgrid,.ono-card,.jwords'))continue;
+  const card=el.closest('.g2-card,.mf2-card');if(card&&card.querySelector('.opts'))continue;
+  const txt=(el.innerText||'').trim();
+  if(!txt||txt.length>240||!JP.test(txt))continue;
+  const childJP=[...el.children].some(c=>JP.test(c.innerText||'')&&(c.innerText||'').trim().length>=txt.length*0.7);
+  if(childJP)continue;
+  if(el.closest('[data-say]'))continue;
+  if(el.querySelector('[data-say],button.say,[data-ono-say],.ono-say'))continue;
+  const row=el.parentElement;
+  if(row&&row.querySelector(':scope > [data-say],:scope > button.say,:scope > [data-ono-say]'))continue;
+  const jp=jpExtract(el);
+  if(!jp||jp.length<1)continue;
+  const b=document.createElement('button');
+  b.type='button';b.className='say mf-vs';b.textContent='🔊';
+  b.setAttribute('aria-label',(typeof t==='function'&&t('listen'))||'Listen');
+  b.dataset.say=jp;
+  b.style.cssText='margin-inline-start:8px;vertical-align:middle;flex:none';
+  el.appendChild(b);added++;
+ }
+ if(added)voicePrefetch();
+}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mf-vs');if(!b)return;
+ e.preventDefault();e.stopPropagation();sayMark(b,'loading');say(b.dataset.say)},true);
+/* prefetch the first screenful of audio so taps play instantly (HTTP cache, capped) */
+let VPF=new Set();
+function voicePrefetch(){try{
+ if(!CFG.tts||ls.get('ng_devvoice',false))return;
+ if(navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||'')))return;
+ const view=document.getElementById('view');if(!view)return;
+ const texts=[];const seen=new Set();
+ view.querySelectorAll('[data-say]').forEach(el=>{const x=speechText(String(el.dataset.say||'')).trim();
+  if(!x||x.length>60||seen.has(x))return;seen.add(x);
+  const r=el.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
+  texts.push(x)});
+ let i=0;const next=()=>{if(i>=Math.min(texts.length,28))return;const x=texts[i++];
+  let url=null;try{url=(typeof voxURL==='function')?voxURL(x):null}catch(e){}
+  if(!url){const v=(typeof vvSel==='function'&&vvSel()[1]==='neural')?vvSel()[0]:'nanami';
+   url=API+'/tts?voice='+v+'&t='+encodeURIComponent(x)+'&r='+(ls.get('ng_slow',false)?0.85:1)}
+  if(VPF.has(url))return next();VPF.add(url);
+  fetch(url).then(r=>r.arrayBuffer()).catch(()=>{}).finally(()=>setTimeout(next,120))};
+ next();next();next();
+}catch(e){}}
+let _vswT=null;
+new MutationObserver(()=>{clearTimeout(_vswT);_vswT=setTimeout(()=>{voiceSweep();voicePrefetch()},350)})
+ .observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('hashchange',()=>setTimeout(voiceSweep,900));
+setInterval(voiceSweep,2500);
+
 function voiceCard(){pickVoice();const sel=vvSel()[0],tot=(AUDS.audio||new Set()).size||1;return `<div class="card"><h2>🎙️ ${esc(A('জাপানি কণ্ঠ বাছুন','Choose a Japanese voice'))}</h2><p class="mut">${esc(A('আসল জাপানি উচ্চারণ, সব দেশের মানুষের বোঝার মতো স্পষ্ট। চাপ দিলে নমুনা শুনবেন।','Real Japanese pronunciation, clear for everyone. Tap to hear a sample.'))}</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${VVS.map(v=>{const n=(AUDS[v[1]]||new Set()).size,pct=v[1]==='neural'?100:Math.min(100,Math.round(n*100/Math.max(tot,17000)));return `<button data-vv="${v[0]}" class="${sel===v[0]?'b-p':''}" style="flex-direction:column;align-items:flex-start;text-align:start;padding:12px;min-height:84px;display:flex;gap:2px"><span style="font-size:22px">${v[3]} <b style="font-size:16px">${v[2]}</b></span><span style="font-size:12.5px;opacity:.85">${esc(v[4])}</span><span style="font-size:11.5px;opacity:.75">${pct>=99?'✅ '+esc(A('তৈরি','Ready')):'⏳ '+pct+'%'}</span></button>`}).join('')}</div>
  <label class="row" style="gap:8px;margin-top:12px"><input type="checkbox" id="vslow" style="width:auto" ${ls.get('ng_slow',false)?'checked':''}> 🐢 ${esc(A('ধীরে বলুন (শেখার জন্য)','Speak slowly (for learning)'))}</label>
  <p class="mut" style="font-size:12px">VOICEVOX:春日部つむぎ / 四国めたん / 青山龍星 / ずんだもん</p></div><div class="card"><h2>🔊 ${esc(A('ডিভাইসের কণ্ঠ (ব্যাকআপ)','Device voice (backup)'))}</h2>${VOICES.length?`<label>🎙️</label><select id="vsel">${VOICES.slice().sort((a,b)=>vScore(b)-vScore(a)).map(v=>`<option ${VO&&v.name===VO.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:`<div class="banner r">⚠️ 日本語の音声がありません</div>`}
@@ -2070,7 +2161,7 @@ function quiz(box,W,{n=10,mode,onEnd,note='',timer,listen,ordered,title}={}){con
  const head=()=>`${title?`<div class="mut"><b>${esc(title)}</b></div>`:''}<div class="row sb mut"><span>${i+1} / ${Q.length}</span><span>✅ ${ok}</span>${timer?`<span class="timer" id="tmr"></span>`:''}</div><div class="qbar"><i style="width:${i*100/Q.length}%"></i></div>`;
  const body=(h)=>{const w=h.w,m=h.m;return `${m==='listen'?`<div style="text-align:center;margin:20px 0"><button class="b-d" id="replay" style="font-size:22px;min-height:72px;padding:0 32px">🔊 ${esc(t('listen'))}</button></div>`:`<div class="big"${m==='fixed'?' style="font-size:22px;font-weight:700;line-height:2"':''}>${m==='fixed'?rb(w[0]):esc(w[0])}</div>`}
   <div class="ask">${esc(h.ask)}</div><div class="opts" translate="no">${(()=>{const tr=!["bn","en","ja"].includes(LANG)&&typeof trLook==="function"&&h.opts.every(o=>/[A-Za-z]/.test(o)?trLook(o):true);return h.opts.map((o,j)=>`<button data-o="${j}" class="${h.picked!=null?(o===h.ans?'ok':o===h.picked?'no':''):''}"${h.picked!=null?' disabled':''}>${esc(tr&&/[A-Za-z]/.test(o)?trLook(o):o)}</button>`).join('')})()}</div>`};
- const fb=h=>{const good=h.picked===h.ans,w=h.w;return `<div class="qfb ${good?'g':'b'}" role="status"><b>${good?'✅ '+esc(t('correct')):'❌ '+esc(LANG==='bn'?'হয়নি — সঠিক উত্তর:':LANG==='ja'?'ざんねん — 正解は：':LANG==='en'?'Not quite — the answer is:':t('wrong')+' →')+' '+esc(h.ans)}</b>${h.m!=='fixed'&&h.m!=='listen'?`<small>${esc(plain(w[0]))}${w[1]&&w[1]!==w[0]?' ・ '+esc(w[1]):''}${w[2]&&LANG!=='ja'?' — '+esc(w[2]):''}</small>`:''}</div>`};
+ const fb=h=>{const good=h.picked===h.ans,w=h.w;return `<div class="qfb ${good?'g':'b'}" role="status"><b>${good?'✅ '+esc(t('correct')):'❌ '+esc(LANG==='bn'?'হয়নি — সঠিক উত্তর:':LANG==='ja'?'ざんねん — 正解は：':LANG==='en'?'Not quite — the answer is:':t('wrong')+' →')+' '+esc(h.ans)}</b>${h.m!=='fixed'&&h.m!=='listen'?`<small>${esc(plain(w[0]))}${w[1]&&w[1]!==w[0]?' ・ '+esc(w[1]):''}${w[2]&&LANG!=='ja'?' — '+esc(w[2]):''}</small>`:''} <button type="button" class="say" data-say="${esc(w[1]||plain(w[0]))}" aria-label="Listen">🔊</button></div>`};
  const nav=(back,fwd)=>`<div class="qnav">${back?`<button class="qback" id="qprev">‹ ${esc(A('আগের প্রশ্ন','Previous','前の問題'))}</button>`:'<span></span>'}${fwd?`<button class="b-p" id="qnext">${esc(fwd)} ›</button>`:''}</div>`;
  const review=k=>{const h=H[k];box.innerHTML=note+`<div class="card q"><div class="row sb mut"><span>${k+1} / ${Q.length}</span><span>👀 ${esc(A('আগের প্রশ্ন দেখছেন','Reviewing','見直し中'))}</span></div>${body(h)}${fb(h)}${nav(k>0,A('ফিরে যান','Back to quiz','問題に戻る'))}</div>`;
   const p=document.getElementById('qprev');if(p)p.onclick=()=>review(k-1);document.getElementById('qnext').onclick=()=>draw()};

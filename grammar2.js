@@ -115,7 +115,8 @@ function quizEngine(box,qs,onDone,keyOf){let i=0,ok=0;const wrong=[];
    box.querySelectorAll('.opts button')[q.ans].classList.add('ok');if(good)ok++;else wrong.push(q);
    try{if(typeof tick==='function')tick(good,keyOf?keyOf(q):null);else if(typeof addXP==='function'){addXP(good?10:2);save()}}catch(e){}
    box.querySelector('#g2fb').innerHTML=`<div class="g2-fb ${good?'ok':'no'}">${good?'✅ '+E(T('ঠিক!','Correct!','正解！')):'❌ '+E(T('ভুল। সঠিক: ','Wrong. Correct: ','不正解。正解は '))+E(q.opts[q.ans])}
-   ${q.why?`<div style="font-weight:600;margin-top:4px">${E(q.why)}</div>`:''}</div>
+   ${q.why?`<div style="font-weight:600;margin-top:4px">${E(q.why)}</div>`:''}
+   <button type="button" class="say" data-say="${E(q.opts[q.ans])}" aria-label="Listen" style="margin-top:6px">🔊</button></div>
    <button class="b-p w100" id="g2next" style="margin-top:12px;min-height:52px">${i+1>=qs.length?'🏁 '+E(T('ফল দেখুন','See result','結果')):E(T('পরের প্রশ্ন','Next','次へ'))+' ›'}</button>`;
    box.querySelector('#g2next').onclick=()=>{i++;draw()}})};
  draw()}
