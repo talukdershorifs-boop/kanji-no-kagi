@@ -17,7 +17,7 @@ const pl=s=>typeof plain==='function'?plain(s):String(s).replace(/\[[^\]]*\]/g,'
 const ruby=s=>typeof rb==='function'?rb(s):E(pl(s));
 const banners=()=>{try{return topBanners()}catch(e){return ''}};
 const sayBtn=txt=>`<button class="say" data-say="${E(pl(txt))}" aria-label="Listen">🔊</button>`;
-const bnN=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const bnN=n=>(typeof LANG!=='undefined'&&LANG==='bn')?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
 const viewEl=()=>document.getElementById('view')||(typeof view!=='undefined'?view:null);
 function st(){ /* progress buckets, re-read S every time (login reassigns S) */
   if(typeof S==='undefined'||!S)return{course:{done:{},quiz:{}},grammar:{done:{}}};

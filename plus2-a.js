@@ -572,6 +572,7 @@ function injectPlus(){
         'You both get +7 free days — send your link','2人とも+7日無料'));
   view.appendChild(wrap);
 }
+window.__p2route=p2route;
 window.addEventListener('hashchange',p2route);
 try{
   new MutationObserver(()=>{if(__mfH()==='#plus')injectPlus()})

@@ -9,7 +9,7 @@ const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g
 const T=(bn,en,ja)=>typeof A==='function'?A(bn,en,ja):bn;
 const pl=s=>typeof plain==='function'?plain(s):String(s).replace(/\[[^\]]*\]/g,'');
 const ruby=s=>typeof rb==='function'?rb(s):E(pl(s));
-const bnN=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const bnN=n=>(typeof LANG!=='undefined'&&LANG==='bn')?String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(n);
 const viewEl=()=>document.getElementById('view')||(typeof view!=='undefined'?view:null);
 const banners=()=>{try{return topBanners()}catch(e){return ''}};
 const sh=a=>a.slice().sort(()=>Math.random()-.5);
