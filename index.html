@@ -1901,6 +1901,24 @@ body:has(.land.mfsl) #mf-install{display:none!important}
 .mfsl-flychip{animation:mfslChipUp 9s ease-in-out infinite!important}
 @keyframes mfslChipUp{0%,100%{transform:rotate(-18deg)}22%{transform:rotate(24deg)}42%{transform:rotate(58deg)}58%{transform:rotate(128deg)}76%{transform:rotate(196deg)}90%{transform:rotate(300deg)}96%{transform:rotate(342deg)}}
 @media (max-height:700px){.land.mfsl h1.mfsl-name{margin-top:28px!important;font-size:34px!important}}
+
+/* ng-v214: purposeful flight — plane rises from logo/name, gold trail fades, vanishes at top, pause, repeats */
+.mfsl-flyer{animation:mfslFlyUp 7s cubic-bezier(.45,.02,.3,1) infinite!important;will-change:transform,opacity}
+.mfsl-flychip{animation:mfslChipBob 7s ease-in-out infinite!important}
+.mfsl-flyer i{animation:mfslTrail 7s ease-in-out infinite!important}
+.mfsl-flyer i:nth-of-type(2){animation-delay:.12s!important}
+.mfsl-flyer i:nth-of-type(3){animation-delay:.24s!important}
+@keyframes mfslFlyUp{
+0%{transform:translate(52px,238px) rotate(6deg) scale(.82);opacity:0}
+7%{transform:translate(66px,214px) rotate(-2deg) scale(.94);opacity:1}
+24%{transform:translate(92px,156px) rotate(-9deg) scale(1)}
+42%{transform:translate(70px,92px) rotate(-16deg) scale(.98)}
+58%{transform:translate(98px,30px) rotate(-12deg) scale(.9);opacity:1}
+68%{transform:translate(126px,-34px) rotate(-8deg) scale(.72);opacity:0}
+69%,100%{transform:translate(52px,238px) rotate(6deg) scale(.82);opacity:0}}
+@keyframes mfslChipBob{0%,68%,100%{transform:translateY(0) rotate(-4deg)}24%{transform:translateY(-3px) rotate(3deg)}48%{transform:translateY(2px) rotate(-3deg)}}
+@keyframes mfslTrail{0%,6%{opacity:0}18%{opacity:.9}52%{opacity:.75}66%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mfsl-flyer{display:none!important}}
 </style>
 </head>
 <body>
