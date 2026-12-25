@@ -1822,6 +1822,29 @@ html[data-mftheme=premium]{--mfsp1:#070d24;--mfsp2:#131f4d;--mfsp3:#1d2c63;--mfs
 .land.mfsl .banner{margin:0 0 10px}
 @media (max-height:700px){.mfsl-hero{width:min(46vw,180px)}.mfsl-name{font-size:26px;margin-top:6px}.land.mfsl .box{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.land.mfsl{animation:none!important}}
+
+/* ng-v207 polish: clean card, visible kanji chips, readable name/footer */
+.land.mfsl .fc2{background:#fff!important;box-shadow:inset 0 2px 0 #fff,0 24px 50px rgba(6,25,55,.28)!important}
+.land.mfsl .fc2 h2,.land.mfsl .fc2 label{color:#16233f!important}
+.land.mfsl .fc2 p,.land.mfsl .fc2 .mut,.land.mfsl .fc2 small{color:#5d6b8c!important}
+.land.mfsl .fc2 a,.land.mfsl .fc2 .lnk{color:#1e4fc4!important}
+.land.mfsl .fc2 input,.land.mfsl .fc2 select{background:#f4f7fd!important;color:#16233f!important;border:2px solid #dbe4f5!important}
+.land.mfsl .fc2 input:focus{border-color:#2f6bff!important;outline:none;background:#fff!important}
+.land.mfsl .seg{display:flex;gap:10px}
+.land.mfsl .seg button{flex:1}
+.mfsl-name{color:#fff!important;text-shadow:0 2px 0 rgba(6,25,55,.35),0 6px 18px rgba(6,25,55,.55)}
+.mfsl-name .fly{color:#ffe9a8!important;text-shadow:0 2px 0 rgba(90,55,0,.45),0 6px 18px rgba(6,25,55,.55)}
+.land.mfsl .mfsl-foot a{background:rgba(6,25,55,.38);padding:6px 14px;border-radius:999px;text-decoration:none;color:#fff!important;opacity:1}
+.mfsl-hero .mfsp-ring{border-color:rgba(255,255,255,.95);opacity:.9}
+.mfsl-hero .mfsp-chip-in{color:#16233f!important;font-weight:900;border:2px solid rgba(255,255,255,.95)}
+.mfsl-hero .c-teal{background:linear-gradient(160deg,#a7f0e2,#4fd1b8)}
+.mfsl-hero .c-amber{background:linear-gradient(160deg,#ffe9a8,#ffc94d)}
+.mfsl-hero .c-coral{background:linear-gradient(160deg,#ffc4b8,#ff8a7a)}
+.mfsl-hero .c-blue{background:linear-gradient(160deg,#bcd9ff,#7db3f5)}
+.mfsl-hero .c-pink{background:linear-gradient(160deg,#ffd3e8,#ff9ec7)}
+.mfsl-hero .c-green{background:linear-gradient(160deg,#c2f2d4,#7fe0a8)}
+.mfsl-hero .c-navy{background:linear-gradient(160deg,#d7e6ff,#a8c6f5)}
+.mfsl-hero .c-purple{background:linear-gradient(160deg,#e6dcff,#c4aef7)}
 </style>
 </head>
 <body>
@@ -2269,9 +2292,8 @@ function mfslHero(){const chip=(a,n,sz,cls,d,k)=>`<div class="mfsp-slot" style="
 function vLanding(){if(AUTH.as==='company')AUTH.as='student';if(AUTH.mode!=='signup')AUTH.mode='login';const f=AUTH.mode;
   const orgJoin=(()=>{try{return localStorage.getItem('ng_org')}catch(e){return null}})();
   const refJoin=(()=>{try{return localStorage.getItem('ng_ref')}catch(e){return null}})();
-  root.innerHTML=`<div class="land mfsl"><div class="mfsl-dots">${mfThemeDots()}</div>${mfslHero()}<div class="box">
-  ${orgJoin?`<div class="banner b" style="justify-content:center">🏫 ${esc(t('join_org'))} · ${esc(t('signup'))}</div>`:''}${refJoin?`<div class="banner y" style="justify-content:center">🎁 +7 free trial days!</div>`:''}
-  <div class="fc2"><h2>${f==='signup'?'Sign up':'Login'}</h2>
+  root.innerHTML=`<div class="land mfsl">${mfslHero()}<div class="box">
+    <div class="fc2"><h2>${f==='signup'?'Sign up':'Login'}</h2>
    ${f==='signup'?`<div class="seg" style="margin:0 0 4px"><button data-as="student" class="${AUTH.as!=='teacher'?'on':''}"><img class="ic3d" src="icons3d/cap.webp" alt=""><br>Student</button><button data-as="teacher" class="${AUTH.as==='teacher'?'on':''}"><img class="ic3d" src="icons3d/teacher.webp" alt=""><br>Teacher</button></div><p class="mut" style="margin:8px 0 2px;font-size:13px;line-height:1.55">Companies: please email <a href="mailto:support@manabifly.com?subject=${encodeURIComponent('ManabiFly company account request')}">support@manabifly.com</a> — we will issue your ID &amp; password.</p>`:''}
    ${f==='signup'&&AUTH.as==='student'?`<label>Package</label><div class="mfsl-pkg">
     <button type="button" data-pkg="d30" class="${AUTH.pkg==='d30'?'on':''}" aria-pressed="${AUTH.pkg==='d30'}"><b>🎓 Package 1 · Student</b> ${AUTH.pkg==='d30'?'✅':''}<br><small>30 days · JLPT N5–N1 · JFT-Basic · worker courses (except Kaigo)</small></button>
