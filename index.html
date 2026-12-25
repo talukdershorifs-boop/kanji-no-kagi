@@ -1999,6 +1999,7 @@ function drawerHTML(plan){
  return `<div class="drw-scrim" data-drw-x="1"></div><aside class="drw" id="drw" aria-hidden="true" aria-label="Menu">
  <div class="drw-hd"><div class="logo">${LOGO}</div><div class="grow" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ME.name||brand())}</b><small style="opacity:.85">💎 ${esc(plan)} · ${esc(brand())}</small></div><button class="drw-x" data-drw-x="1" aria-label="Close menu">✕</button></div>
  <div class="drw-bd">
+ ${mfThemeDots()}
  ${it('#home','🏠',t('home'),'ホーム')}
  ${gr(A('শেখা','Learn','学ぶ'))}
  ${it('#learn','📚',A('সব কোর্স','All courses','コース一覧'),'学ぶ')}
@@ -2022,7 +2023,6 @@ function drawerHTML(plan){
  ${it('#rank','📈',t('rank'),'ランキング')}
  ${isAdmin()?it('#admin','🛠️',t('admin'),'管理'):''}
  ${gr(t('settings'))}
- ${mfThemeDots()}
  ${it('#settings','⚙️',t('settings'),'設定')}
  ${gr(A('সাহায্য','Help','ヘルプ'))}
  ${it('#support','🛟',t('support'),'サポート')}
