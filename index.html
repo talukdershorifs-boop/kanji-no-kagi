@@ -1725,6 +1725,75 @@ button.b-p,button.b-g{color:var(--mf-startink)!important}
 .mf2-tabs button .mut{color:inherit!important}
 button.b-p *,button.b-g *{color:inherit!important}
 </style>
+
+<style id="mfsp-css">
+/* ===== launch splash (ng-v204): kanji orbit around 3D logo, theme-matched ===== */
+html[data-mftheme=pastel]{--mfsp1:#155fc4;--mfsp2:#2b8fe8;--mfsp3:#4fb3e8;--mfspglow:rgba(150,220,255,.55);--mfsprim:rgba(170,220,255,.85);--mfspacc:#ffd34d;--mfspring:rgba(255,255,255,.85)}
+html[data-mftheme=candy]{--mfsp1:#6d28d9;--mfsp2:#c026d3;--mfsp3:#db2777;--mfspglow:rgba(255,170,230,.5);--mfsprim:rgba(255,190,240,.85);--mfspacc:#ffe45e;--mfspring:rgba(255,255,255,.85)}
+html[data-mftheme=sakura]{--mfsp1:#9d174d;--mfsp2:#db2777;--mfsp3:#e7548c;--mfspglow:rgba(255,195,220,.55);--mfsprim:rgba(255,205,228,.9);--mfspacc:#ffe08a;--mfspring:rgba(255,255,255,.9)}
+html[data-mftheme=premium]{--mfsp1:#070d24;--mfsp2:#131f4d;--mfsp3:#1d2c63;--mfspglow:rgba(120,150,255,.4);--mfsprim:rgba(255,211,77,.9);--mfspacc:#ffd34d;--mfspring:rgba(255,211,77,.75)}
+.mfsp{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px 48px;overflow:hidden;cursor:pointer;font-family:"Noto Sans JP","Hiragino Sans",system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:radial-gradient(120% 60% at 50% 38%,var(--mfspglow) 0%,transparent 55%),linear-gradient(180deg,var(--mfsp1) 0%,var(--mfsp2) 52%,var(--mfsp3) 100%);background-size:100% 100%,100% 140%;animation:mfspBg 10s ease-in-out infinite alternate!important;transition:opacity .55s ease,transform .55s ease}
+@keyframes mfspBg{from{background-position:50% 0,50% 0}to{background-position:50% 12%,50% 100%}}
+.mfsp.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+.mfsp-wrap{position:relative;width:min(82vw,368px);aspect-ratio:1;flex:none}
+.mfsp-halo{position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.75) 0%,var(--mfspglow) 42%,transparent 72%);animation:mfspHalo 3.2s ease-in-out infinite!important}
+@keyframes mfspHalo{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.85}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}}
+.mfsp-rays{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:.16;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.9) 0deg 5deg,transparent 5deg 18deg);-webkit-mask-image:radial-gradient(50% 50% at 50% 50%,#000 0%,transparent 68%);mask-image:radial-gradient(50% 50% at 50% 50%,#000 0%,transparent 68%);animation:mfspRays 46s linear infinite!important}
+@keyframes mfspRays{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.mfsp-burst{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;border:3px solid rgba(255,255,255,.8);opacity:0;pointer-events:none;animation:mfspBurst 1.1s ease-out .15s both!important}
+.mfsp-burst.b2{animation-delay:.45s!important}
+@keyframes mfspBurst{0%{transform:translate(-50%,-50%) scale(.4);opacity:.9}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+.mfsp-ring{position:absolute;border-radius:50%;border:3px dashed var(--mfspring);opacity:.75}
+.mfsp-ring.o{inset:1%}.mfsp-ring.i{inset:17%;opacity:.45;border-width:2px}
+.mfsp-ellipse{position:absolute;left:-4%;right:-4%;top:50%;height:34%;transform:translateY(-50%) rotate(-9deg);border:4px dashed var(--mfspring);border-radius:50%;opacity:.9;-webkit-mask-image:linear-gradient(180deg,transparent 42%,#000 58%);mask-image:linear-gradient(180deg,transparent 42%,#000 58%)}
+.mfsp-comet{position:absolute;inset:-2%;animation:mfspSpin 7s linear infinite!important;filter:drop-shadow(0 0 6px rgba(255,211,77,.95))}
+.mfsp-orbit{position:absolute;inset:0;animation:mfspSpin var(--dur,30s) linear infinite!important}
+.mfsp-orbit.rev{animation-direction:reverse!important}
+@keyframes mfspSpin{to{transform:rotate(360deg)}}
+.mfsp-slot{position:absolute;inset:0;transform:rotate(var(--a))}
+.mfsp-chip{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);animation:mfspDepth var(--dur,30s) linear infinite!important;animation-delay:calc(var(--dur,30s) * var(--n,0) / -360)!important}
+.mfsp-orbit.rev .mfsp-chip{animation-direction:reverse!important}
+@keyframes mfspDepth{0%,100%{transform:translate(-50%,-50%) scale(.8);opacity:.72;filter:blur(1.1px) brightness(.92)}50%{transform:translate(-50%,-50%) scale(1.14);opacity:1;filter:blur(0) brightness(1.06)}}
+.mfsp-chip-in{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.22),0 5px 0 rgba(6,25,55,.28),0 10px 18px rgba(6,25,55,.35);animation:mfspCounter var(--dur,30s) linear infinite,mfspPop .6s cubic-bezier(.2,1.6,.4,1) both!important;animation-delay:0s,var(--d,0s)!important}
+.mfsp-orbit.rev .mfsp-chip-in{animation-direction:reverse,normal!important}
+@keyframes mfspCounter{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(calc(var(--a) * -1 - 360deg))}}
+@keyframes mfspPop{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
+.mfsp-chip.big .mfsp-chip-in{width:52px;height:52px;font-size:26px;border-radius:17px}
+.mfsp-chip.small .mfsp-chip-in{width:42px;height:42px;font-size:21px;border-radius:14px}
+.mfsp .c-navy{background:linear-gradient(160deg,#33598f,#16294d)}.mfsp .c-teal{background:linear-gradient(160deg,#1fae9c,#0b6e63)}
+.mfsp .c-amber{background:linear-gradient(160deg,#ffd34d,#f0a81c);color:#4a2f00}.mfsp .c-blue{background:linear-gradient(160deg,#4a90d9,#2456a6)}
+.mfsp .c-green{background:linear-gradient(160deg,#2fbf71,#147a45)}.mfsp .c-coral{background:linear-gradient(160deg,#ff8a7a,#e04e3a)}
+.mfsp .c-purple{background:linear-gradient(160deg,#9b7bea,#6236c9)}.mfsp .c-pink{background:linear-gradient(160deg,#ff9ec7,#e7548c)}
+.mfsp-logo{position:absolute;left:50%;top:50%;width:156px;height:156px;transform:translate(-50%,-50%);z-index:2;animation:mfspLogoIn .8s cubic-bezier(.2,1.5,.35,1) both,mfspFloat 3.2s ease-in-out .8s infinite!important}
+@keyframes mfspLogoIn{from{transform:translate(-50%,-46%) scale(.55);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes mfspFloat{0%,100%{margin-top:0}50%{margin-top:-9px}}
+.mfsp-logo img{display:block;width:100%;height:100%;border-radius:22%;object-fit:cover;box-shadow:0 0 0 2px var(--mfsprim),0 9px 0 rgba(6,25,55,.32),0 28px 46px rgba(6,25,55,.5);animation:mfspBreathe 3.2s ease-in-out .8s infinite!important}
+@keyframes mfspBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.mfsp-shadow{position:absolute;left:50%;top:calc(50% + 86px);width:110px;height:18px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(6,25,55,.4),transparent 70%);border-radius:50%;animation:mfspShadow 3.2s ease-in-out .8s infinite!important}
+@keyframes mfspShadow{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.9}50%{transform:translateX(-50%) scaleX(.82);opacity:.6}}
+.mfsp-floaties{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mfsp-petal{position:absolute;width:21px;height:21px;opacity:0;background:linear-gradient(140deg,#ffe0ee,#ff8fbc 62%,#ef5b96);border-radius:90% 4px 90% 4px;box-shadow:inset 0 0 5px rgba(255,255,255,.9),0 3px 8px rgba(120,20,70,.35);animation:mfspPetal var(--pd,7s) ease-in-out var(--pdl,0s) infinite!important}
+@keyframes mfspPetal{0%{transform:translate(0,-6vh) rotate(0);opacity:0}14%{opacity:.95}50%{transform:translate(26px,26vh) rotate(190deg)}86%{opacity:.9}100%{transform:translate(-14px,52vh) rotate(360deg);opacity:0}}
+.mfsp-plane{position:absolute;width:39px;color:#fff;opacity:0;filter:drop-shadow(0 5px 9px rgba(6,25,55,.5));animation:mfspPlane var(--fd,9s) ease-in-out var(--fdl,0s) infinite!important}
+@keyframes mfspPlane{0%{transform:translate(0,0) rotate(-8deg);opacity:0}16%{opacity:.96}50%{transform:translate(38px,-34px) rotate(9deg)}84%{opacity:.96}100%{transform:translate(74px,-8px) rotate(-5deg);opacity:0}}
+.mfsp-spark{position:absolute;color:#fff;animation:mfspTwinkle 1.9s ease-in-out infinite!important;pointer-events:none;filter:drop-shadow(0 0 7px rgba(255,255,255,.95))}
+@keyframes mfspTwinkle{0%,100%{transform:scale(.55) rotate(0);opacity:.45}50%{transform:scale(1.15) rotate(22deg);opacity:1}}
+.mfsp-brand{margin:26px 0 0;text-align:center;animation:mfspRise .7s ease .35s both!important}
+@keyframes mfspRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.mfsp-brand h1{color:#fff!important;margin:0;font-size:clamp(40px,11vw,54px);font-weight:800;letter-spacing:.5px;color:#fff;line-height:1.05;text-shadow:0 3px 0 rgba(6,25,55,.25),0 10px 26px rgba(6,25,55,.45)}
+.mfsp-brand h1 .fly{color:var(--mfspacc)}
+.mfsp-brand h1 .ltr{display:inline-block;opacity:0;animation:mfspLetter .55s cubic-bezier(.2,1.4,.4,1) both!important;animation-delay:calc(.45s + var(--i) * .07s)!important}
+@keyframes mfspLetter{from{opacity:0;transform:translateY(22px) scale(.8)}to{opacity:1;transform:none}}
+.mfsp-tag{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:999px;opacity:0;animation:mfspRise .7s ease 1.25s both!important;background:rgba(7,22,48,.42);color:#fff;font-size:clamp(15px,4.4vw,18px);font-weight:700;letter-spacing:.06em;box-shadow:inset 0 1px 2px rgba(255,255,255,.35)}
+.mfsp-load{width:150px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);margin:26px auto 0;overflow:hidden}
+.mfsp-load i{display:block;height:100%;width:0;border-radius:99px;background:#fff;animation:mfspLoad 2.6s linear forwards!important}
+@keyframes mfspLoad{to{width:100%}}
+.mfsp-skip{margin-top:14px;color:#fff;font-size:13px;font-weight:700;opacity:.92;text-shadow:0 1px 6px rgba(6,25,55,.6)}
+@media (max-height:640px){.mfsp-wrap{width:min(74vw,300px)}.mfsp-logo{width:130px;height:130px}.mfsp-brand{margin-top:14px}.mfsp-load{margin-top:16px}}
+@media (prefers-reduced-motion:reduce){
+.mfsp,.mfsp-orbit,.mfsp-chip,.mfsp-chip-in,.mfsp-logo,.mfsp-logo img,.mfsp-spark,.mfsp-shadow,.mfsp-halo,.mfsp-rays,.mfsp-comet,.mfsp-brand,.mfsp-brand h1 .ltr,.mfsp-tag{animation:none!important;opacity:1!important}
+.mfsp-petal,.mfsp-plane,.mfsp-burst{display:none}.mfsp-load i{animation:none!important;width:100%}.mfsp{transition:none}}
+</style>
 </head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;font-family:sans-serif">
@@ -1739,6 +1808,53 @@ button.b-p *,button.b-g *{color:inherit!important}
 <li>Live lesson ও AI tutor</li></ul>
 <p>শুরু করতে JavaScript চালু করুন, অথবা <a href="https://manabifly.com/kanji.html">kanji page</a> দেখুন।</p>
 </main></noscript>
+
+<script>
+/* Launch splash ng-v204: once per session, tap to skip, never blocks if JS fails */
+(function(){try{
+if(location.search.indexOf('nosplash')>-1)return;
+try{if(sessionStorage.getItem('mf_splash'))return;sessionStorage.setItem('mf_splash','1')}catch(e){}
+var reduced=false;try{reduced=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+var plane='<svg class="mfsp-plane" style="STYLE" viewBox="0 0 24 24"><path d="M22 2 L11 13 M22 2 L15 22 L11 13 L2 9 Z" fill="rgba(255,255,255,.98)" stroke="rgba(6,25,55,.4)" stroke-width="1" stroke-linejoin="round"/></svg>';
+var spark='<svg class="mfsp-spark" style="STYLE" viewBox="0 0 24 24"><path d="M12 0 L15 9 L24 12 L15 15 L12 24 L9 15 L0 12 L9 9 Z" fill="currentColor"/></svg>';
+function chip(a,n,sz,cls,d,k){return '<div class="mfsp-slot" style="--a:'+a+'deg;--n:'+n+'"><div class="mfsp-chip '+sz+'"><span class="mfsp-chip-in '+cls+'" style="--d:'+d+'s">'+k+'</span></div></div>'}
+var el=document.createElement('div');el.className='mfsp';el.id='mfSplash';el.setAttribute('role','button');el.setAttribute('aria-label','ManabiFly');
+el.innerHTML='<div class="mfsp-floaties" aria-hidden="true">'
++'<span class="mfsp-petal" style="left:9%;top:6%;--pd:7.5s;--pdl:.2s"></span>'
++'<span class="mfsp-petal" style="left:84%;top:2%;width:17px;height:17px;--pd:8.5s;--pdl:1.4s"></span>'
++'<span class="mfsp-petal" style="left:16%;top:-2%;width:16px;height:16px;--pd:9s;--pdl:2.6s"></span>'
++'<span class="mfsp-petal" style="left:90%;top:14%;--pd:7s;--pdl:3.4s"></span>'
++'<span class="mfsp-petal" style="left:4%;top:22%;width:15px;height:15px;--pd:8s;--pdl:4.6s"></span>'
++'<span class="mfsp-petal" style="left:72%;top:-3%;width:18px;height:18px;--pd:9.5s;--pdl:5.4s"></span>'
++plane.replace('STYLE','left:6%;top:30%;--fd:9s;--fdl:.6s')
++plane.replace('STYLE','right:14%;top:16%;width:31px;--fd:11s;--fdl:3.2s')
++'</div><div class="mfsp-wrap"><div class="mfsp-rays"></div><div class="mfsp-halo"></div><div class="mfsp-burst"></div><div class="mfsp-burst b2"></div>'
++'<div class="mfsp-ring o"></div><div class="mfsp-ring i"></div>'
++'<svg class="mfsp-comet" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mfspComet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd34d" stop-opacity="0"/><stop offset="1" stop-color="#ffd34d"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="none" stroke="url(#mfspComet)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="72 224"/><circle cx="97" cy="50" r="3.4" fill="#ffe9a8"/></svg>'
++'<div class="mfsp-shadow"></div>'
++'<div class="mfsp-orbit" style="--dur:30s">'
++chip(0,0,'big','c-teal',.15,'日')+chip(60,60,'big','c-amber',.25,'夢')+chip(120,120,'big','c-coral',.35,'飛')
++chip(180,180,'big','c-blue',.45,'空')+chip(240,240,'big','c-pink',.55,'心')+chip(300,300,'big','c-green',.65,'力')
++'</div><div class="mfsp-orbit rev" style="--dur:20s;inset:17%">'
++chip(30,30,'small','c-navy',.3,'語')+chip(120,120,'small','c-coral',.4,'あ')+chip(210,210,'small','c-purple',.5,'学')+chip(300,300,'small','c-blue',.6,'ア')
++'</div><div class="mfsp-ellipse"></div>'
++'<div class="mfsp-logo"><img src="logo-3d-512.webp" alt="ManabiFly" width="156" height="156" fetchpriority="high" onerror="this.onerror=null;this.src=\'icon-512.png\'"></div>'
++spark.replace('STYLE','left:-1%;top:3%;width:20px')
++spark.replace('STYLE','right:0;top:9%;width:15px;animation-delay:.5s')
++spark.replace('STYLE','left:2%;bottom:3%;width:24px;animation-delay:.9s')
++spark.replace('STYLE','right:2%;bottom:6%;width:18px;animation-delay:1.3s')
++'</div><div class="mfsp-brand"><h1 aria-label="ManabiFly">'
++'Manabi'.split('').map(function(c,i){return '<span class="ltr" style="--i:'+i+'">'+c+'</span>'}).join('')
++'Fly'.split('').map(function(c,i){return '<span class="ltr fly" style="--i:'+(6+i)+'">'+c+'</span>'}).join('')
++'</h1><span class="mfsp-tag">学んで、世界へ羽ばたこう</span><div class="mfsp-load" aria-hidden="true"><i></i></div></div>'
++'<div class="mfsp-skip">Tap to skip ›</div>';
+document.body.appendChild(el);
+var done=false;
+function hide(){if(done)return;done=true;el.classList.add('gone');setTimeout(function(){el.remove()},600)}
+el.addEventListener('click',hide);
+setTimeout(hide,reduced?900:2600);
+}catch(e){}})();
+</script>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -1748,7 +1864,7 @@ let API=(()=>{try{const v=localStorage.getItem('ng_api');return v&&/^(https:\/\/
 const LN={ja:'日本語',bn:'বাংলা',en:'English',hi:'हिन्दी',ur:'اردو',ne:'नेपाली',si:'සිංහල',zh:'简体中文',zt:'繁體中文',ko:'한국어',mn:'Монгол',vi:'Tiếng Việt',id:'Bahasa Indonesia',fil:'Filipino',th:'ไทย',ms:'Bahasa Melayu',my:'မြန်မာ',km:'ខ្មែរ',lo:'ລາວ',uz:'Oʻzbek',kk:'Қазақ',fr:'Français',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',ru:'Русский',ar:'العربية',fa:'فارسی',tr:'Türkçe',sw:'Kiswahili',ta:'தமிழ்',te:'తెలుగు'};
 const RTL=['ar','ur','fa'];
 const BRAND='ManabiFly',BRAND_JA='学んで、世界へ羽ばたこう';const brand=()=>(CFG.app_name&&!['Nihongo Global','Manabi'].includes(CFG.app_name))?CFG.app_name:BRAND;
-const LOGO='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="mLbg" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#1B2A66"/><stop offset=".55" stop-color="#121C44"/><stop offset="1" stop-color="#080D24"/></linearGradient><radialGradient id="mLg1" cx=".85" cy=".18" r=".6"><stop offset="0" stop-color="#22A274" stop-opacity=".55"/><stop offset="1" stop-color="#22A274" stop-opacity="0"/></radialGradient><linearGradient id="mLkf" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F1F5FF"/><stop offset="1" stop-color="#C9F3E6"/></linearGradient><linearGradient id="mLgo" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E3A43A" stop-opacity="0"/><stop offset=".45" stop-color="#E3A43A"/><stop offset="1" stop-color="#FFD98A"/></linearGradient><linearGradient id="mLsheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="mLsun" cx=".34" cy=".3" r=".78"><stop offset="0" stop-color="#E6FFF5"/><stop offset=".45" stop-color="#7FE3BC"/><stop offset="1" stop-color="#22A274"/></radialGradient><filter id="mLsh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2"/><feOffset dy="1.5"/><feColorMatrix values="0 0 0 0 0.01 0 0 0 0 0.03 0 0 0 0 0.12 0 0 0 .55 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="mLbl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter><clipPath id="mLsq"><rect width="64" height="64" rx="14"/></clipPath><path id="mLk" transform="translate(9.6 44.6) scale(0.0295 -0.0295)" d="M426 348V288H51V155H426V60C426 46 420 42 400 42C380 42 301 42 245 45C267 7 294 -55 303 -96C385 -96 452 -94 505 -74C559 -53 575 -16 575 55V155H952V288H608C676 335 739 393 788 448L697 518L666 511H236V386H538C523 373 506 360 489 348ZM374 813C395 779 417 736 431 700H299L338 718C322 756 283 808 249 846L125 791C146 764 169 730 186 700H59V443H195V573H801V443H944V700H823C848 732 873 767 898 803L739 848C722 803 693 747 663 700H525L580 721C567 761 534 819 503 861Z"/></defs><g clip-path="url(#mLsq)"><rect width="64" height="64" fill="url(#mLbg)"/><rect width="64" height="64" fill="url(#mLg1)"/><path d="M0 0h64v20C44 26 22 18 0 25Z" fill="url(#mLsheen)"/><path d="M4 58.5C26 58 41 50 47 22" fill="none" stroke="url(#mLgo)" stroke-width="2.2" stroke-dasharray="0.1 0" stroke-linecap="round"/></g><rect x=".6" y=".6" width="62.8" height="62.8" rx="13.4" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/><g filter="url(#mLsh)"><use href="#mLk" fill="url(#mLkf)"/></g><circle cx="50" cy="15" r="7.5" fill="#22A274" opacity=".55" filter="url(#mLbl)"/><g filter="url(#mLsh)"><path d="M58 7L41.5 14.2L47.6 16.6Z" fill="url(#mLsun)"/><path d="M58 7L47.6 16.6L49.6 23.2Z" fill="#22A274"/><path d="M47.6 16.6L49.6 23.2L50.4 18.6Z" fill="#167A57"/></g></svg>';
+const LOGO='<img src="logo-3d-192.webp" alt="" width="100%" height="100%" style="display:block;width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.src=\'icon-192.png\'">';
 /* ============ state ============ */
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const deviceId=()=>{let d=ls.get('ng_device','');if(!d){d=(crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));ls.set('ng_device',d)}return d};
