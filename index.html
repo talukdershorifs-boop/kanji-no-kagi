@@ -2,6 +2,7 @@
 <html lang="ja" data-theme="fuji">
 <head>
 <meta charset="utf-8">
+<script>try{var _mf=JSON.parse(localStorage.getItem('ng_mftheme')||'"pastel"');document.documentElement.dataset.mftheme=['pastel','candy','sakura','premium'].includes(_mf)?_mf:'pastel'}catch(e){document.documentElement.dataset.mftheme='pastel'}</script>
 <script>var LOC=function(){try{return({bn:'bn-BD',ja:'ja-JP',en:'en-GB',id:'id-ID',zh:'zh-CN',zt:'zh-TW',ko:'ko-KR',vi:'vi-VN'})[LANG]||LANG}catch(e){return undefined}};/* ManabiFly moved: old GitHub Pages address -> manabifly.com (only on github.io) */
 (function(){if(!/\.github\.io$/.test(location.hostname))return;
 var p=location.pathname.replace(/^\/kanji-no-kagi\/?/,'/');
@@ -1598,6 +1599,71 @@ html.dark #view .privbox{background:#222d52!important;color:#c9d4f2!important}
 @media print{#view .card,#view .mf2-card,#view .g2-card,#view .cert{background:#fff!important;box-shadow:none!important}}
 
 </style>
+
+<style id="mf-themes">
+/* ===== 4 selectable colour themes + raised-button 3D (2026-12-25, Shorifs) =====
+   CSS variables only, no new images/fonts. Default: 1 Pastel. Logo untouched. */
+:root{--mf-ac:#2f6bff;--mf-pill:#f2f5fd;--mf-pilledge:#c9d6f2;--mf-pillink:#24365e;--mf-goal:linear-gradient(135deg,#ffe9c9,#ffd9e8 58%,#e6dcff);--mf-goaledge:#eaa27a;--mf-goalink:#17233b;--mf-goalsub:#7a5b45;--mf-btn:linear-gradient(180deg,#4d84ff,#1e4fc4);--mf-btnedge:#123a8a;--mf-start:linear-gradient(180deg,#2b2f3a,#14161d);--mf-startedge:#05070c;--mf-startink:#fff;--mf-center:linear-gradient(180deg,#ffc93d,#ff9f1a);--mf-centeredge:#cf7603;--mf-navon:#e8f0ff;--mf-edge:#c9d6f2;
+--c1b:linear-gradient(160deg,#e8f0ff,#d7e6ff);--c1e:#86aef5;--c1i:#1e4fc4;--c2b:linear-gradient(160deg,#fff0e0,#ffe2c7);--c2e:#f0a05a;--c2i:#c2510a;--c3b:linear-gradient(160deg,#ffeaf3,#ffd9e9);--c3e:#ef83ac;--c3i:#b8145c;--c4b:linear-gradient(160deg,#e2f8ec,#cdeedd);--c4e:#63c795;--c4i:#0a7350;--c5b:linear-gradient(160deg,#f0eaff,#e0d4ff);--c5e:#a985f5;--c5i:#5e35b8;--c6b:linear-gradient(160deg,#fff6d6,#ffedb0);--c6e:#eec23e;--c6i:#8a5a00}
+html[data-mftheme=candy]{--bg:#e6f0ff;--sf:#fff;--sf2:#fff0f6;--ink:#16233f;--ink2:#3d4a6b;--mut:#5d6b8c;--line:#f3e3ec;--soft:#ffe0ee;--grS:#fff0f6;--mf-ac:#d81b60;--mf-pill:#fff0f6;--mf-pilledge:#f2c4da;--mf-pillink:#7a2a4d;--mf-goal:linear-gradient(135deg,#ffe29a,#ffb3d9 58%,#a8c6ff);--mf-goaledge:#e56b9a;--mf-goalink:#33102e;--mf-goalsub:#6e3a56;--mf-btn:linear-gradient(180deg,#f75c96,#d81b60);--mf-btnedge:#9c0b4f;--mf-start:linear-gradient(180deg,#7c4dff,#5e35b8);--mf-startedge:#3d1a8a;--mf-center:radial-gradient(circle at 32% 26%,#ffc2da,#f75c96 46%,#d81b60);--mf-centeredge:#9c0b4f;--mf-navon:#ffe0ee;--mf-edge:#f2c4da;
+--c1b:linear-gradient(160deg,#cfe4ff,#9fc6ff);--c1e:#3d78f2;--c1i:#0b3fa8;--c2b:linear-gradient(160deg,#ffd9ae,#ffb26b);--c2e:#e56b00;--c2i:#843600;--c3b:linear-gradient(160deg,#ffc7dd,#ff97c0);--c3e:#e5488c;--c3i:#96084c;--c4b:linear-gradient(160deg,#b8f0d2,#76e0aa);--c4e:#0da35f;--c4i:#045c3a;--c5b:linear-gradient(160deg,#ddccff,#b894ff);--c5e:#7c4dff;--c5i:#42129c;--c6b:linear-gradient(160deg,#ffe98a,#ffd83d);--c6e:#d99a00;--c6i:#664600}
+html[data-mftheme=sakura]{--bg:#fdf3ec;--sf:#fffdf9;--sf2:#fdf0f3;--ink:#3d2c33;--ink2:#5c4652;--mut:#7d6472;--line:#f6e8e2;--soft:#ffe9f0;--grS:#fdf0f3;--mf-ac:#b44a6d;--mf-pill:#fdf0f3;--mf-pilledge:#f0d0da;--mf-pillink:#7a4457;--mf-goal:linear-gradient(135deg,#fff6e8,#ffe4ec 55%,#e2f4e8);--mf-goaledge:#eeb4a0;--mf-goalink:#402a33;--mf-goalsub:#8a6a72;--mf-btn:linear-gradient(180deg,#cf6f8f,#b44a6d);--mf-btnedge:#7a2a44;--mf-start:linear-gradient(180deg,#b44a6d,#93314f);--mf-startedge:#6e2139;--mf-center:radial-gradient(circle at 32% 26%,#ffe4ec,#f7b8cc 46%,#ee93b0);--mf-centeredge:#d97b98;--mf-navon:#ffe9f0;--mf-edge:#f0d0da;
+--c1b:linear-gradient(160deg,#eaf4fb,#d7ebf7);--c1e:#9fc9e4;--c1i:#2f618c;--c2b:linear-gradient(160deg,#fff3e2,#ffe6c7);--c2e:#eebd8a;--c2i:#96561c;--c3b:linear-gradient(160deg,#ffeef4,#ffdde8);--c3e:#f0a3bc;--c3i:#a13a5e;--c4b:linear-gradient(160deg,#e9f7ee,#d3efdd);--c4e:#94d4ae;--c4i:#2a7a55;--c5b:linear-gradient(160deg,#f3eefc,#e5dbfa);--c5e:#bda6e6;--c5i:#64479e;--c6b:linear-gradient(160deg,#fdf6dd,#fbeabd);--c6e:#e8cc72;--c6i:#856812}
+html[data-mftheme=premium]{--bg:#e8ecf1;--sf:#fbfcfe;--sf2:#eef2f8;--ink:#10233a;--ink2:#33465e;--mut:#5d6f85;--line:#e3e9f2;--soft:#e2eaf4;--grS:#eef2f8;--mf-ac:#0a5c58;--mf-pill:#eef2f8;--mf-pilledge:#b9c8dc;--mf-pillink:#16345c;--mf-goal:linear-gradient(135deg,#16345c,#0f6e6a);--mf-goaledge:#071a30;--mf-goalink:#fff;--mf-goalsub:#d7e6ee;--mf-btn:linear-gradient(180deg,#1a9a92,#0a5c58);--mf-btnedge:#063b38;--mf-start:linear-gradient(180deg,#f0c44c,#dfa51f);--mf-startedge:#a87408;--mf-startink:#3d2a00;--mf-center:radial-gradient(circle at 32% 26%,#ffe9a8,#e8b93e 46%,#c98f10);--mf-centeredge:#8f6428;--mf-navon:#e2eaf4;--mf-edge:#b9c8dc;
+--c1b:linear-gradient(160deg,#1b3f6b,#102c4e);--c1e:#071a30;--c1i:#fff;--c2b:linear-gradient(160deg,#12807a,#0a5c58);--c2e:#063b38;--c2i:#fff;--c3b:linear-gradient(160deg,#f0c44c,#dfa51f);--c3e:#a87408;--c3i:#3d2a00;--c4b:linear-gradient(160deg,#33679c,#224e7a);--c4e:#12314f;--c4i:#fff;--c5b:linear-gradient(160deg,#177a5c,#0e5c44);--c5e:#083627;--c5i:#fff;--c6b:linear-gradient(160deg,#9c6a28,#75501c);--c6e:#543a12;--c6i:#fff}
+/* raised-button edge + press (all themes, incl. default pastel) */
+.catblk,.tile,.jblk,.lrow,.todaycard,.cathead2,.jlhub,.land .feat div{transition:transform .11s ease,box-shadow .11s ease}
+.catblk[data-cat=basics],.tiles .tile:nth-child(6n+1),.jgrid2 .jblk:nth-child(6n+1),.land .feat div:nth-child(6n+1){background:var(--c1b)!important;color:var(--c1i)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 16px rgba(255,255,255,.35),0 7px 0 var(--c1e),0 18px 26px rgba(35,60,140,.16)!important}
+.catblk[data-cat=exam],.tiles .tile:nth-child(6n+2),.jgrid2 .jblk:nth-child(6n+2),.land .feat div:nth-child(6n+2){background:var(--c2b)!important;color:var(--c2i)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 16px rgba(255,255,255,.35),0 7px 0 var(--c2e),0 18px 26px rgba(35,60,140,.16)!important}
+.catblk[data-cat=speak],.tiles .tile:nth-child(6n+3),.jgrid2 .jblk:nth-child(6n+3),.land .feat div:nth-child(6n+3){background:var(--c3b)!important;color:var(--c3i)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 16px rgba(255,255,255,.35),0 7px 0 var(--c3e),0 18px 26px rgba(35,60,140,.16)!important}
+.catblk[data-cat=work],.tiles .tile:nth-child(6n+4),.jgrid2 .jblk:nth-child(6n+4),.land .feat div:nth-child(6n+4){background:var(--c4b)!important;color:var(--c4i)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 16px rgba(255,255,255,.35),0 7px 0 var(--c4e),0 18px 26px rgba(35,60,140,.16)!important}
+.catblk[data-cat=life],.tiles .tile:nth-child(6n+5),.jgrid2 .jblk:nth-child(6n+5),.land .feat div:nth-child(6n+5){background:var(--c5b)!important;color:var(--c5i)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 16px rgba(255,255,255,.35),0 7px 0 var(--c5e),0 18px 26px rgba(35,60,140,.16)!important}
+.catblk[data-cat=daily],.tiles .tile:nth-child(6n+6),.jgrid2 .jblk:nth-child(6n+6),.land .feat div:nth-child(6n+6){background:var(--c6b)!important;color:var(--c6i)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 10px 16px rgba(255,255,255,.35),0 7px 0 var(--c6e),0 18px 26px rgba(35,60,140,.16)!important}
+.catblk:active,.tile:active,.jblk:active,.land .feat div:active{animation:none!important;transform:translateY(6px)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 1px 0 rgba(0,0,0,.18),0 8px 14px rgba(35,60,140,.14)!important}
+.todaycard{background:var(--mf-goal)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 12px 20px rgba(255,255,255,.30),0 7px 0 var(--mf-goaledge),0 20px 30px rgba(35,60,140,.18)!important}
+.hero5 b{color:var(--mf-goalink)!important}.hero5 small,.tc-stats{color:var(--mf-goalsub)!important}.hero5 em{color:var(--mf-ac)!important}
+.hero5 .h5i{background:var(--mf-start)!important;color:var(--mf-startink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 0 var(--mf-startedge),0 12px 20px rgba(20,22,29,.28)!important}
+.lrow{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 0 var(--mf-edge),0 12px 20px rgba(35,60,140,.10)!important}
+.lrow:active{animation:none!important;transform:translateY(4px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 0 var(--mf-edge),0 6px 12px rgba(35,60,140,.10)!important}
+html:not(.dark) .lrows .lrow:nth-child(6n+1){background:color-mix(in srgb,var(--c1e) 16%,#fff)!important}
+html:not(.dark) .lrows .lrow:nth-child(6n+2){background:color-mix(in srgb,var(--c2e) 16%,#fff)!important}
+html:not(.dark) .lrows .lrow:nth-child(6n+3){background:color-mix(in srgb,var(--c3e) 16%,#fff)!important}
+html:not(.dark) .lrows .lrow:nth-child(6n+4){background:color-mix(in srgb,var(--c4e) 16%,#fff)!important}
+html:not(.dark) .lrows .lrow:nth-child(6n+5){background:color-mix(in srgb,var(--c5e) 16%,#fff)!important}
+html:not(.dark) .lrows .lrow:nth-child(6n+6){background:color-mix(in srgb,var(--c6e) 16%,#fff)!important}
+.card,.plan,.sheet,.pop{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 5px 0 var(--mf-edge),0 16px 28px rgba(35,60,140,.10)!important}
+.b-d,.land .fc2 #f-go{background:var(--mf-btn)!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.18),0 6px 0 var(--mf-btnedge),0 16px 26px rgba(35,60,140,.30)!important;transition:transform .11s ease,box-shadow .11s ease}
+.b-p,.b-g{background:var(--mf-start)!important;color:var(--mf-startink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 0 var(--mf-startedge),0 16px 26px rgba(20,22,29,.28)!important;transition:transform .11s ease,box-shadow .11s ease}
+.b-d:active,.b-p:active,.b-g:active,.land .fc2 #f-go:active{transform:translateY(5px)!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.5),0 1px 0 rgba(0,0,0,.25),0 8px 14px rgba(35,60,140,.22)!important}
+header.top .langbtn,.top .langbtn,.land .langbtn{background:var(--mf-pill)!important;color:var(--mf-pillink)!important;box-shadow:inset 0 1px 0 #fff,0 4px 0 var(--mf-pilledge),0 8px 14px rgba(35,60,140,.14)!important}
+nav.tab{box-shadow:0 7px 0 var(--mf-edge),0 22px 38px rgba(35,60,140,.20),inset 0 1px 0 #fff!important}
+nav.tab a.on{color:var(--mf-ac)!important;background:var(--mf-navon)!important}
+nav.tab a[href="#classes"] i{background:var(--mf-center)!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -5px 9px rgba(0,0,0,.22),0 6px 0 var(--mf-centeredge),0 16px 26px rgba(35,60,140,.32)!important}
+nav.tab a[href="#classes"].on{color:var(--mf-ac)!important}
+a{color:var(--mf-ac)}.homehead small{color:var(--mf-ac)!important}.hsec a{color:var(--mf-ac)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--mf-ac)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--mf-ac) 18%,transparent)!important}
+html:not(.dark) .land{background:var(--bg)!important;color:var(--ink)!important}
+html:not(.dark) .land h1{color:var(--ink)!important}html:not(.dark) .land p{color:var(--mut)!important}
+html:not(.dark) .land .fc2{background:var(--mf-goal)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 7px 0 var(--mf-goaledge),0 22px 38px rgba(35,60,140,.20)!important}
+html[data-mftheme=premium]:not(.dark) .land .fc2 h1,html[data-mftheme=premium]:not(.dark) .land .fc2 h2,html[data-mftheme=premium]:not(.dark) .land .fc2 label{color:#fff!important}
+html[data-mftheme=premium]:not(.dark) .land .fc2 p,html[data-mftheme=premium]:not(.dark) .land .fc2 .mut,html[data-mftheme=premium]:not(.dark) .land .fc2 small{color:#d7e6ee!important}
+html[data-mftheme=premium]:not(.dark) .land .fc2 .lnk{color:#f0c44c!important}
+/* theme picker (Settings + drawer) */
+.mfth-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.mfth-btn{position:relative;text-align:start;border-radius:22px;padding:13px 14px 12px;background:var(--sf2);color:var(--ink);border:0;font:inherit;cursor:pointer;box-shadow:inset 0 2px 0 #fff,0 6px 0 var(--mf-edge),0 14px 20px rgba(35,60,140,.12);transition:transform .11s ease,box-shadow .11s ease}
+.mfth-btn:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff,0 1px 0 var(--mf-edge),0 7px 12px rgba(35,60,140,.10)}
+.mfth-btn.on{transform:translateY(5px);outline:3px solid var(--mf-ac);outline-offset:-3px;box-shadow:inset 0 2px 0 #fff,0 1px 0 var(--mf-edge),0 7px 12px rgba(35,60,140,.10)}
+.mfth-dots{display:flex;gap:5px;margin-bottom:9px}.mfth-dots i{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 4px rgba(0,0,0,.18),0 3px 5px rgba(35,60,140,.18)}
+.mfth-name{display:block;font-size:16.5px;font-weight:900;line-height:1.3}.mfth-desc{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--mut);line-height:1.4}
+.mfth-check{position:absolute;top:-9px;inset-inline-end:-7px;width:24px;height:24px;border-radius:50%;background:var(--mf-ac);color:#fff;display:none;place-items:center;font-size:13px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.mfth-btn.on .mfth-check{display:grid}
+.mfth-dots-row{display:flex;gap:10px;padding:8px 14px 4px}
+.mfth-dot{width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -4px 6px rgba(0,0,0,.20),0 4px 0 rgba(0,0,0,.18),0 8px 14px rgba(35,60,140,.20);transition:transform .11s ease,box-shadow .11s ease}
+.mfth-dot:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(255,255,255,.65),0 1px 0 rgba(0,0,0,.18)}
+.mfth-dot.on{outline:3px solid var(--mf-ac);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.catblk,.tile,.jblk,.lrow,.mfth-btn,.mfth-dot,.b-d,.b-p,.b-g{transition:none!important}.catblk:active,.tile:active,.jblk:active,.lrow:active{transform:none!important}}
+@media print{.catblk,.todaycard,.lrow,.card{box-shadow:none!important}}
+</style>
 </head>
 <body>
 <noscript><main style="max-width:760px;margin:40px auto;padding:20px;font-family:sans-serif">
@@ -1917,6 +1983,14 @@ const root=document.getElementById('root');let view;
 function applyLang(){document.documentElement.lang=LANG==='zt'?'zh-TW':LANG;document.documentElement.dir=RTL.includes(LANG)?'rtl':'ltr'}
 if(ls.get('ng_dark',false))document.documentElement.classList.add('dark');
 const applyTheme=()=>{document.documentElement.dataset.theme=ls.get('ng_theme',null)||CFG.theme||'fuji'};applyTheme();
+/* 4 selectable colour themes (2026-12-25): pastel default, candy, sakura, premium */
+const MFTHEMES=[['pastel','Pastel',()=>A('নরম রঙ','Soft colours','やわらかい色'),['#86aef5','#f0a05a','#ef83ac','#63c795']],['candy','Candy',()=>A('উজ্জ্বল রঙ','Bright colours','あざやかな色'),['#3d78f2','#e56b00','#e5488c','#0da35f']],['sakura','Sakura',()=>A('মিষ্টি হালকা','Sweet and light','やさしい色'),['#9fc9e4','#eebd8a','#f0a3bc','#94d4ae']],['premium','Premium',()=>A('গাঢ় রঙ','Deep colours','深い色'),['#16345c','#0a5c58','#e8b93e','#33679c']]];
+const mfTheme=()=>{const v=ls.get('ng_mftheme','pastel');return MFTHEMES.some(x=>x[0]===v)?v:'pastel'};
+function setMfTheme(k){if(!MFTHEMES.some(x=>x[0]===k))k='pastel';ls.set('ng_mftheme',k);document.documentElement.dataset.mftheme=k;document.querySelectorAll('[data-mfth]').forEach(b=>{const on=b.dataset.mfth===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+document.documentElement.dataset.mftheme=mfTheme();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mfth]');if(b)setMfTheme(b.dataset.mfth)});
+const mfThemeBtns=()=>`<div class="mfth-grid">${MFTHEMES.map(([k,n,d,dots],i)=>`<button type="button" class="mfth-btn ${mfTheme()===k?'on':''}" data-mfth="${k}" aria-pressed="${mfTheme()===k}"><span class="mfth-check">✓</span><span class="mfth-dots">${dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="mfth-name">${i+1} · ${n}</span><span class="mfth-desc">${esc(d())}</span></button>`).join('')}</div>`;
+const mfThemeDots=()=>`<div class="mfth-dots-row" role="group" aria-label="${esc(A('রঙের থিম','Colour theme','テーマ'))}">${MFTHEMES.map(([k,n,,dots])=>`<button type="button" class="mfth-dot ${mfTheme()===k?'on':''}" data-mfth="${k}" aria-pressed="${mfTheme()===k}" title="${n}" aria-label="${n}" style="background:linear-gradient(135deg,${dots[0]} 0 50%,${dots[2]} 50% 100%)"></button>`).join('')}</div>`;
 /* ============ simple UI: left drawer + 5-tab bar ============ */
 function drawerHTML(plan){
  const it=(h,i,label,ja)=>`<a href="${h}"><span class="di">${i}</span><span class="grow">${esc(label)}</span>${ja?`<span class="dj">${esc(ja)}</span>`:''}</a>`;
@@ -1948,6 +2022,7 @@ function drawerHTML(plan){
  ${it('#rank','📈',t('rank'),'ランキング')}
  ${isAdmin()?it('#admin','🛠️',t('admin'),'管理'):''}
  ${gr(t('settings'))}
+ ${mfThemeDots()}
  ${it('#settings','⚙️',t('settings'),'設定')}
  ${gr(A('সাহায্য','Help','ヘルプ'))}
  ${it('#support','🛟',t('support'),'サポート')}
@@ -4589,7 +4664,7 @@ async function vSettings(){const fs=ls.get('ng_fs',100),fu=ls.get('ng_furi',1);
  view.innerHTML=`<h1>⚙️ ${esc(t('settings'))}</h1><p class="mut" style="margin-top:-6px">${esc(A('থিম, ভয়েস, দেখার ধরন, নোটিফিকেশন — সব সেটিংস এক জায়গায়, সবার জন্য।','Theme, voice, display and notifications — all settings in one place, for everyone.','テーマ・音声・表示・通知 — すべての設定をここに。'))}</p>
  <div class="card"><h2>🎨 ${esc(A('দেখার ধরন','Display','表示'))}</h2>
   <div class="row sb" style="margin-top:10px"><b>🌙 ${esc(t('dark'))}</b><button id="dk">${ls.get('ng_dark',false)?'ON':'OFF'}</button></div>
-  <h3 style="margin:18px 0 8px">🎨 ${esc(A('রঙের থিম','Colour theme','テーマ'))}</h3><div class="row">${[['fuji','富士×桜','#1C2E5E','#E07A9A'],['ai','藍 Navy','#0F2A4A','#E8553B'],['sakura','桜 Sakura','#1E1B4B','#F472B6'],['matcha','抹茶 Matcha','#0E3B29','#D9A21B'],['sora','空 Sky','#0B3A5B','#F97316']].map(([k,n,c1,c2])=>`<button class="sm ${(ls.get('ng_theme',null)||CFG.theme||'fuji')===k?'b-d':''}" data-th="${k}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,${c1} 50%,${c2} 50%);vertical-align:-2px"></span> ${n}</button>`).join('')}</div>
+  <h3 style="margin:18px 0 8px">🎨 ${esc(A('রঙের থিম','Colour theme','テーマ'))}</h3>${mfThemeBtns()}
   <h3 style="margin:18px 0 8px">🔠 ${esc(A('অক্ষরের আকার','Text size','文字サイズ'))}</h3><div class="seg">${[[90,'A-'],[100,'A'],[115,'A+'],[130,'A++']].map(x=>`<button data-fs="${x[0]}" class="${fs===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
   <h3 style="margin:18px 0 8px">ふりがな ${esc(A('ফুরিগানা','Furigana'))}</h3><div class="seg"><button data-fu="1" class="${fu?'on':''}">${esc(A('দেখান','Show','表示'))} 漢字[かんじ]</button><button data-fu="0" class="${fu?'':'on'}">${esc(A('লুকান','Hide','非表示'))}</button></div></div>
  <div id="pf-voice">${voiceCard()}</div>

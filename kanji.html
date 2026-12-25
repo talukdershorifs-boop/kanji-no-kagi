@@ -4,6 +4,7 @@
 <script>try{var _t=JSON.parse(localStorage.getItem('ng_token')||'null'),_m=JSON.parse(localStorage.getItem('ng_me')||'null');if(!_t||!_m)location.replace('./');else if(_m.access==='expired')location.replace('./#plans');}catch(e){location.replace('./')}</script>
 
 <meta charset="utf-8">
+<script>try{var _mf=JSON.parse(localStorage.getItem('ng_mftheme')||'"pastel"');document.documentElement.dataset.mftheme=['pastel','candy','sakura','premium'].includes(_mf)?_mf:'pastel'}catch(e){document.documentElement.dataset.mftheme='pastel'}</script>
 <script>/* ManabiFly moved: old GitHub Pages address -> manabifly.com (only on github.io) */
 (function(){if(!/\.github\.io$/.test(location.hostname))return;
 var p=location.pathname.replace(/^\/kanji-no-kagi\/?/,'/');
@@ -422,6 +423,17 @@ canvas.bd.good{border-color:#2ec98f!important}canvas.bd.bad{border-color:#ff5a6e
 @media(max-width:600px){.stats{width:100%;justify-content:space-between}.panel{padding:17px}main{padding-top:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
+</style>
+
+<style id="mf-themes">
+/* selectable colour theme follows main site choice (2026-12-25) */
+html[data-mftheme=candy]{--bg:#e6f0ff;--card:#fff;--ink:#16233f;--mute:#5d6b8c;--line:#f3e3ec;--teal:#d81b60;--amber:#ff9d0a}
+html[data-mftheme=sakura]{--bg:#fdf3ec;--card:#fffdf9;--ink:#3d2c33;--mute:#7d6472;--line:#f6e8e2;--teal:#b44a6d;--amber:#e58aa5}
+html[data-mftheme=premium]{--bg:#e8ecf1;--card:#fbfcfe;--ink:#10233a;--mute:#5d6f85;--line:#e3e9f2;--teal:#0a5c58;--amber:#d99a16}
+.panel{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 6px 0 var(--line),0 16px 28px rgba(35,60,140,.10)!important;transition:transform .11s ease,box-shadow .11s ease}
+nav a{transition:transform .11s ease}
+nav a:active{transform:translateY(3px)}
+@media(prefers-reduced-motion:reduce){.panel,nav a{transition:none!important}nav a:active{transform:none}}
 </style>
 </head>
 <body>
