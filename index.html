@@ -1885,6 +1885,16 @@ html:not(.dark) .land.mfsl .fc2 p,html:not(.dark) .land.mfsl .fc2 .mut,html:not(
 96%{transform:translate(74px,322px) rotate(-342deg) scale(.92);opacity:1}}
 @media (max-height:700px){.mfsl-name{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.mfsl-flyer{display:none}}
+
+/* ng-v212: name clear of orbit, no install pill on login, flyer chip upright */
+.mfsl-hero{width:min(58vw,226px)}
+.mfsl-name{margin-top:36px}
+.land.mfsl .box{margin-top:14px}
+body:has(.land.mfsl) #mf-install{display:none!important}
+.mfsl-flychip{animation:mfslChipUp 9s linear infinite!important}
+@keyframes mfslChipUp{from{transform:rotate(-18deg)}to{transform:rotate(342deg)}}
+@media (max-height:700px){.mfsl-hero{width:min(50vw,196px)}.mfsl-name{margin-top:28px}}
+@media (prefers-reduced-motion:reduce){.mfsl-flychip{animation:none!important}}
 </style>
 </head>
 <body>
