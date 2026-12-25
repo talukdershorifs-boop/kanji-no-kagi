@@ -5130,7 +5130,7 @@ new MutationObserver(function(ms){
 })();
 </script>
 
-<!-- ===== mf-life ng-v217: home plane, bounce, goal sparkle, speaker wave, confetti, loading logo ===== -->
+<!-- ===== mf-life ng-v218: home plane, bounce, goal sparkle, speaker wave, confetti (no loading logo) ===== -->
 <style id="mf-life-css">
 .homehead{position:relative;overflow:visible}
 .mf-plane{position:absolute;top:-6px;left:0;width:26px;height:26px;pointer-events:none;z-index:5;opacity:0;animation:mfFly 11s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(18,28,68,.28))}
@@ -5146,12 +5146,7 @@ button.mf-saying::before,button.mf-saying::after{content:"";position:absolute;in
 button.mf-saying::after{animation-delay:.55s}
 @keyframes mfWave{0%{transform:scale(.72);opacity:.9}100%{transform:scale(1.55);opacity:0}}
 .mf-confetti{position:fixed;pointer-events:none;z-index:9998;width:8px;height:8px;border-radius:2px}
-.mf-load{position:fixed;inset:0;z-index:9997;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .18s ease;background:color-mix(in srgb,var(--bg,#eef2fb) 55%,transparent)}
-.mf-load.on{opacity:1}
-.mf-load .mf-load-badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.88);box-shadow:0 14px 34px rgba(18,28,68,.22),inset 0 2px 0 #fff}
-.mf-load img{width:46px;height:46px;border-radius:13px;animation:mfSpin 1s cubic-bezier(.4,.1,.4,.9) infinite}
-@keyframes mfSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.88)}100%{transform:rotate(360deg) scale(1)}}
-@media (prefers-reduced-motion:reduce){.mf-plane,.mf-spark{display:none!important}.catblk.mf-bounce,button.mf-saying::before,button.mf-saying::after,.mf-load img{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.mf-plane,.mf-spark{display:none!important}.catblk.mf-bounce,button.mf-saying::before,button.mf-saying::after{animation:none!important}}
 </style>
 <script id="mf-life-js">
 (function(){
@@ -5196,17 +5191,7 @@ document.addEventListener("pointerdown",function(e){
   if(b&&!RM){b.classList.remove("mf-bounce");void b.offsetWidth;b.classList.add("mf-bounce");
     setTimeout(function(){b.classList.remove("mf-bounce")},500);}
 },true);
-var loadEl=null,loadT=null;
-function showLoad(){
-  if(RM)return;
-  if(!loadEl){loadEl=document.createElement("div");loadEl.className="mf-load";loadEl.setAttribute("aria-hidden","true");
-    loadEl.innerHTML='<div class="mf-load-badge"><img src="logo-3d-192.webp" alt=""></div>';
-    document.body.appendChild(loadEl);}
-  loadEl.classList.add("on");
-  clearTimeout(loadT);loadT=setTimeout(function(){loadEl.classList.remove("on")},620);
-}
 window.addEventListener("hashchange",function(){
-  try{if(localStorage.getItem("ng_token"))showLoad();}catch(e){}
   setTimeout(homeLife,350);setTimeout(homeLife,1000);
 });
 var mo=new MutationObserver(function(muts){
