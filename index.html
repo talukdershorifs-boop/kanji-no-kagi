@@ -1856,6 +1856,12 @@ html[data-mftheme=premium]{--mfsp1:#070d24;--mfsp2:#131f4d;--mfsp3:#1d2c63;--mfs
 .mfsl-name:after{content:"";display:block;width:132px;height:5px;margin:9px auto 0;border-radius:99px;background:linear-gradient(90deg,transparent,#ffd34d 30%,#fff3c4 50%,#ffd34d 70%,transparent);box-shadow:0 3px 8px rgba(6,25,55,.35)}
 .land.mfsl .box{margin-top:18px}
 @media (max-height:700px){.mfsl-hero{width:min(54vw,208px)}.mfsl-name{font-size:34px;margin-top:-12px}}
+
+/* ng-v209: win over theme rules — blue gradient page, clean white card */
+html:not(.dark) .land.mfsl,html.dark .land.mfsl{background:radial-gradient(120% 55% at 50% 30%,var(--mfspglow) 0%,transparent 55%),linear-gradient(180deg,var(--mfsp1) 0%,var(--mfsp2) 52%,var(--mfsp3) 100%)!important;color:#fff!important}
+html:not(.dark) .land.mfsl .fc2,html.dark .land.mfsl .fc2{background:#fff!important;color:#16233f!important}
+html:not(.dark) .land.mfsl .fc2 h2,html:not(.dark) .land.mfsl .fc2 label,html.dark .land.mfsl .fc2 h2,html.dark .land.mfsl .fc2 label{color:#16233f!important}
+.mfsl-name{margin-top:-6px}
 </style>
 </head>
 <body>
