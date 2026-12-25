@@ -1845,6 +1845,17 @@ html[data-mftheme=premium]{--mfsp1:#070d24;--mfsp2:#131f4d;--mfsp3:#1d2c63;--mfs
 .mfsl-hero .c-green{background:linear-gradient(160deg,#c2f2d4,#7fe0a8)}
 .mfsl-hero .c-navy{background:linear-gradient(160deg,#d7e6ff,#a8c6f5)}
 .mfsl-hero .c-purple{background:linear-gradient(160deg,#e6dcff,#c4aef7)}
+
+/* ng-v208: rich 3D ManabiFly lettering, kanji orbit around logo+name */
+.mfsl-hero{width:min(62vw,244px)}
+.mfsl-hero .mfsp-chip.big .mfsp-chip-in{width:42px;height:42px;font-size:22px;border-radius:14px}
+.mfsl-hero .mfsp-chip.small .mfsp-chip-in{width:34px;height:34px;font-size:18px;border-radius:11px}
+.mfsl-hero .mfsp-logo{width:108px;height:108px}
+.mfsl-name{position:relative;z-index:4;margin-top:-16px;font-size:clamp(36px,10.5vw,44px);font-weight:900;letter-spacing:.01em;color:#fff!important;text-shadow:0 1px 0 #d7e6ff,0 2px 0 #b9d2f7,0 3px 0 #8fb4ec,0 4px 0 #5f8fd8,0 5px 0 #3a6cb8,0 6px 0 #24508f,0 8px 14px rgba(6,25,55,.45),0 16px 32px rgba(6,25,55,.4)}
+.mfsl-name .fly{background:linear-gradient(180deg,#fff3c4 0%,#ffd34d 45%,#f0a81c 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 2px 0 #b87408) drop-shadow(0 4px 0 #8a5606) drop-shadow(0 7px 12px rgba(6,25,55,.45))}
+.mfsl-name:after{content:"";display:block;width:132px;height:5px;margin:9px auto 0;border-radius:99px;background:linear-gradient(90deg,transparent,#ffd34d 30%,#fff3c4 50%,#ffd34d 70%,transparent);box-shadow:0 3px 8px rgba(6,25,55,.35)}
+.land.mfsl .box{margin-top:18px}
+@media (max-height:700px){.mfsl-hero{width:min(54vw,208px)}.mfsl-name{font-size:34px;margin-top:-12px}}
 </style>
 </head>
 <body>
