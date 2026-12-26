@@ -529,6 +529,7 @@ img,svg,video{max-width:100%}
 <link rel="alternate" hreflang="en" href="https://manabifly.com/">
 <link rel="alternate" hreflang="x-default" href="https://manabifly.com/">
 <link rel="preconnect" href="https://api.manabifly.com" crossorigin>
+<link rel="preload" as="image" href="logo-3d-192.webp" fetchpriority="high">
 <link rel="dns-prefetch" href="https://api.manabifly.com">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"ManabiFly","url":"https://manabifly.com/","logo":"https://manabifly.com/icon-192.png","email":"support@manabifly.com"},{"@type":"WebSite","name":"ManabiFly","url":"https://manabifly.com/","inLanguage":["ja","bn","en"]},{"@type":"Course","name":"Japanese for SSW, TITP and Caregiving","description":"JLPT N5-N1, JFT-Basic, caregiving Japanese, kanji and live classes in 33 languages.","provider":{"@type":"Organization","name":"ManabiFly","sameAs":"https://manabifly.com/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ManabiFly কী?","acceptedAnswer":{"@type":"Answer","text":"ManabiFly হলো জাপানি ভাষা শেখার প্ল্যাটফর্ম — JLPT, JFT-Basic,介護 (caregiving), kanji ও live class, নিজের ভাষায়।"}},{"@type":"Question","name":"কার জন্য ManabiFly?","acceptedAnswer":{"@type":"Answer","text":"SSW ও TITP trainee, caregiving worker এবং জাপানে কাজ করতে চান এমন সবার জন্য।"}}]}]}</script>
 <style id="mf-glass">
@@ -2003,7 +2004,7 @@ document.body.appendChild(el);
 var done=false;
 function hide(){if(done)return;done=true;el.classList.add('gone');setTimeout(function(){el.remove()},600)}
 el.addEventListener('click',hide);
-setTimeout(hide,reduced?900:2600);
+setTimeout(hide,reduced?500:1800);
 }catch(e){}})();
 </script>
 <div id="root"></div>
@@ -2036,7 +2037,7 @@ const tj=k=>((I18.s[k]||{}).ja)||k;
 const D=(k,v)=>`<span class="jl">${esc(LANG==='ja'?tj(k):tj(k))}</span>${LANG==='ja'?`<span class="tl">${esc(((I18.s[k]||{}).en)||'')}</span>`:`<span class="tl">${esc(t(k,v))}</span>`}`;
 const DD=(ja,k)=>`<span class="jl">${esc(ja)}</span><span class="tl">${esc(LANG==='ja'?((I18.s[k]||{}).en||''):t(k))}</span>`;
 /* admin-only wording (internal tool): Bengali when chosen, otherwise English */
-let ORGTR={};fetch('data/orgtr.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{ORGTR=d||{};if(LANG!=='bn'&&LANG!=='en'&&/^#org/.test(location.hash))render()}).catch(()=>{});
+let ORGTR={};if(LANG!=='bn'&&LANG!=='en')setTimeout(()=>fetch('data/orgtr.json').then(r=>r.ok?r.json():{}).then(d=>{ORGTR=d||{};if(/^#org/.test(location.hash))render()}).catch(()=>{}),2500);
 let TRF={},TRM=null;
 const A=(bn,en,ja)=>LANG==='bn'?bn:LANG==='ja'?(ja||(ORGTR.ja&&ORGTR.ja[en])||(TRF.ja&&!TRF.ja.then&&TRF.ja[en])||en):LANG==='en'?en:((ORGTR[LANG]&&ORGTR[LANG][en])||(typeof TRM!=='undefined'&&TRM&&TRM[LANG]&&TRM[LANG][en])||(typeof TRF!=='undefined'&&TRF[LANG]&&typeof TRF[LANG]==='object'&&!TRF[LANG].then&&TRF[LANG][en])||en);
 const G=()=>LANG==='bn'?0:LANG==='id'?2:1; /* content gloss: 0 Bengali, 1 English, 2 Indonesian */
@@ -2111,7 +2112,7 @@ function kaigoLock(){view.innerHTML=topBanners()+`<div class="card" style="text-
 /* download lock: nothing downloadable/printable without admin permission */
 document.addEventListener('click',e=>{if(canDL())return;const a=e.target.closest&&e.target.closest('a[download],a[href$=".pdf"]');if(a){e.preventDefault();e.stopPropagation();toast('🔒 '+A('ডাউনলোড শুধু অ্যাডমিনের অনুমতিতে','Download only with admin permission'))}},true);
 const _print=window.print.bind(window);window.print=()=>{if(canDL())_print();else toast('🔒 '+A('প্রিন্ট/PDF শুধু অ্যাডমিনের অনুমতিতে','Print/PDF only with admin permission'))};
-new MutationObserver(()=>{if(canDL())return;document.querySelectorAll('button,a').forEach(el=>{const x=el.textContent||'';if(/⬇|🖨️|CSV|Download|ডাউনলোড/.test(x)&&!/plans|সাবস্ক্রাইব|Subscribe/.test(x))el.style.display='none'})}).observe(document.documentElement,{childList:true,subtree:true});
+let _dlT=null;new MutationObserver(()=>{if(canDL())return;clearTimeout(_dlT);_dlT=setTimeout(()=>document.querySelectorAll('button,a').forEach(el=>{const x=el.textContent||'';if(/⬇|🖨️|CSV|Download|ডাউনলোড/.test(x)&&!/plans|সাবস্ক্রাইব|Subscribe/.test(x))el.style.display='none'}),300)}).observe(document.documentElement,{childList:true,subtree:true});
 /* Company-management suite (2026-12-14) is dev/admin-only until launched: backend flag
    COMPANY_MGMT_DEV_ONLY drives CFG.company_mgmt_dev_only via /api/config. Default ON when
    the flag is unknown/stale, so gated UI never flashes for company users. */
@@ -2203,19 +2204,19 @@ function voicePrefetch(){try{
   if(!x||x.length>60||seen.has(x))return;seen.add(x);
   const r=el.getBoundingClientRect();if(r.top>innerHeight*1.6)return;
   texts.push(x)});
- let i=0;const next=()=>{if(i>=Math.min(texts.length,28))return;const x=texts[i++];
+ let i=0;const next=()=>{if(i>=Math.min(texts.length,10))return;const x=texts[i++];
   let url=null;try{url=(typeof voxURL==='function')?voxURL(x):null}catch(e){}
   if(!url){const v=(typeof vvSel==='function'&&vvSel()[1]==='neural')?vvSel()[0]:'nanami';
    url=API+'/tts?voice='+v+'&t='+encodeURIComponent(x)+'&r='+(ls.get('ng_slow',false)?0.85:1)}
   if(VPF.has(url))return next();VPF.add(url);
   fetch(url).then(r=>r.arrayBuffer()).catch(()=>{}).finally(()=>setTimeout(next,120))};
- next();next();next();
+ setTimeout(()=>{next();next()},1200);
 }catch(e){}}
 let _vswT=null;
 new MutationObserver(()=>{clearTimeout(_vswT);_vswT=setTimeout(()=>{voiceSweep();voicePrefetch()},350)})
  .observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('hashchange',()=>setTimeout(voiceSweep,900));
-setInterval(voiceSweep,2500);
+/* perf ng-v219: voice sweep on mutation/hashchange only, no 2.5s poll */
 
 function voiceCard(){pickVoice();const sel=vvSel()[0],tot=(AUDS.audio||new Set()).size||1;return `<div class="card"><h2>🎙️ ${esc(A('জাপানি কণ্ঠ বাছুন','Choose a Japanese voice'))}</h2><p class="mut">${esc(A('আসল জাপানি উচ্চারণ, সব দেশের মানুষের বোঝার মতো স্পষ্ট। চাপ দিলে নমুনা শুনবেন।','Real Japanese pronunciation, clear for everyone. Tap to hear a sample.'))}</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">${VVS.map(v=>{const n=(AUDS[v[1]]||new Set()).size,pct=v[1]==='neural'?100:Math.min(100,Math.round(n*100/Math.max(tot,17000)));return `<button data-vv="${v[0]}" class="${sel===v[0]?'b-p':''}" style="flex-direction:column;align-items:flex-start;text-align:start;padding:12px;min-height:84px;display:flex;gap:2px"><span style="font-size:22px">${v[3]} <b style="font-size:16px">${v[2]}</b></span><span style="font-size:12.5px;opacity:.85">${esc(v[4])}</span><span style="font-size:11.5px;opacity:.75">${pct>=99?'✅ '+esc(A('তৈরি','Ready')):'⏳ '+pct+'%'}</span></button>`}).join('')}</div>
  <label class="row" style="gap:8px;margin-top:12px"><input type="checkbox" id="vslow" style="width:auto" ${ls.get('ng_slow',false)?'checked':''}> 🐢 ${esc(A('ধীরে বলুন (শেখার জন্য)','Speak slowly (for learning)'))}</label>
@@ -5007,9 +5008,9 @@ window.addEventListener('hashchange',()=>{document.querySelectorAll('.sheet').fo
 Promise.all([load('i18n').then(d=>{I18=d}).catch(()=>{}),fetch('data/server.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.api&&!ls.get('ng_api_raw',null)){try{if(!localStorage.getItem('ng_api')&&/^https:\/\/api\.manabifly\.com\/api$/.test(j.api))API=j.api}catch(e){}}}).catch(()=>{})]).finally(()=>{render();refreshCfg().then(()=>{if(!ME&&!/^#legal/.test(location.hash)&&!document.getElementById('f-email')?.value)vLanding()});if(TOKEN)refreshMe()});
 
 async function forceUpdate(){try{const r=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/ng-v(\d+)/);if(!m)return;const v=+m[1],cur=+(localStorage.getItem('ng_build')||0);if(cur&&v>cur){localStorage.setItem('ng_build',v);if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(x=>x.update()))}location.reload()}else localStorage.setItem('ng_build',v)}catch(e){}}
-forceUpdate();setInterval(forceUpdate,60e3);
+forceUpdate();setInterval(()=>{if(!document.hidden)forceUpdate()},300e3);
 function cleanHash(){if(location.hash==='#'||location.hash==='')history.replaceState(null,'',location.pathname+location.search)}cleanHash();addEventListener('hashchange',cleanHash);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl++)return;location.reload()})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>{if(!document.hidden)r.update()},300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl++)return;location.reload()})}
 
 /* ===== privacy guard: app-switcher blur + traceable watermark ===== */
 (function(){const H=document.documentElement;const on=()=>H.classList.add('bg'),off=()=>H.classList.remove('bg');document.addEventListener('visibilitychange',()=>document.hidden?on():off());addEventListener('pagehide',on);addEventListener('pageshow',off);addEventListener('focus',off);['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(!document.hidden)off()},{passive:true,capture:true}));
@@ -5077,16 +5078,16 @@ var x=document.createElement('span');x.textContent=' ✕';x.onclick=function(ev)
 b.appendChild(x);document.body.appendChild(b);});
 addEventListener('appinstalled',function(){var b=document.getElementById('mf-install');if(b)b.remove()});})();
 </script>
-<script src="plus2-a.js"></script>
-<script src="plus2-b.js"></script>
-<script src="drive-learn.js"></script>
-<script src="onomatopoeia.js?v=182"></script>
-<script src="grammar-n5-practice.js"></script>
-<script src="grammar-n4-data.js"></script>
-<script src="grammar-n3-data.js"></script>
-<script src="grammar-n2-data.js"></script>
-<script src="grammar-n1-data.js"></script>
-<script src="grammar2.js?v=182"></script>
+<script defer src="plus2-a.js"></script>
+<script defer src="plus2-b.js"></script>
+<script defer src="drive-learn.js"></script>
+<script defer src="onomatopoeia.js?v=182"></script>
+<script defer src="grammar-n5-practice.js"></script>
+<script defer src="grammar-n4-data.js"></script>
+<script defer src="grammar-n3-data.js"></script>
+<script defer src="grammar-n2-data.js"></script>
+<script defer src="grammar-n1-data.js"></script>
+<script defer src="grammar2.js?v=182"></script>
 <script>
 /* 3D clay icons everywhere (2026-12-23): swap emoji in icon slots for
    original 3D clay WebP icons. Lesson text/content untouched. */
@@ -5122,7 +5123,7 @@ function swap(root){
 }
 var queued=false;
 function run(){queued=false;swap(document.body)}
-function queue(){if(!queued){queued=true;requestAnimationFrame(run)}}
+function queue(){if(!queued){queued=true;setTimeout(()=>requestAnimationFrame(run),120)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue);else queue();
 new MutationObserver(function(ms){
   for(var i=0;i<ms.length;i++){var an=ms[i].addedNodes;for(var j=0;j<an.length;j++){if(!(an[j].nodeType===1&&an[j].classList&&an[j].classList.contains('ic3d'))){queue();break}}}
@@ -5146,6 +5147,7 @@ button.mf-saying::before,button.mf-saying::after{content:"";position:absolute;in
 button.mf-saying::after{animation-delay:.55s}
 @keyframes mfWave{0%{transform:scale(.72);opacity:.9}100%{transform:scale(1.55);opacity:0}}
 .mf-confetti{position:fixed;pointer-events:none;z-index:9998;width:8px;height:8px;border-radius:2px}
+@media(max-width:640px){.catblk .cbimg,.cathead2 .lic img.ic3d{filter:drop-shadow(0 6px 6px rgba(35,50,100,.20))}}
 @media (prefers-reduced-motion:reduce){.mf-plane,.mf-spark{display:none!important}.catblk.mf-bounce,button.mf-saying::before,button.mf-saying::after{animation:none!important}}
 </style>
 <script id="mf-life-js">
