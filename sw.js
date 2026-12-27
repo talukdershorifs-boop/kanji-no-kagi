@@ -1,4 +1,4 @@
-const CACHE = 'ng-v224';
+const CACHE = 'ng-v225';
 /* perf ng-v219: slim precache (was ~2MB incl. kanji.html+512 icons every version bump).
    Stale-while-revalidate: repeat visits render instantly from cache, fresh copy
    downloads in background; forceUpdate() in index still reloads on new version. */
@@ -9,6 +9,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   if (u.pathname.endsWith('/sw.js')) return;
+  if (/^\/(admin|administrator|wp-admin|phpmyadmin|panel|manage|superadmin|company|teacher|dashboard)(\/|$)/.test(u.pathname)) return; /* ng-v225: never cache guessable admin/system paths */
   const put = res => { if (res && res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(e.request, c)).catch(()=>{}); } return res; };
   e.respondWith(caches.match(e.request).then(cached => {
     const network = fetch(e.request).then(put).catch(() => cached || caches.match('./index.html'));

@@ -11,6 +11,8 @@ Allow: /llms.txt
 Disallow: /server/
 Disallow: /deploy/
 Disallow: /tools/
+Disallow: /admin
+Disallow: /admin/
 Disallow: /admin.html
 
 # AI crawlers / assistants (same rules as above)
@@ -29,6 +31,8 @@ Allow: /llms.txt
 Disallow: /server/
 Disallow: /deploy/
 Disallow: /tools/
+Disallow: /admin
+Disallow: /admin/
 Disallow: /admin.html
 
 Sitemap: https://manabifly.com/sitemap.xml

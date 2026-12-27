@@ -23,15 +23,22 @@ var n=5;var t=setInterval(function(){n--;var e=document.getElementById('mf-count
 <base href="/">
 <script>/* Clean URLs: /grammar instead of /#grammar (hash kept internally, address bar clean) */
 (function(){var R=/^[a-z][a-z0-9-]*$/;
-function clean(r){return(!r||r==='home')?'/':'/'+r}
+/* ng-v225 secure sublinks: guessable admin/system paths never open or reveal admin.
+   Admin lives only on its secret subdomain; in-app admin route stays hash-only and
+   role-gated, never rewritten to a guessable /admin address. */
+var DENY={admin:1,administrator:1,'admin-panel':1,'wp-admin':1,phpmyadmin:1,panel:1,manage:1,superadmin:1,root:1,config:1,backup:1,debug:1,staging:1,server:1,deploy:1,company:1,teacher:1,dashboard:1};
+var SENSITIVE={admin:1,'company-report':1}; /* org/teach stay clean URLs: login+role gated dashboards, not secret */
+try{var _p=location.pathname.replace(/^\//,'').replace(/\/$/,'').toLowerCase();
+if(DENY[_p]){location.replace('/');return}}catch(e){}
+function clean(r){if(!r||r==='home'||SENSITIVE[r])return '/';return '/'+r}
 function rewrite(){var r=location.hash.slice(1);if(!r||r.indexOf('reset=')===0)return;if(!R.test(r))return;try{history.replaceState(null,'',clean(r)+location.search)}catch(e){}}
-function fromPath(){var r=location.pathname.replace(/^\//,'').replace(/\/$/,'');if(r&&R.test(r)&&location.hash!=='#'+r){location.hash=r;return true}return false}
+function fromPath(){var r=location.pathname.replace(/^\//,'').replace(/\/$/,'');if(DENY[r]||SENSITIVE[r]){try{history.replaceState(null,'','/')}catch(e){}return false}if(r&&R.test(r)&&location.hash!=='#'+r){location.hash=r;return true}return false}
 addEventListener('hashchange',function(){setTimeout(rewrite,900)});
 addEventListener('popstate',function(){setTimeout(function(){dispatchEvent(new Event('hashchange'))},0)});
-document.addEventListener('click',function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;var r=(a.getAttribute('href')||'').slice(1);if(!r||!R.test(r))return;try{if(!localStorage.getItem('ng_token')||localStorage.getItem('ng_token')==='null')return}catch(x){return}e.preventDefault();try{history.pushState(null,'',clean(r))}catch(x){}dispatchEvent(new Event('hashchange'))});
+document.addEventListener('click',function(e){if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;var r=(a.getAttribute('href')||'').slice(1);if(!r||!R.test(r)||SENSITIVE[r]||DENY[r])return;try{if(!localStorage.getItem('ng_token')||localStorage.getItem('ng_token')==='null')return}catch(x){return}e.preventDefault();try{history.pushState(null,'',clean(r))}catch(x){}dispatchEvent(new Event('hashchange'))});
 if(location.pathname!=='/'&&!fromPath()){}
 else if(location.hash)setTimeout(rewrite,900);
-window.__mfClean=clean;window.__mfH=function(){return location.hash||(location.pathname!=='/'?'#'+location.pathname.replace(/^\//,'').replace(/\/$/,''):'')};})();
+window.__mfClean=clean;window.__mfH=function(){if(location.hash)return location.hash;var r=location.pathname.replace(/^\//,'').replace(/\/$/,'');return(r&&!DENY[r]&&!SENSITIVE[r])?'#'+r:''};})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ManabiFly — 学んで、世界へ羽ばたこう</title>
