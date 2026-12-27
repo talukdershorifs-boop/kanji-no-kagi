@@ -1,4 +1,4 @@
-const CACHE = 'ng-v223';
+const CACHE = 'ng-v224';
 /* perf ng-v219: slim precache (was ~2MB incl. kanji.html+512 icons every version bump).
    Stale-while-revalidate: repeat visits render instantly from cache, fresh copy
    downloads in background; forceUpdate() in index still reloads on new version. */
