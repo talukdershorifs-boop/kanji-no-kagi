@@ -5259,9 +5259,33 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    the owner are added as items/groups there and appear automatically (cards, one-by-one, quiz).
    👔 professions uses the same engine, placed in কাজের জাপানি, cross-linked. */
 const DI_TINT=['#ffd9e8','#d9f2e3','#d9e8ff','#fff0c9','#e6dcff','#ffe3cc','#d9f6f2','#fde2e2','#e2f0d9','#fff3d6','#dbeafe'];
-const diTitle=g=>LANG==='bn'?g.bn:LANG==='ja'?g.ja:g.en;
-const diMean=it=>LANG==='bn'?it[4]:it[5];
-const diItemHTML=(it,i)=>`<div class="diitem" style="--die:${DI_TINT[i%DI_TINT.length]}"><span class="pic" aria-hidden="true">${it[0]}</span><div class="jp">${esc(it[1])}</div><div class="kana">${esc(it[2])}</div>${LANG==='bn'?`<div class="pron">${esc(it[3])}</div>`:''}<div class="mean">${esc(diMean(it))}</div>${it[6]?`<div class="mean" style="font-weight:600;margin-top:8px;background:var(--sf2,#eef2fb);border-radius:12px;padding:8px" data-say="${esc(it[6])}">📝 ${esc(it[6])}<br><small>${esc(LANG==='bn'?it[7]:it[8])}</small></div>`:''}<button type="button" class="say" data-say="${esc(it[2])}" aria-label="Listen">🔊</button></div>`;
+/* ng-v231 all-33-languages: bn/en/ja direct; the other 30 (and ja meanings) come from the
+   translation layer cache. diTr reads that cache directly so cards, one-by-one, quiz options
+   and quiz feedback all show the chosen language — quiz options carry translate=no, so they
+   must never rely on the DOM observer alone. */
+const diTr=s=>{if(!s||LANG==='bn'||LANG==='en')return s;try{if(typeof trLoad==='function')trLoad();return (typeof trLook==='function'&&trLook(s))||s}catch(e){return s}};
+const diTitle=g=>LANG==='bn'?g.bn:LANG==='ja'?g.ja:diTr(g.en);
+const diSubT=sb=>LANG==='bn'?sb.bn:LANG==='ja'?sb.ja:diTr(sb.en);
+const diMean=it=>LANG==='bn'?it[4]:LANG==='en'?it[5]:diTr(it[5]);
+async function diPrefetch(groups,titlesOnly){
+  if(LANG==='bn'||LANG==='en')return;
+  try{
+    if(typeof trLoad==='function')trLoad();
+    const want=new Set();
+    (Array.isArray(groups)?groups:[groups]).forEach(g=>{want.add(g.en);(g.subs||[]).forEach(sb=>want.add(sb.en));if(!titlesOnly)g.items.forEach(it=>{want.add(it[5]);if(it[8])want.add(it[8])})});
+    ['Daily items','Life in Japan','Work Japanese','Job names','In Work Japanese — pictures, pronunciation, quiz','See all','One by one','Quiz','Search…','Prev','Next','Done','words','sections'].forEach(s=>want.add(s));
+    let items=[...want].filter(s=>s&&!(typeof trLook==='function'&&trLook(s)));
+    for(let round=0;round<8&&items.length;round++){
+      const j=await api('/tr',{method:'POST',body:{lang:LANG,items:items.slice(0,120)}});
+      const tr=(j&&j.tr)||{};let n=0;
+      for(const k in tr){if(tr[k]&&tr[k]!==k){TRX.cache[k]=tr[k];n++}}
+      if(n)ls.set('ng_tr_'+LANG,TRX.cache);
+      items=items.filter(s=>!(typeof trLook==='function'&&trLook(s)));
+      if(!n)break;
+    }
+  }catch(e){}
+}
+const diItemHTML=(it,i)=>`<div class="diitem" style="--die:${DI_TINT[i%DI_TINT.length]}"><span class="pic" aria-hidden="true">${it[0]}</span><div class="jp">${esc(it[1])}</div><div class="kana">${esc(it[2])}</div>${LANG==='bn'?`<div class="pron">${esc(it[3])}</div>`:''}<div class="mean">${esc(diMean(it))}</div>${it[6]?`<div class="mean" style="font-weight:600;margin-top:8px;background:var(--sf2,#eef2fb);border-radius:12px;padding:8px" data-say="${esc(it[6])}">📝 ${esc(it[6])}<br><small>${esc(LANG==='bn'?it[7]:diTr(it[8]))}</small></div>`:''}<button type="button" class="say" data-say="${esc(it[2])}" aria-label="${esc(t('listen'))}">🔊</button></div>`;
 async function diData(){return load('dailyitems')}
 function diGroupPage(g,backHref,backLbl){
   let mode='all',ix=0;
@@ -5278,7 +5302,7 @@ function diGroupPage(g,backHref,backLbl){
   const draw=()=>{
     view.querySelectorAll('.ditabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
     if(mode==='all'){
-      body.innerHTML=`<input id="diq" placeholder="🔍 ${esc(A('খুঁজুন…','Search…','さがす…'))}" style="margin-top:14px;font-size:16px"><div id="digrid">${g.subs?g.subs.map(sb=>`<div class="catsub" style="margin-top:18px"><h3>${esc(LANG==='bn'?sb.bn:LANG==='ja'?sb.ja:sb.en)}</h3><span class="ln"></span></div><div class="diitems">${g.items.slice(sb.from,sb.to).map((it,k)=>diItemHTML(it,sb.from+k)).join('')}</div>`).join(''):`<div class="diitems">${g.items.map(diItemHTML).join('')}</div>`}</div>`;
+      body.innerHTML=`<input id="diq" placeholder="🔍 ${esc(A('খুঁজুন…','Search…','さがす…'))}" style="margin-top:14px;font-size:16px"><div id="digrid">${g.subs?g.subs.map(sb=>`<div class="catsub" style="margin-top:18px"><h3>${esc(diSubT(sb))}</h3><span class="ln"></span></div><div class="diitems">${g.items.slice(sb.from,sb.to).map((it,k)=>diItemHTML(it,sb.from+k)).join('')}</div>`).join(''):`<div class="diitems">${g.items.map(diItemHTML).join('')}</div>`}</div>`;
       const q=document.getElementById('diq');
       q.oninput=()=>{const v=q.value.trim().toLowerCase();if(!v){draw();return}document.getElementById('digrid').innerHTML=`<div class="diitems">${g.items.filter(it=>it.join(' ').toLowerCase().includes(v)).map(diItemHTML).join('')||'<p class="mut">—</p>'}</div>`};
     }else if(mode==='one'){
@@ -5289,13 +5313,19 @@ function diGroupPage(g,backHref,backLbl){
       if(pv)pv.onclick=()=>{ix=Math.max(0,ix-1);draw()};
       nx.onclick=()=>{if(ix<g.items.length-1){ix++;draw();const b=body.querySelector('button.say');if(b)b.click()}else{mode='quiz';draw()}};
     }else{
-      body.innerHTML=`<div class="card" id="diquiz"></div>`;
-      quiz(document.getElementById('diquiz'),g.items.map(it=>[it[0]+' '+it[1],it[2],diMean(it)]),{n:Math.min(10,g.items.length),title:g.ic+' '+diTitle(g),onEnd:p=>{if(p>=60){S.diDone=S.diDone||{};if(!S.diDone[g.id]){S.diDone[g.id]=1;addXP(20);saveS();toast('🎉 +20 XP')}}}});
+      body.innerHTML=`<div class="card" id="diquiz"><p class="mut">${esc(t('loading'))}</p></div>`;
+      /* fetch this group's meanings into the translation cache first, so quiz
+         options/feedback are in the chosen language, never leftover English */
+      diPrefetch(g).then(()=>{const box=document.getElementById('diquiz');if(!box||mode!=='quiz')return;
+        quiz(box,g.items.map(it=>[it[0]+' '+it[1],it[2],diMean(it)]),{n:Math.min(10,g.items.length),title:g.ic+' '+diTitle(g),onEnd:p=>{if(p>=60){S.diDone=S.diDone||{};if(!S.diDone[g.id]){S.diDone[g.id]=1;addXP(20);saveS();toast('🎉 +20 XP')}}}})});
     }
     window.scrollTo(0,0);
   };
   view.querySelectorAll('.ditabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
   draw();
+  /* warm the translation cache in the background, then redraw once in the chosen
+     language (not while searching, not over a running quiz) */
+  diPrefetch(g).then(()=>{if(!body.isConnected||mode==='quiz')return;const q=document.getElementById('diq');if(q&&q.value.trim())return;const y=window.scrollY;draw();window.scrollTo(0,y)});
 }
 async function vDailyItems(sub){
   const D=await diData();const groups=D.groups.filter(g=>g.place!=='work');
@@ -5307,6 +5337,7 @@ async function vDailyItems(sub){
   <div class="digrid">${groups.map((g,i)=>`<a class="dicard" style="--die:${DI_TINT[i%DI_TINT.length]}" href="#dailyitems-${g.id}"><span class="pic">${g.ic}</span><b>${esc(diTitle(g))}</b><small>${LANG==='ja'?'':esc(g.ja)}</small><span class="cnt">${g.items.length} ${esc(A('টি শব্দ','words','語'))}${(S.diDone||{})[g.id]?' ✅':''}</span></a>`).join('')}</div>
   <a class="dicard" style="--die:#ffe3cc;margin-top:12px;display:flex;gap:14px;align-items:center" href="#professions"><span class="pic" style="font-size:40px">👔</span><span><b>${esc(A('পেশার নাম','Job names','職業の名前'))}</b><small>${esc(A('কাজের জাপানি-তে আছে — ছবি, উচ্চারণ, কুইজ','In Work Japanese — pictures, pronunciation, quiz','仕事の日本語にあります'))}</small></span><span class="lgo" style="margin-inline-start:auto">›</span></a>`;
   window.scrollTo(0,0);
+  diPrefetch(groups,true).then(()=>{if(/^#dailyitems$/.test(location.hash)&&!vDailyItems._warmed){vDailyItems._warmed=LANG;vDailyItems()}});
 }
 async function vProfessions(){
   const D=await diData();const g=D.groups.find(x=>x.id==='professions');
