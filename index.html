@@ -2437,6 +2437,8 @@ const ACADJ=()=>[
  {h:'#life',g:'g5',wm:'暮',ic:'🗾',ja:'日本生活ガイド',k:'life',d:t('life_d')},
  {h:'#manners',g:'g4',wm:'礼',ic:'🎎',ja:'マナーと文化',k:'manners',d:t('manners_d')},
  {h:'#soji',g:'g7',wm:'掃',ic:'🧹',ja:'そうじ・家事',k:'soji',d:t('soji_d')},
+ {h:'#dailyitems',g:'g5',wm:'家',ic:'🏠',ja:'毎日のもの',k:'dailyitems',lbl:A('দৈনন্দিন জিনিস','Daily items','毎日のもの'),d:A('বাথরুম, রান্নাঘর, ওষুধ, প্রাণী — ছবি, উচ্চারণ ও কুইজ','Bathroom, kitchen, medicine, animals — pictures, pronunciation & quiz','お風呂・台所・薬・動物 — 絵・読み方・クイズ')},
+ {h:'#professions',g:'g2',wm:'職',ic:'👔',ja:'職業の名前',k:'professions',lbl:A('পেশার নাম','Job names','職業の名前'),d:A('ছবি দিয়ে পেশার জাপানি নাম, উচ্চারণ ও কুইজ','Job names in Japanese with pictures, pronunciation & quiz','絵で覚える職業の名前・読み方・クイズ')},
  {h:'#tutor',g:'g6',wm:'AI',ic:'🤖',ja:'AIチューター',k:'tutor',lbl:A('AI শিক্ষক — প্রশ্ন করুন','AI teacher — ask questions','AI先生に質問'),d:A('ব্যাকরণ ও শব্দ নিয়ে প্রশ্নের উত্তর','Answers about grammar & words','文法・単語の質問に回答')},
  {h:'kanji.html',g:'g1',wm:'漢',ic:'✍️',ja:'漢字マスター',k:'kanji',d:t('kanji_d')},
  {h:'#course',g:'g2',wm:'課',ic:'🎓',ja:'コース',k:'course',lbl:A('কোর্স','Course','コース'),d:A('N5/N4 ধাপে ধাপে পাঠ','N5/N4 step-by-step lessons','N5/N4ステップレッスン')},
@@ -2492,9 +2494,9 @@ const CATS=()=>[
  {id:'speak',ic:'🗣️',ja:'聞く・話す',tl:A('শোনা ও বলা','Listening & speaking','聞く・話す'),d:A('শুনে বোঝা, মুখে বলা, লাইভ ক্লাস ও এআই অনুশীলন','Listen, speak, live class & AI practice','聴解・会話・ライブ・AI練習'),subs:[
    ['', ['#listen2','#speak','#classes','#aichat','#tutor']]]},
  {id:'work',ic:'🧑‍🏭',ja:'仕事の日本語',tl:A('কাজের জাপানি','Work Japanese','仕事の日本語'),d:A('১১টি পেশার শব্দ ও কথোপকথন, সাথে কাইগো (কেয়ারগিভার)','Words & dialogues for 11 jobs, plus caregiving','11職種の言葉・会話と介護'),subs:[
-   ['', ['#jobs','#library']]]},
+   ['', ['#jobs','#professions','#library']]]},
  {id:'life',ic:'🗾',ja:'日本の生活',tl:A('জাপানে জীবন','Life in Japan','日本の生活'),d:A('দৈনন্দিন জীবন, আচার-আচরণ, ঘরের কাজ ও টুলস','Daily life, manners, housework & handy tools','暮らし・マナー・家事・ツール'),subs:[
-   ['', ['#life','#manners','#soji','#tools']]]},
+   ['', ['#life','#dailyitems','#manners','#soji','#tools']]]},
  {id:'daily',ic:'📈',ja:'毎日と進捗',tl:A('প্রতিদিন ও অগ্রগতি','Daily & progress','毎日と進捗'),d:A('আজকের পাঠ, র‍্যাংকিং, রিপোর্ট ও পুরস্কার','Daily lesson, ranking, report & rewards','今日のレッスン・ランキング・レポート・ごほうび'),subs:[
    [A('প্রতিদিনের অনুশীলন','Daily practice','毎日の練習'),['#daily','#srs','#review']],
    [A('প্রতিযোগিতা','Competition','対決'),['#rank','#challenge']],
@@ -5001,12 +5003,12 @@ async function vProfile(){const s=S.st;
 const FREE=['settings','display','tools','search','meet','support','ticket','org','legal','rewards','profile','plans','classes','teach','admin','paid','home','learn','room'];
 let CFGT=Date.now();
 async function route(){if(!ME)return;if(!window.__vx){window.__vx=1;loadVox().then(recBadge)}setTimeout(recBadge,0);if(Date.now()-CFGT>20000){CFGT=Date.now();refreshCfg().then(()=>{if(/^#?(home)?$/.test(__mfH().replace('#','')||'')&&document.getElementById('view'))vHome()})}const h=(location.hash?location.hash.slice(1):(location.pathname.replace(/^\//,'').replace(/\/$/,'')||'home'));const [a,b,c]=h.split('-');
- const map={voices:'classes',soji:'learn',manners:'learn',support:'profile',ticket:'profile',gomi:'learn',life:'learn',legal:'profile',rewards:'profile',tutor:'learn',kana:'learn',srs:'learn',speak:'learn',dict:'learn',rank:'profile',plus:'learn',daily:'learn',today:'learn',listen2:'learn',mockana:'learn',cert2:'profile',challenge:'profile','company-report':'profile',room:'classes',book:'learn',ch:'learn',library:'learn',jlpt:'learn',jft:'learn',review:'learn',quiz:'learn',teach:'classes',admin:'profile',plans:'org',paid:'org',jobs:'learn',tools:'learn',search:'learn'};
+ const map={voices:'classes',soji:'learn',manners:'learn',support:'profile',ticket:'profile',gomi:'learn',life:'learn',legal:'profile',rewards:'profile',tutor:'learn',kana:'learn',srs:'learn',speak:'learn',dict:'learn',rank:'profile',plus:'learn',daily:'learn',today:'learn',listen2:'learn',mockana:'learn',cert2:'profile',challenge:'profile','company-report':'profile',room:'classes',book:'learn',ch:'learn',library:'learn',jlpt:'learn',jft:'learn',review:'learn',quiz:'learn',teach:'classes',admin:'profile',plans:'org',paid:'org',jobs:'learn',dailyitems:'learn',professions:'learn',tools:'learn',search:'learn'};
  document.querySelectorAll('nav.tab a').forEach(x=>x.classList.toggle('on',x.getAttribute('href')==='#'+(map[a]||a)));window.scrollTo(0,0);
  if(a==='lang')return vLang();
  if(CFG.maintenance&&!isStaff()){view.innerHTML=`<div class="card" style="text-align:center;padding:30px"><div style="font-size:54px">🛠️</div><h2>${esc(t('maint'))}</h2></div>`;return}
  if(!hasAccess()&&!FREE.includes(a))return locked();
- try{if(a==='meet'&&b){location.hash='#org';await vOrg();joinMeet(h.slice(5));return}if(a==='room')await vRoom(h.slice(5));else if(a==='kana')vKana();else if(a==='gomi')vGomi();else if(a==='org')await vOrg();else if(a==='manners'){LF.cat='mnr';await vLife(true)}else if(a==='soji'){LF.cat='soji';await vLife(true)}else if(a==='voices')await vVoices();else if(a==='support')await vSupport();else if(a==='ticket'&&b)await vTicket(h.slice(7));else if(a==='life'&&b)await vLifeCh(h.slice(5));else if(a==='jobs')await vJobs(h.slice(5));else if(a==='life')await vLife();else if(a==='tools')await vTools(b?h.slice(6):'');else if(a==='search')await vSearch();else if(a==='lifec'&&b){LF.cat=h.slice(6);await vLife(true)}else if(a==='legal')await vLegal();else if(a==='rewards')await vRewards();else if(a==='tutor')await vTutor();else if(a==='srs')await vSrs();else if(a==='speak')await vSpeak();else if(a==='dict')await vDict();else if(a==='rank')await vRank();else if(a==='plus')vPlus();else if(a==='daily'||a==='today')await vDaily();else if(a==='listen2')await vListen2();else if(a==='mockana')vMockAna();else if(a==='cert2')vCert2();else if(a==='challenge')vChallenge();else if(a==='company-report')await vCompanyReport();else if(a==='learn')vLearn(b);else if(a==='quiz')await vQuiz();else if(a==='library')await vLib();else if(a==='book')await vBook(b);else if(a==='ch')await vCh(b,+c);else if(a==='jlpt'&&b==='hub')vJlptHub();else if(a==='jlpt'&&b==='mock'){JL.tab='mock';await vJlpt()}else if(a==='jlpt')await vJlpt();else if(a==='jft')await vJft();else if(a==='review')await vReview();else if(a==='plans'||a==='paid'){if(a==='paid'){refreshMe();toast('🧾 '+A('কনবিনিতে পেমেন্ট বেছে নিলে, দোকানে টাকা দেওয়ার পর প্ল্যান নিজে থেকেই চালু হবে।','If you chose konbini, your plan turns on automatically after you pay at the store.'))}await vPlans()}else if(a==='classes')await vClasses();else if(a==='teach')await vTeach();else if(a==='admin'){await vAdmin();adminOrgs()}else if(a==='profile')await vProfile();else if(a==='display'||a==='settings')await vSettings();else if(['aichat','kanjiwrite','report','refer2'].includes(a)&&window.__p2route){window.__p2route()}else{vHome();homeMeet();homeExtras()}}
+ try{if(a==='meet'&&b){location.hash='#org';await vOrg();joinMeet(h.slice(5));return}if(a==='room')await vRoom(h.slice(5));else if(a==='kana')vKana();else if(a==='gomi')vGomi();else if(a==='org')await vOrg();else if(a==='manners'){LF.cat='mnr';await vLife(true)}else if(a==='soji'){LF.cat='soji';await vLife(true)}else if(a==='voices')await vVoices();else if(a==='support')await vSupport();else if(a==='ticket'&&b)await vTicket(h.slice(7));else if(a==='life'&&b)await vLifeCh(h.slice(5));else if(a==='dailyitems')await vDailyItems(b);else if(a==='professions')await vProfessions();else if(a==='jobs')await vJobs(h.slice(5));else if(a==='life')await vLife();else if(a==='tools')await vTools(b?h.slice(6):'');else if(a==='search')await vSearch();else if(a==='lifec'&&b){LF.cat=h.slice(6);await vLife(true)}else if(a==='legal')await vLegal();else if(a==='rewards')await vRewards();else if(a==='tutor')await vTutor();else if(a==='srs')await vSrs();else if(a==='speak')await vSpeak();else if(a==='dict')await vDict();else if(a==='rank')await vRank();else if(a==='plus')vPlus();else if(a==='daily'||a==='today')await vDaily();else if(a==='listen2')await vListen2();else if(a==='mockana')vMockAna();else if(a==='cert2')vCert2();else if(a==='challenge')vChallenge();else if(a==='company-report')await vCompanyReport();else if(a==='learn')vLearn(b);else if(a==='quiz')await vQuiz();else if(a==='library')await vLib();else if(a==='book')await vBook(b);else if(a==='ch')await vCh(b,+c);else if(a==='jlpt'&&b==='hub')vJlptHub();else if(a==='jlpt'&&b==='mock'){JL.tab='mock';await vJlpt()}else if(a==='jlpt')await vJlpt();else if(a==='jft')await vJft();else if(a==='review')await vReview();else if(a==='plans'||a==='paid'){if(a==='paid'){refreshMe();toast('🧾 '+A('কনবিনিতে পেমেন্ট বেছে নিলে, দোকানে টাকা দেওয়ার পর প্ল্যান নিজে থেকেই চালু হবে।','If you chose konbini, your plan turns on automatically after you pay at the store.'))}await vPlans()}else if(a==='classes')await vClasses();else if(a==='teach')await vTeach();else if(a==='admin'){await vAdmin();adminOrgs()}else if(a==='profile')await vProfile();else if(a==='display'||a==='settings')await vSettings();else if(['aichat','kanjiwrite','report','refer2'].includes(a)&&window.__p2route){window.__p2route()}else{vHome();homeMeet();homeExtras()}}
  catch(e){console.error(e);const h0=location.hash;if(route._rt!==h0){route._rt=h0;setTimeout(()=>{route._rt=null},6000);setTimeout(()=>{if(location.hash===h0)route()},600);return}if(location.hash!==h0)return;view.innerHTML=`<div class="card" style="text-align:center;margin-top:20px"><div style="font-size:40px">📶</div><p class="err">${esc(t('net_err'))}</p><button class="b-p" onclick="route._rt=null;route()">↻ ${esc(A('আবার চেষ্টা','Retry'))}</button></div>`}}
 async function refreshMe(){try{const j=await api('/me');ME=j.user;ls.set('ng_me',ME);if(document.getElementById('view')){shell();route()}}catch(e){}}
 async function refreshCfg(){try{const c=await api('/config');CFG=c;ls.set('ng_cfg',c);applyTheme()}catch(e){}}
@@ -5222,6 +5224,94 @@ var mo=new MutationObserver(function(muts){
 function start(){homeLife();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
+</script>
+
+<!-- ===== mf-dailyitems ng-v227: one category, sub-categories inside; data in data/dailyitems.json (expandable: add items/groups there, UI picks them up) ===== -->
+<style id="mf-di-css">
+.dihero{border-radius:24px;padding:20px;color:#5e35b8;background:linear-gradient(160deg,#f0eaff,#e0d4ff);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 7px 0 #c9b8f5,0 18px 26px rgba(35,60,140,.16);margin-top:12px}
+.dihero h1{margin:0;font-size:26px}.dihero p{margin:6px 0 0;opacity:.9}
+.digrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.dicard{display:block;text-decoration:none;color:inherit;border-radius:20px;padding:16px 14px;background:var(--sf);border:1px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 6px 0 var(--die,#d9e2f5),0 14px 22px rgba(35,60,140,.12);transition:transform .12s}
+.dicard:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 2px 0 var(--die,#d9e2f5)}
+.dicard .pic{font-size:44px;line-height:1.15;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.dicard b{display:block;font-size:16.5px;margin-top:6px;line-height:1.35}
+.dicard small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.dicard .cnt{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;color:#157A55;background:#E3F6EE;border-radius:99px;padding:3px 10px}
+.diitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.diitem{border-radius:20px;padding:16px 12px 12px;text-align:center;background:var(--sf);border:1px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 6px 0 var(--die,#d9e2f5),0 14px 22px rgba(35,60,140,.10)}
+.diitem .pic{font-size:52px;line-height:1.2;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.20))}
+.diitem .jp{font-size:21px;font-weight:900;line-height:1.4;margin-top:4px}
+.diitem .kana{color:var(--ac,#2f6bff);font-weight:800;font-size:14.5px}
+.diitem .pron{color:#b25000;font-weight:800;font-size:14px}
+.diitem .mean{font-weight:700;font-size:14.5px;margin-top:3px;line-height:1.45}
+.diitem button.say{margin-top:8px;font-size:18px;border-radius:99px;padding:6px 16px}
+.ditabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ditabs button{flex:1;min-width:96px;border-radius:99px;padding:11px 8px;font-weight:800}
+.ditabs button.on{background:var(--ac,#2f6bff);color:#fff}
+.dione{max-width:420px;margin:16px auto 0;text-align:center}
+.dione .diitem{padding:28px 16px 20px}.dione .pic{font-size:96px}.dione .jp{font-size:34px}
+.dinav{display:flex;gap:10px;margin-top:14px}.dinav button{flex:1;padding:13px;border-radius:14px;font-weight:800}
+@media(max-width:420px){.digrid,.diitems{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script id="mf-di-js">
+/* Daily Items: ONE category (🏠 দৈনন্দিন জিনিস) under জাপানে জীবন, sub-categories inside.
+   Expandable: all content lives in data/dailyitems.json — future pictures/data shared by
+   the owner are added as items/groups there and appear automatically (cards, one-by-one, quiz).
+   👔 professions uses the same engine, placed in কাজের জাপানি, cross-linked. */
+const DI_TINT=['#ffd9e8','#d9f2e3','#d9e8ff','#fff0c9','#e6dcff','#ffe3cc','#d9f6f2','#fde2e2','#e2f0d9','#fff3d6','#dbeafe'];
+const diTitle=g=>LANG==='bn'?g.bn:LANG==='ja'?g.ja:g.en;
+const diMean=it=>LANG==='bn'?it[4]:it[5];
+const diItemHTML=(it,i)=>`<div class="diitem" style="--die:${DI_TINT[i%DI_TINT.length]}"><span class="pic" aria-hidden="true">${it[0]}</span><div class="jp">${esc(it[1])}</div><div class="kana">${esc(it[2])}</div>${LANG==='bn'?`<div class="pron">${esc(it[3])}</div>`:''}<div class="mean">${esc(diMean(it))}</div>${it[6]?`<div class="mean" style="font-weight:600;margin-top:8px;background:var(--sf2,#eef2fb);border-radius:12px;padding:8px" data-say="${esc(it[6])}">📝 ${esc(it[6])}<br><small>${esc(LANG==='bn'?it[7]:it[8])}</small></div>`:''}<button type="button" class="say" data-say="${esc(it[2])}" aria-label="Listen">🔊</button></div>`;
+async function diData(){return load('dailyitems')}
+function diGroupPage(g,backHref,backLbl){
+  let mode='all',ix=0;
+  const head=`<a class="backrow" href="${backHref}">‹ ${esc(backLbl)}</a>
+  <div class="dihero"><h1>${g.ic} ${esc(diTitle(g))}${LANG!=='ja'?` <small style="font-size:15px;opacity:.75">${esc(g.ja)}</small>`:''}</h1>
+  <p>${g.items.length} ${esc(A('টি শব্দ · ছবিতে চাপ দিলে শুনতে পাবেন','words · tap 🔊 to listen','語 · 🔊で聞けます'))}</p></div>
+  <div class="ditabs">
+   <button data-m="all">${esc(A('সব দেখুন','See all','全部見る'))}</button>
+   <button data-m="one">${esc(A('একটা একটা','One by one','1つずつ'))}</button>
+   <button data-m="quiz">✏️ ${esc(A('কুইজ','Quiz','クイズ'))}</button>
+  </div><div id="dibody"></div>`;
+  view.innerHTML=topBanners()+head;
+  const body=document.getElementById('dibody');
+  const draw=()=>{
+    view.querySelectorAll('.ditabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+    if(mode==='all'){
+      body.innerHTML=`<input id="diq" placeholder="🔍 ${esc(A('খুঁজুন…','Search…','さがす…'))}" style="margin-top:14px;font-size:16px"><div id="digrid">${g.subs?g.subs.map(sb=>`<div class="catsub" style="margin-top:18px"><h3>${esc(LANG==='bn'?sb.bn:LANG==='ja'?sb.ja:sb.en)}</h3><span class="ln"></span></div><div class="diitems">${g.items.slice(sb.from,sb.to).map((it,k)=>diItemHTML(it,sb.from+k)).join('')}</div>`).join(''):`<div class="diitems">${g.items.map(diItemHTML).join('')}</div>`}</div>`;
+      const q=document.getElementById('diq');
+      q.oninput=()=>{const v=q.value.trim().toLowerCase();if(!v){draw();return}document.getElementById('digrid').innerHTML=`<div class="diitems">${g.items.filter(it=>it.join(' ').toLowerCase().includes(v)).map(diItemHTML).join('')||'<p class="mut">—</p>'}</div>`};
+    }else if(mode==='one'){
+      const it=g.items[ix];
+      body.innerHTML=`<div class="dione"><div class="mut" style="font-weight:800">${ix+1} / ${g.items.length}</div><div class="qbar"><i style="width:${(ix+1)*100/g.items.length}%"></i></div>${diItemHTML(it,ix)}
+      <div class="dinav"><button id="diprev" ${ix===0?'disabled':''}>‹ ${esc(A('আগের','Prev','前へ'))}</button><button id="dinext" class="b-p">${ix===g.items.length-1?'🎉 '+esc(A('শেষ','Done','完了')):esc(A('পরের','Next','次へ'))+' ›'}</button></div></div>`;
+      const pv=document.getElementById('diprev'),nx=document.getElementById('dinext');
+      if(pv)pv.onclick=()=>{ix=Math.max(0,ix-1);draw()};
+      nx.onclick=()=>{if(ix<g.items.length-1){ix++;draw();const b=body.querySelector('button.say');if(b)b.click()}else{mode='quiz';draw()}};
+    }else{
+      body.innerHTML=`<div class="card" id="diquiz"></div>`;
+      quiz(document.getElementById('diquiz'),g.items.map(it=>[it[0]+' '+it[1],it[2],diMean(it)]),{n:Math.min(10,g.items.length),title:g.ic+' '+diTitle(g),onEnd:p=>{if(p>=60){S.diDone=S.diDone||{};if(!S.diDone[g.id]){S.diDone[g.id]=1;addXP(20);saveS();toast('🎉 +20 XP')}}}});
+    }
+    window.scrollTo(0,0);
+  };
+  view.querySelectorAll('.ditabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+  draw();
+}
+async function vDailyItems(sub){
+  const D=await diData();const groups=D.groups.filter(g=>g.place!=='work');
+  if(sub){const g=groups.find(x=>x.id===sub);if(g)return diGroupPage(g,'#dailyitems',A('দৈনন্দিন জিনিস','Daily items','毎日のもの'))}
+  const total=groups.reduce((n,g)=>n+g.items.length,0);
+  view.innerHTML=topBanners()+`<a class="backrow" href="#learn-life">‹ ${esc(A('জাপানে জীবন','Life in Japan','日本の生活'))}</a>
+  <div class="dihero"><h1>🏠 ${esc(A('দৈনন্দিন জিনিস','Daily items','毎日のもの'))}</h1>
+  <p>${groups.length} ${esc(A('টি ভাগ','sections','分野'))} · ${total} ${esc(A('টি শব্দ · ছবি, উচ্চারণ, voice ও কুইজ','words · pictures, pronunciation, voice & quiz','語 · 絵・読み方・音声・クイズ'))}</p></div>
+  <div class="digrid">${groups.map((g,i)=>`<a class="dicard" style="--die:${DI_TINT[i%DI_TINT.length]}" href="#dailyitems-${g.id}"><span class="pic">${g.ic}</span><b>${esc(diTitle(g))}</b><small>${LANG==='ja'?'':esc(g.ja)}</small><span class="cnt">${g.items.length} ${esc(A('টি শব্দ','words','語'))}${(S.diDone||{})[g.id]?' ✅':''}</span></a>`).join('')}</div>
+  <a class="dicard" style="--die:#ffe3cc;margin-top:12px;display:flex;gap:14px;align-items:center" href="#professions"><span class="pic" style="font-size:40px">👔</span><span><b>${esc(A('পেশার নাম','Job names','職業の名前'))}</b><small>${esc(A('কাজের জাপানি-তে আছে — ছবি, উচ্চারণ, কুইজ','In Work Japanese — pictures, pronunciation, quiz','仕事の日本語にあります'))}</small></span><span class="lgo" style="margin-inline-start:auto">›</span></a>`;
+  window.scrollTo(0,0);
+}
+async function vProfessions(){
+  const D=await diData();const g=D.groups.find(x=>x.id==='professions');
+  if(g)diGroupPage(g,'#learn-work',A('কাজের জাপানি','Work Japanese','仕事の日本語'));
+}
 </script>
 
 </body>
