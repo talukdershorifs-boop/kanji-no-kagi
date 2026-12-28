@@ -54,7 +54,7 @@ const practiceBtns=`<div class="g2-card"><h2>✏️ ${E(T('ব্যাকরণ
 
 function vHub(){const v=viewEl();if(!v)return;style();
  const tot=LV.reduce((a,l)=>a+total(l),0),done=LV.reduce((a,l)=>a+doneCount(l),0);
- v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root">
+ v.innerHTML=banners()+`<div class="g2 mf2" id="mf2-root"><p style="margin:14px 0 0"><a href="#jlpt-hub" class="mut" style="font-weight:800;text-decoration:none">‹ JLPT</a></p>
  <h1>📘 ${E(T('ব্যাকরণ N5 → N1','Grammar N5 → N1','文法 N5→N1'))}</h1>
  <p class="sub">${E(T('ধাপে ধাপে সব লেভেল: নিয়ম, গঠন, উদাহরণ, সাধারণ ভুল, তারপর কুইজ।','Step by step, every level.','段階的に全レベル'))}</p>
  <div class="g2-card"><div class="row sb"><h2 style="margin:0">✅ ${bnN(done)} / ${bnN(tot)} ${E(T('পাঠ শেষ','lessons done','完了'))}</h2><span class="chip">${bnN(Math.round(done*100/tot))}%</span></div>
