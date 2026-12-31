@@ -923,7 +923,7 @@ details.gacc>*:not(summary){margin-left:14px;margin-right:14px}
 details.gacc[open]{padding-bottom:12px}
 @media print{.jlbar{position:static}}
 
-/* ===== Apple design layer (2026-12-23, approved by Shorifs) =====
+/* ===== Apple design layer (2026-12-23, approved by the owner) =====
    Scope: design only. Categories, contents, order, functions unchanged.
    White/#f5f5f7, #1d1d1f text, #6e6e73 secondary, Apple blue pills,
    system font, no external assets, transform/opacity reveals only. */
@@ -1084,7 +1084,7 @@ html.dark .jblk{border-color:#2c2c2e!important}
 .feat>div>small{color:#6e6e73!important}
 @media print{body{background:#fff!important}.card,.tile{background:#fff!important;box-shadow:none!important}}
 
-/* ===== Design 2 Glass blocks (2026-12-23, chosen by Shorifs from demo) =====
+/* ===== Design 2 Glass blocks (2026-12-23, chosen by the owner from demo) =====
    Frosted glass category blocks + nav, soft category tints, light stagger
    rise + tap press (transform/opacity only), titles stay fully readable. */
 html:not(.dark) body{background-image:radial-gradient(560px 380px at 8% -4%,rgba(0,113,227,.13),rgba(0,113,227,0) 70%),radial-gradient(520px 360px at 102% 16%,rgba(255,45,85,.09),rgba(255,45,85,0) 70%),radial-gradient(600px 420px at 50% 108%,rgba(52,199,89,.10),rgba(52,199,89,0) 70%)!important;background-attachment:fixed}
@@ -1113,7 +1113,7 @@ html.dark .catblk .cbarr{background:rgba(255,255,255,.09);color:#a1a1a6}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.top,.top,nav.tab{background:rgba(251,251,253,.97)!important}.catblk,.todaycard,.glassrows .lrow{background:rgba(255,255,255,.96)!important}html.dark header.top,html.dark .top,html.dark nav.tab{background:rgba(22,22,23,.97)!important}html.dark .catblk,html.dark .todaycard,html.dark .glassrows .lrow{background:rgba(28,28,30,.96)!important}}
 @media print{.catblk,.todaycard,.glassrows .lrow{background:#fff!important;box-shadow:none!important}}
 
-/* ===== 3D clay theme (2026-12-23, approved by Shorifs from demo) =====
+/* ===== 3D clay theme (2026-12-23, approved by the owner from demo) =====
    One theme everywhere: pastel blocks, floating original 3D clay icons,
    big bold titles, pill nav with raised live button, glossy 学 badge.
    Replaces Apple/Glass layers above. Structure/content/functions unchanged. */
@@ -1190,6 +1190,7 @@ html.dark .hero5 b{color:#f2f5ff!important}html.dark .hero5 small{color:#d8c4ae!
 .hero5 .h5i{width:52px;height:52px;background:linear-gradient(180deg,#2b2f3a,#14161d)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 20px rgba(20,22,29,.30)!important;font-size:20px}
 .hero5.done .h5i{background:linear-gradient(180deg,#2ec98f,#0a7350)!important}
 .hero5 em{color:#c2510a!important}
+@media(max-width:560px){.todaycard::after{width:76px;height:74px;top:-24px}.hero5{padding:0 82px 0 0!important;gap:10px}[dir=rtl] .hero5{padding:0 0 0 82px!important}.hero5 b{font-size:19px!important;line-height:1.25}.hero5 .grow{min-width:0}.hero5 .h5i{width:44px;height:44px;flex:none}}
 .tc-stats{font-weight:800;color:#7a5b45}
 html.dark .tc-stats{color:#d8c4ae}
 .tc-stats img.ic3d{width:22px;height:22px;vertical-align:-5px}
@@ -1609,7 +1610,7 @@ html.dark #view .privbox{background:#222d52!important;color:#c9d4f2!important}
 </style>
 
 <style id="mf-themes">
-/* ===== 4 selectable colour themes + raised-button 3D (2026-12-25, Shorifs) =====
+/* ===== 4 selectable colour themes + raised-button 3D (2026-12-25, owner) =====
    CSS variables only, no new images/fonts. Default: 1 Pastel. Logo untouched. */
 :root{--mut:#5d6b8c;--mf-ac:#1e4fc4;--mf-pill:#f2f5fd;--mf-pilledge:#c9d6f2;--mf-pillink:#24365e;--mf-goal:linear-gradient(135deg,#ffe9c9,#ffd9e8 58%,#e6dcff);--mf-goaledge:#eaa27a;--mf-goalink:#17233b;--mf-goalsub:#7a5b45;--mf-btn:linear-gradient(180deg,#2f6bff,#1e4fc4);--mf-btnedge:#123a8a;--mf-start:linear-gradient(180deg,#2b2f3a,#14161d);--mf-startedge:#05070c;--mf-startink:#fff;--mf-center:linear-gradient(180deg,#ffc93d,#ff9f1a);--mf-centeredge:#cf7603;--mf-navon:#e8f0ff;--mf-edge:#c9d6f2;
 --c1b:linear-gradient(160deg,#e8f0ff,#d7e6ff);--c1e:#86aef5;--c1i:#1e4fc4;--c2b:linear-gradient(160deg,#fff0e0,#ffe2c7);--c2e:#f0a05a;--c2i:#a84308;--c3b:linear-gradient(160deg,#ffeaf3,#ffd9e9);--c3e:#ef83ac;--c3i:#b8145c;--c4b:linear-gradient(160deg,#e2f8ec,#cdeedd);--c4e:#63c795;--c4i:#0a7350;--c5b:linear-gradient(160deg,#f0eaff,#e0d4ff);--c5e:#a985f5;--c5i:#5e35b8;--c6b:linear-gradient(160deg,#fff6d6,#ffedb0);--c6e:#eec23e;--c6i:#8a5a00}
@@ -1671,7 +1672,7 @@ html[data-mftheme=premium]:not(.dark) .land .fc2 .lnk{color:#f0c44c!important}
 .mfth-dot.on{outline:3px solid var(--mf-ac);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.catblk,.tile,.jblk,.lrow,.mfth-btn,.mfth-dot,.b-d,.b-p,.b-g{transition:none!important}.catblk:active,.tile:active,.jblk:active,.lrow:active{transform:none!important}}
 @media print{.catblk,.todaycard,.lrow,.card{box-shadow:none!important}}
-/* ===== contrast fix (2026-12-25, Shorifs screenshot): every text inside a
+/* ===== contrast fix (2026-12-25, owner screenshot): every text inside a
    coloured block inherits that block's ink — white on dark Premium blocks,
    dark on light Pastel/Candy/Sakura. No grey-on-dark, no white-on-white. */
 .catblk .cbja,.catblk .cbd{opacity:1!important;color:inherit!important}
@@ -2382,7 +2383,7 @@ function shell(){
   const tabs=[['#home','🏠','ホーム','home'],['#learn','🎓','学ぶ','learn'],['#classes','🎥','クラス','classes'],['#org','🛡️','管理パネル','org_plan'],['#profile','👤','マイページ','profile'],['#settings','⚙️','設定','settings']];
   const plan=ME.access==='full'?(ME.role==='student'?String(ME.plan||'').toUpperCase():ME.role.toUpperCase()):ME.access==='trial'?'TRIAL':'FREE';
   root.innerHTML=`<header class="top"><div class="in"><button class="ham" data-drw="1" aria-label="Open menu">☰</button><div class="logo">${LOGO}</div><div><span class="brandn">${esc(brand())}</span><span class="brandj">${esc(BRAND_JA)}</span></div><div class="sp"></div>${payOn()?`<a class="planpill" href="#plans">💎 ${esc(plan)}</a>`:`<span class="planpill">🎁 FREE</span>`}<button class="bell" data-bell="1" aria-label="Notifications">🔔<i id="bcnt" style="display:none"></i></button><a class="bell" href="#settings" aria-label="Settings" title="${esc(t('settings'))}" style="display:grid;place-items:center;text-decoration:none">⚙️</a>${langBtn()}</div></header>${drawerHTML(plan)}
-  <main class="wrap" id="view"></main><nav class="tab">${tabs.map(([h,i,j,k])=>`<a href="${h}"><i>${i}</i><span class="j">${j}</span><span>${esc(LANG==='ja'?'':k==='org_plan'?'Admin Panel':t(k))}</span></a>`).join('')}</nav>`;
+  <main class="wrap" id="view"></main><nav class="tab">${tabs.map(([h,i,j,k])=>`<a href="${h}"><i>${i}</i><span class="j">${j}</span><span>${esc(LANG==='ja'?'':k==='org_plan'?'Admin':t(k))}</span></a>`).join('')}</nav>`;
   view=document.getElementById('view');pollNotices(true);watermark();try{const og=localStorage.getItem('ng_org');if(og&&!ME.org_id&&!shell._oj){shell._oj=1;joinOrg(og)}}catch(e){}}
 function topBanners(){let h='';if(CFG.announce)h+=`<div class="banner b">📣 <span class="grow">${esc(CFG.announce)}</span></div>`;
  if(ME&&ME.access==='trial'){const ms=ME.trial_end-Date.now();h+=`<a class="banner y" href="#plans">⏳ <span class="grow">${esc(t('trial_left',{d:Math.max(0,Math.floor(ms/864e5)),h:Math.max(0,Math.floor(ms%864e5/36e5))}))}</span><span class="chip gold">${esc(t('upgrade'))} ›</span></a>`}
@@ -2459,7 +2460,7 @@ const ACADJ=()=>[
  {h:'#kana',g:'g1',wm:'あ',ic:'🔤',ja:'ひらがな・カタカナ',k:'kana',d:t('kana_d')},
  {h:'#speak',g:'g4',wm:'話',ic:'🎤',ja:'スピーキング練習',k:'speak',d:t('speak_d')},
  {h:'#dict',g:'g2',wm:'辞',ic:'📖',ja:'辞書',k:'dict',d:t('dict_d')},
- {h:'#rewards',g:'g5',wm:'賞',ic:'🎁',ja:'ごほうび',k:'rewards',d:'💎 → 📅 প্রিমিয়াম · 🎁 · 👥'},
+ {h:'#rewards',g:'g5',wm:'賞',ic:'🎁',ja:'ごほうび',k:'rewards',d:A('💎 → 📅 প্রিমিয়াম · 🎁 · 👥','💎 → 📅 Premium · 🎁 · 👥','💎 → 📅 プレミアム · 🎁 · 👥')},
  {h:'#rank',g:'g3',wm:'位',ic:'🏆',ja:'ランキング',k:'rank',d:t('rank_d')},
  {h:'#review',g:'g8',wm:'誤',ic:'📓',ja:'まちがい復習',k:'review',d:t('review_d')},
  {h:'#kanjichallenge',g:'g1',wm:'挑',ic:'🗓️',ja:'漢字チャレンジ N4',k:'kanjichallenge',lbl:A('কাঞ্জি চ্যালেঞ্জ N4','Kanji Challenge N4','漢字チャレンジ'),d:A('সাপ্তাহিক কাঞ্জি, সাইন পড়া ও কুইজ','Weekly kanji, sign reading & quiz','週間漢字・標識・クイズ')},
@@ -2590,7 +2591,7 @@ async function vQuiz(){const box0=()=>document.getElementById('qcb');
   quiz(run,set,{n:set.length,ordered:true,listen:QC.type==='listen',mode:QC.type==='read'?'read':QC.type==='vocab'||QC.type==='kanji'?'mean':undefined,timer:s==='r'?900:0,title:`${QC.src} · ${s==='r'?'🎲':'#'+(+s+1)}`,onEnd:p=>{if(s!=='r'){const k2=key+'-'+s;S.qb[k2]=Math.max(S.qb[k2]||0,p);saveS()}}});run.scrollIntoView({behavior:'smooth'})})}
 /* ============ Kaigo library ============ */
 const ED=()=>LANG==='id'?'id':'bn'; /* book edition follows the selected site language; bn source auto-translates into the other 31 */
-const bSub=b=>LANG==='ja'?'':(b.bn||'');const cSub=(b,c)=>LANG==='ja'?'':(c.bn||'');
+const BEN={b1:'Care knowledge & skills',b2:'Care-work vocabulary',b3:'Hospitality & manners for care workers'};const bSub=b=>LANG==='ja'?'':(LANG==='bn'||LANG==='id')?(b.bn||''):A('',BEN[b.id.replace(/i$/,'')]||'','');const cSub=(b,c)=>(LANG==='bn'||LANG==='id')?(c.bn||''):'';
 const bookFor=(B,id)=>{const b=B.find(x=>x.id===id);if(!b)return null;if((b.lang||'bn')===ED())return b;const alt=ED()==='id'?id+'i':id.replace(/i$/,'');return B.find(x=>x.id===alt)||b};
 function bookPct(b){const st=S.book[b.id]||{};return Math.round(b.ch.filter((c,i)=>(st[i]||{}).done).length*100/b.ch.length)}
 async function vLib(){if(!kaigoOK())return kaigoLock();const B=(await load('books')).filter(b=>(b.lang||'bn')===ED());
@@ -2604,14 +2605,14 @@ let CH={};
 document.addEventListener('click',async e=>{if(e.target.id!=='kpdf')return;const id=(__mfH().split('-')[1]||'');try{const r=await fetch(API+'/kaigo/pdf/'+id,{headers:{Authorization:'Bearer '+(ls.get('ng_token')||'')}});if(!r.ok)throw new Error(r.status);const bl=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='manabifly-kaigo-'+id+'.pdf';a.click()}catch(_){toast('🔒 PDF')}});
 async function vCh(id,ci){if(!kaigoOK())return kaigoLock();const B=await load('books');const b=bookFor(B,id);if(b&&b.id!==id){location.hash='#ch-'+b.id+'-'+ci;return}const c=b&&b.ch[ci];if(!c)return vLib();
  S.book[id]=S.book[id]||{};const st=S.book[id][ci]=S.book[id][ci]||{};S.lastRead={b:id,c:ci,t:c.t,p:st.p||c.a};saveS();
- const hasText=id!=='b2';const TL=LN[LANG]||'বাংলা';if(CH.key!==id+ci)CH={key:id+ci,tab:hasText?'text':'pages',furi:ls.get('ng_furi',true),bnv:ls.get('ng_bnv',true),fs:ls.get('ng_fs',19)};
+ const hasText=id!=='b2';const showTr=(LANG==='bn'||LANG==='id');const TL=showTr?(LN[LANG]||'বাংলা'):'বাংলা';if(CH.key!==id+ci)CH={key:id+ci,tab:hasText?'text':'pages',furi:ls.get('ng_furi',true),bnv:ls.get('ng_bnv',true),fs:ls.get('ng_fs',19)};
  const W=c.w.map(w=>[w[0],w[1],w[2]]);
  view.innerHTML=`<a href="#book-${id}" class="mut" style="display:inline-block;margin-top:14px">‹ ${esc(b.t)}</a><h1>${esc(c.t)}</h1>${cSub(b,c)?`<div class="sub">${esc(cSub(b,c))}</div>`:""}`+
  seg([...(hasText?[['text','📝 '+t('lesson')]]:[]),['pages','📖 '+t('orig')],['words','🔤 '+t('words')+' ('+W.length+')',!W.length],['flash','🃏 '+t('flash'),!W.length],['quiz','✏️ '+t('quiz'),W.length<4],['listen','🎧 '+t('listening'),W.length<4]],CH.tab,'tab')+`<div id="chb"></div>`;
  view.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>{CH.tab=e.dataset.tab;vCh(id,ci)});
  const box=document.getElementById('chb');const note=(LANG==='bn'||LANG==='id')?'':glossNote('bn');
  const doneBtn=`<div class="row" style="margin-top:14px"><button class="b-p grow" id="chdone">✓ ${esc(t('done'))}</button>${b.ch[+ci+1]?`<a href="#ch-${id}-${+ci+1}" class="grow"><button class="w100">${esc(t('next'))} ›</button></a>`:''}</div>`;
- if(CH.tab==='text'){box.innerHTML=`<div class="ctl"><button class="sm" id="tf">ふりがな ${CH.furi?'ON':'OFF'}</button><button class="sm" id="tb">${esc(t('translation'))} (${TL}) ${CH.bnv?'ON':'OFF'}</button><button class="sm" id="fm">A−</button><button class="sm" id="fp">A+</button></div><div class="txt ${CH.furi?'':'nofuri'} ${CH.bnv?'':'nobn'}" id="tx" style="--fs:${CH.fs}px"><p class="mut">${esc(t('loading'))}</p></div>`+doneBtn;
+ if(CH.tab==='text'){box.innerHTML=`<div class="ctl"><button class="sm" id="tf">ふりがな ${CH.furi?'ON':'OFF'}</button><button class="sm" id="tb">${esc(t('translation'))} (${TL}) ${CH.bnv?'ON':'OFF'}</button><button class="sm" id="fm">A−</button><button class="sm" id="fp">A+</button></div><div class="txt ${CH.furi?'':'nofuri'} ${(CH.bnv&&showTr)?'':'nobn'}" id="tx" style="--fs:${CH.fs}px">${showTr?'':glossNote('bn')}<p class="mut">${esc(t('loading'))}</p></div>`+doneBtn;
   const T=await load('text/'+id+'_'+ci).catch(()=>[]);
   document.getElementById('tx').innerHTML=T.map(x=>x.t==='h'?`<div class="h">${x.x?`<div class="j">${x.x}</div>`:''}${x.b?`<div class="b">${esc(x.b)}</div>`:''}</div>`:`<div class="p${x.x?'':' bo'}"><div class="row sb">${x.x?'<button class="say" data-sp="1">🔊</button>':'<span></span>'}<span class="mut">p.${x.p}</span></div>${x.x?`<div class="j">${x.x.replace(/([^>])●/g,'$1<br>●')}</div>`:''}${x.b?`<div class="b">${esc(x.b).replace(/(\S)\s*●/g,'$1<br>●')}</div>`:''}</div>`).join('')||'<p class="mut">—</p>';
   document.getElementById('tx').querySelectorAll('[data-sp]').forEach(btn=>btn.onclick=()=>{const d=btn.closest('.p').querySelector('.j').cloneNode(true);d.querySelectorAll('rt').forEach(r=>r.remove());say(d.textContent)});
@@ -2864,7 +2865,7 @@ async function vCompanyReport(){if(!isAdmin()){view.innerHTML=`<div class="card"
 try{const cp=new URLSearchParams(location.search).get('chal');if(cp)localStorage.setItem('ng_chal',JSON.stringify(cp.slice(0,40)))}catch(e){}
 
 /* ============ ranking ============ */
-async function vRank(){view.innerHTML=topBanners()+`<h1>${DD('ランキング','rank')}</h1><p class="sub">${esc(t('rank_d'))}</p><a href="#rewards"><button class="b-g w100">🎁 ${esc(t('rewards'))} · 💎 ${esc(t('points'))} → 📅 প্রিমিয়াম</button></a><div class="card"><div class="row sb"><b>${lvBadge(lvOf(S.xp))} · ${(S.xp||0).toLocaleString()} XP</b><span class="chip">📅 ${(S.wxp||0).toLocaleString()} XP</span></div></div>
+async function vRank(){view.innerHTML=topBanners()+`<h1>${DD('ランキング','rank')}</h1><p class="sub">${esc(t('rank_d'))}</p><a href="#rewards"><button class="b-g w100">🎁 ${esc(t('rewards'))} · 💎 ${esc(t('points'))} → 📅 ${esc(A('প্রিমিয়াম','Premium','プレミアム'))}</button></a><div class="card"><div class="row sb"><b>${lvBadge(lvOf(S.xp))} · ${(S.xp||0).toLocaleString()} XP</b><span class="chip">📅 ${(S.wxp||0).toLocaleString()} XP</span></div></div>
  <div class="card"><h2>🏅</h2><div class="row">${BADGES().map(b=>`<span class="chip ${b[2]?'gold':''}" style="${b[2]?'':'opacity:.4'}">${b[0]} ${esc(b[1])}</span>`).join('')}</div></div><div id="rk"><p class="mut">${esc(t('loading'))}</p></div>`;
  saveS.t&&clearTimeout(saveS.t);try{await api('/me',{method:'PATCH',body:{state:S}})}catch(e){}
  try{const {week,total}=await api('/leaderboard');const tb=(L2,k)=>`<div class="list">${L2.map((u,i)=>`<div style="${u.me?'background:var(--grS);border-radius:12px':''}"><span class="num ${i<3?'ok':''}">${['🥇','🥈','🥉'][i]||i+1}</span><span class="grow"><b>${esc(u.name)}</b><span class="mut">${lvBadge(lvOf(u.xp))} · 🔥 ${u.run||0}</span></span><b>${(u[k]||0).toLocaleString()} XP</b></div>`).join('')||'<p class="mut">—</p>'}</div>`;
@@ -2898,7 +2899,7 @@ async function vRewards(){view.innerHTML=topBanners()+`<h1>${DD('ごほうび','
  <div class="rwflow"><div><span>📖</span><b>${esc(A('১. শিখুন','1. Learn'))}</b><small>${esc(A('কুইজ, কার্ড, পাঠ, কথা বলা','Quizzes, cards, lessons, speaking'))}</small></div><i>➜</i><div><span>💎</span><b>${esc(A('২. পয়েন্ট জমান','2. Collect points'))}</b><small>${esc(A('প্রতিটা কাজে পয়েন্ট আর লেভেল বাড়ে','Every activity adds points and raises your level'))}</small></div><i>➜</i><div><span>🎁</span><b>${esc(A('৩. ফ্রি প্রিমিয়াম','3. Free Premium'))}</b><small>${esc(A('পয়েন্ট দিয়ে টাকা ছাড়াই প্রিমিয়াম দিন নিন','Swap points for Premium days — no money'))}</small></div></div>
  ${R.on&&R.opts.length?(()=>{const o=R.opts.slice().sort((x,y)=>x.pts-y.pts).find(o=>o.pts>R.pts);return o?`<div class="banner y" style="margin-top:12px;white-space:normal">🎯 ${esc(A('আর','Only'))} <b>💎 ${(o.pts-R.pts).toLocaleString()}</b> ${esc(A(`পয়েন্ট হলেই ${o.days} দিন ফ্রি প্রিমিয়াম!`,`more points for ${o.days} free Premium day(s)!`))}<div class="bar2" style="margin-top:6px"><i style="width:${Math.min(100,Math.round(R.pts*100/o.pts))}%"></i></div></div>`:`<div class="banner g" style="margin-top:12px">🎉 ${esc(A('আপনি এখনই ফ্রি প্রিমিয়াম নিতে পারেন! নিচে দেখুন','You can get free Premium now — see below'))}</div>`})():''}
  <p class="mut" style="margin:10px 0 0">⭐ ${esc(A('লেভেল যত বেশি, প্রিমিয়াম তত সস্তা (সর্বোচ্চ ৪০% ছাড়)। প্রতিদিন সর্বোচ্চ','Higher level = cheaper Premium (up to 40% off). Daily max'))} ${R.cap} ${esc(A('পয়েন্ট জমানো যায়।','points.'))}</p></div>
- ${R.on?`<div class="card"><h2>📅 ${esc(t('redeem'))}</h2><p class="sub">💎 → 🔓 প্রিমিয়াম (${esc(t('plans'))})${R.disc<1?` · <b style="color:var(--red)">−${Math.round((1-R.disc)*100)}% (Lv.${l})</b>`:''}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${R.opts.map(o=>`<div class="plan" style="text-align:center;padding:14px"><div style="font-size:30px;font-weight:900">${o.days} <small class="mut">${esc(t('days')||'days')}</small></div><div class="pr" style="font-size:22px">💎 ${o.pts.toLocaleString()}</div><button class="${R.pts>=o.pts?'b-p':''} w100" data-rd="${o.days}" ${R.pts>=o.pts&&R.used_days+o.days<=R.max_days?'':'disabled'}>${R.pts>=o.pts?esc(t('redeem')):'🔒 '+(o.pts-R.pts).toLocaleString()}</button></div>`).join('')}</div><p class="mut">🗓️ ${R.used_days} / ${R.max_days} ${esc(t('days')||'days')} · 30d</p></div>`:''}
+ ${R.on?`<div class="card"><h2>📅 ${esc(t('redeem'))}</h2><p class="sub">💎 → 🔓 ${esc(A('প্রিমিয়াম','Premium','プレミアム'))} (${esc(t('plans'))})${R.disc<1?` · <b style="color:var(--red)">−${Math.round((1-R.disc)*100)}% (Lv.${l})</b>`:''}</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${R.opts.map(o=>`<div class="plan" style="text-align:center;padding:14px"><div style="font-size:30px;font-weight:900">${o.days} <small class="mut">${esc(t('days')||'days')}</small></div><div class="pr" style="font-size:22px">💎 ${o.pts.toLocaleString()}</div><button class="${R.pts>=o.pts?'b-p':''} w100" data-rd="${o.days}" ${R.pts>=o.pts&&R.used_days+o.days<=R.max_days?'':'disabled'}>${R.pts>=o.pts?esc(t('redeem')):'🔒 '+(o.pts-R.pts).toLocaleString()}</button></div>`).join('')}</div><p class="mut">🗓️ ${R.used_days} / ${R.max_days} ${esc(t('days')||'days')} · 30d</p></div>`:''}
  <div class="card"><h2>⚡ ${esc(A('কোন কাজে কত পয়েন্ট','Points for each activity'))}</h2><table class="tb"><tr><td>✅ ${esc(t('correct'))}</td><td><b>+10 XP</b></td></tr><tr><td>❌ ${esc(t('wrong'))}</td><td><b>+2 XP</b></td></tr><tr><td>🧠 ${esc(t('srs'))}</td><td><b>+6 XP</b></td></tr><tr><td>🎤 ${esc(t('speak'))} ≥80%</td><td><b>+15 XP</b></td></tr><tr><td>🔤 ${esc(t('kana'))}</td><td><b>+20 XP</b></td></tr><tr><td>📚 ${esc(t('chapters'))} ✓</td><td><b>+50 XP</b></td></tr><tr><td>🤖 ${esc(t('tutor'))}</td><td><b>+3 XP</b></td></tr><tr><td>🎁 ${esc(t('daily_bonus'))}</td><td><b>💎 60–120</b> · 🔥7 = <b>+300</b></td></tr><tr><td>👥 ${esc(t('invite'))}</td><td><b>💎 +${R.ref_pts}</b> × 2</td></tr></table><p class="mut">1 XP = 💎 1 · ${esc(t('xp_today')||'Today')} max ${R.cap} XP</p></div>
  <div class="card"><h2>🏅 ${esc(t('perks'))}</h2><div class="list">${LEVELS.map(x=>`<div style="${l>=x[0]?'':'opacity:.55'}"><span class="num ${l>=x[0]?'ok':''}" style="width:48px">${x[3]}</span><span class="grow"><b>Lv.${x[0]} ${x[1]} · ${x[2]}</b><span class="mut">${lvMin(x[0]).toLocaleString()} XP · ${(PERKS[x[0]]||[]).join(' · ')}</span></span>${l>=x[0]?'✅':'🔒'}</div>`).join('')}</div>${nx?`<p class="sub">➡️ ${nx[3]} Lv.${nx[0]} ${nx[1]}: ${(lvMin(nx[0])-R.xpt).toLocaleString()} XP</p>`:''}</div>
  <div class="card" style="border:2px solid var(--ac)"><h2>👥 ${esc(A('বন্ধুকে আমন্ত্রণ — দুজনেই +৭ দিন ফ্রি!','Invite friends — you both get +7 free days!','友達招待 — 2人とも+7日無料！'))}</h2>
@@ -2910,7 +2911,7 @@ async function vRewards(){view.innerHTML=topBanners()+`<h1>${DD('ごほうび','
  <a href="#rank"><button class="w100">🏆 ${esc(t('rank'))}</button></a>`;
  const $=x=>document.getElementById(x);
  if($('rwbonus'))$('rwbonus').onclick=async()=>{try{const j=await api('/rewards/bonus',{method:'POST'});toast('🎁 +'+j.got+' 💎');vRewards()}catch(e){toast(errMsg(e))}};
- box.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{if(!confirm('📅 '+b.dataset.rd+' ?'))return;try{const j=await api('/rewards/redeem',{method:'POST',body:{days:+b.dataset.rd}});ME=j.user;ls.set('ng_me',ME);toast('🔓 প্রিমিয়াম +'+b.dataset.rd);shell();route()}catch(e){toast(e.code==='not_enough'?'💎 ✗':e.code==='monthly_limit'?'🗓️ max':errMsg(e))}});
+ box.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{if(!confirm('📅 '+b.dataset.rd+' ?'))return;try{const j=await api('/rewards/redeem',{method:'POST',body:{days:+b.dataset.rd}});ME=j.user;ls.set('ng_me',ME);toast('🔓 '+A('প্রিমিয়াম','Premium','プレミアム')+' +'+b.dataset.rd);shell();route()}catch(e){toast(e.code==='not_enough'?'💎 ✗':e.code==='monthly_limit'?'🗓️ max':errMsg(e))}});
  $('rwcopy').onclick=()=>{const v=$('rwlink').value;try{navigator.clipboard.writeText(v);toast('📋 ✓')}catch(e){$('rwlink').select()}};
  const rwTxt=()=>A('🎌 ManabiFly-তে আমার লিংকে যোগ দিলে +৭ দিন ফ্রি ট্রায়াল! জাপানি শিখুন আপনার ভাষায়।','🎌 Join ManabiFly with my link and get +7 free trial days! Learn Japanese in your language.','🎌 私のリンクからManabiFlyに参加すると+7日無料！');
  $('rwshare').onclick=()=>{const v=$('rwlink').value;if(navigator.share)navigator.share({title:brand(),text:rwTxt(),url:v}).catch(()=>{});else $('rwcopy').click()};
