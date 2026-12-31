@@ -4360,7 +4360,7 @@ async function vVoices(){if(!isStaff()){location.hash='#home';return}const D2=aw
 /* ============ auto-translate any remaining English text into the chosen language ============ */
 const TRX={orig:new WeakMap(),q:new Map(),cache:{},lang:'',tm:null,busy:false,tries:0};
 const trOn=()=>true; /* bn source -> chosen language; leftover English -> bn/other chosen language */
-function trFile(L){if(TRF[L]||L==='en')return;TRF[L]=fetch('data/tr/'+L+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRF[L]=d;if(LANG===L){TRX.known=null;if(ME&&TOKEN&&!trFile.done){trFile.done=1;render()}else trApply(document.body)}}).catch(()=>{TRF[L]={}})}if(!['bn','en'].includes(LANG))trFile(LANG);
+function trFile(L){if(TRF[L])return; /* en dict holds Bengali-source grammar strings (audit 8) */TRF[L]=fetch('data/tr/'+L+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRF[L]=d;if(LANG===L){TRX.known=null;if(ME&&TOKEN&&!trFile.done){trFile.done=1;render()}else trApply(document.body)}}).catch(()=>{TRF[L]={}})}if(LANG!=='bn')trFile(LANG);
 fetch('data/tr/_manual.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>{TRM=d;if(trOn()){TRX.known=null;trApply(document.body)}}).catch(()=>{TRM={}});
 const trLook=s=>{const m=TRM&&TRM[LANG];if(m&&m[s])return m[s];const f=TRF[LANG];return (f&&typeof f==='object'&&!f.then&&f[s])||TRX.cache[s]};
 function trLoad(){trFile(LANG);if(TRX.lang===LANG&&TRX.known&&TRX.known.size>50)return;TRX.lang=LANG;TRX.cache=ls.get('ng_tr_'+LANG,{})||{};TRX.tries=0;TRX.known=new Set();try{for(const v of Object.values((I18&&I18.s)||{}))if(v&&v[LANG])TRX.known.add(String(v[LANG]).trim())}catch(e){}TRX.knownC=new Set([...TRX.known].map(trCore));if(!(I18&&I18.s))TRX.known=null}

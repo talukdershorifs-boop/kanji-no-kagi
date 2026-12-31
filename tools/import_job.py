@@ -21,7 +21,11 @@ else:  # DATA = {meta, kotoba:[{words:[{jp,romaji,en,example_jp,example_en}]}], 
     d = {'k': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'words': [[plain(w['jp']), kana(w['jp']), w.get('romaji', ''), w['en']] + ([w['example_jp'], w.get('example_en', '')] if w.get('example_jp') else []) for w in l['words']]} for l in D0['kotoba']],
          'c': [{'n': l['n'], 'jp': l['jp'], 'en': l['en'], 'goal': l['goal'], 'lines': [[{'mentor':'M','resident':'R','family':'F'}.get(x['speaker'],'T'), x['jp'], x.get('romaji', ''), x['en']] for x in l['lines']],
                 'keys': [[p.split(' — ')[0], '', (p.split(' — ') + [''])[1]] for p in l.get('phrases', [])], 'practice': l.get('practice', '')} for l in D0['kaiwa']]}
-NAMES = [('ショリフスさん', 'アリさん'), ('ショリフス', 'アリ'), ('Shorifs', 'Ali'), ('Shorifusu', 'Ari')]
+# Real-name -> alias pairs live OUTSIDE the public repo (env or untracked local file),
+# so no personal name is published while imports still anonymise the source.
+_nf = os.path.join(os.path.dirname(__file__), '.names.local.json')
+NAMES = [tuple(x) for x in json.loads(os.environ.get('IMPORT_NAMES_JSON') or (open(_nf, encoding='utf-8').read() if os.path.exists(_nf) else '[]'))]
+if not NAMES: raise SystemExit('Set IMPORT_NAMES_JSON or create tools/.names.local.json with [[real, alias], ...] before importing')
 def fx(t):
     t = re.sub(r'([一-龯々]+)\(([ぁ-んァ-ヶー]+)\)', r'\1[\2]', str(t))
     for x, y in NAMES: t = t.replace(x, y)
@@ -42,7 +46,7 @@ for i, l in enumerate(d['c']):
     J['kaiwa'].append({'n': l['n'], 't': fx(l['jp']), 'en': l['en'], 'goal': l['goal'], 'bn': CT[i][0] if CT else '', 'gbn': CT[i][1] if CT else '',
         'l': [[x[0], fx(x[1]), fx(x[2]), fx(x[3]), DL[i][k] if DL else ''] for k, x in enumerate(l['lines'])],
         'k': [[fx(k[0]), k[1], k[2], KY[i][j] if KY else ''] for j, k in enumerate(l['keys'])], 'p': fx(l['practice']), 'pbn': PR[i] if PR else ''})
-assert 'ショリフ' not in json.dumps(J, ensure_ascii=False)
+assert all(x not in json.dumps(J, ensure_ascii=False) for x, _ in NAMES), 'real name leaked into output'
 json.dump(J, open(os.path.join(ROOT, 'data', f'job_{jid}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 ip = os.path.join(ROOT, 'data', 'jobs.json'); idx = json.load(open(ip)) if os.path.exists(ip) else []
 idx = [x for x in idx if x['id'] != jid] + [{'id': jid, 'ja': ja, 'en': en, 'ic': ic, 'k': len(J['kotoba']), 'c': len(J['kaiwa']), 'words': sum(len(l['w']) for l in J['kotoba'])}]

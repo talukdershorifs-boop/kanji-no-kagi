@@ -18,3 +18,4 @@ server/
 deploy/
 render.yaml
 CLAUDE.md
+tools/.names.local.json
