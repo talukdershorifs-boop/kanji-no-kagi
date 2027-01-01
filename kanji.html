@@ -431,7 +431,9 @@ html[data-mftheme=candy]{--bg:#e6f0ff;--card:#fff;--ink:#16233f;--mute:#52657c;-
 html[data-mftheme=sakura]{--bg:#fdf3ec;--card:#fffdf9;--ink:#3d2c33;--mute:#6e5563;--line:#f6e8e2;--teal:#9c3d5f;--amber:#e58aa5}
 html[data-mftheme=premium]{--bg:#e8ecf1;--card:#fbfcfe;--ink:#10233a;--mute:#52657c;--line:#e3e9f2;--teal:#0a5c58;--amber:#d99a16}
 html[data-mftheme=calm],html[data-mftheme=custom]{--bg:#f7f7f5;--card:#ffffff;--ink:#1f2430;--mute:#6a7180;--line:#e4e4df;--teal:#3b4a8f;--amber:#b7791f}
-html[data-mftheme=calm] .panel,html[data-mftheme=custom] .panel{box-shadow:0 1px 3px rgba(31,36,48,.08)!important}
+html[data-mftheme=calm] .panel,html[data-mftheme=custom] .panel{box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 5px 0 #d8d8d2,0 12px 22px rgba(31,36,48,.12)!important}
+html[data-mftheme=calm] button,html[data-mftheme=custom] button{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 4px 0 #d8d8d2,0 9px 16px rgba(31,36,48,.12)!important;transition:transform .12s ease,box-shadow .12s ease}
+html[data-mftheme=calm] button:active,html[data-mftheme=custom] button:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 1px 0 #d8d8d2,0 4px 8px rgba(31,36,48,.12)!important}
 .panel{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 6px 0 var(--line),0 16px 28px rgba(35,60,140,.10)!important;transition:transform .11s ease,box-shadow .11s ease}
 nav a{transition:transform .11s ease}
 nav a:active{transform:translateY(3px)}
