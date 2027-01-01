@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="fuji">
 <head>
 <meta charset="utf-8">
-<script>try{var _mf=JSON.parse(localStorage.getItem('ng_mftheme')||'"pastel"');document.documentElement.dataset.mftheme=['pastel','candy','sakura','premium','calm','custom'].includes(_mf)?_mf:'pastel'}catch(e){document.documentElement.dataset.mftheme='pastel'}</script>
+<script>try{if(!localStorage.getItem('ng_calm_default_v241')){localStorage.setItem('ng_mftheme','"calm"');localStorage.setItem('ng_calm_default_v241','1')}var _mf=JSON.parse(localStorage.getItem('ng_mftheme')||'"calm"');document.documentElement.dataset.mftheme=['pastel','candy','sakura','premium','calm','custom'].includes(_mf)?_mf:'calm'}catch(e){document.documentElement.dataset.mftheme='calm'}</script>
 <script>var LOC=function(){try{return({bn:'bn-BD',ja:'ja-JP',en:'en-GB',id:'id-ID',zh:'zh-CN',zt:'zh-TW',ko:'ko-KR',vi:'vi-VN'})[LANG]||LANG}catch(e){return undefined}};/* ManabiFly moved: old GitHub Pages address -> manabifly.com (only on github.io) */
 (function(){if(!/\.github\.io$/.test(location.hostname))return;
 var p=location.pathname.replace(/^\/kanji-no-kagi\/?/,'/');
@@ -2347,12 +2347,12 @@ const root=document.getElementById('root');let view;
 function applyLang(){document.documentElement.lang=LANG==='zt'?'zh-TW':LANG;document.documentElement.dir=RTL.includes(LANG)?'rtl':'ltr'}
 if(ls.get('ng_dark',false))document.documentElement.classList.add('dark');
 const applyTheme=()=>{document.documentElement.dataset.theme=ls.get('ng_theme',null)||CFG.theme||'fuji'};applyTheme();
-/* 4 selectable colour themes (2026-12-25): pastel default, candy, sakura, premium */
+/* selectable colour themes: calm default everywhere (2027-01-02), pastel/candy/sakura/premium/custom in Settings */
 const MFTHEMES=[['pastel','Pastel',()=>A('নরম রঙ','Soft colours','やわらかい色'),['#86aef5','#f0a05a','#ef83ac','#63c795']],['candy','Candy',()=>A('উজ্জ্বল রঙ','Bright colours','あざやかな色'),['#3d78f2','#e56b00','#e5488c','#0da35f']],['sakura','Sakura',()=>A('মিষ্টি হালকা','Sweet and light','やさしい色'),['#9fc9e4','#eebd8a','#f0a3bc','#94d4ae']],['premium','Premium',()=>A('গাঢ় রঙ','Deep colours','深い色'),['#16345c','#0a5c58','#e8b93e','#33679c']],['calm','Calm',()=>A('শান্ত সাদা','Calm & simple','静かでシンプル'),['#3b4a8f','#8a94b8','#e4e4df','#5a7a68']],['custom','Custom',()=>A('নিজের রং','Your own colour','自分の色'),['#3b4a8f','#c0392b','#1e8449','#b7791f']]];
-const mfTheme=()=>{const v=ls.get('ng_mftheme','pastel');return MFTHEMES.some(x=>x[0]===v)?v:'pastel'};
+const mfTheme=()=>{const v=ls.get('ng_mftheme','calm');return MFTHEMES.some(x=>x[0]===v)?v:'calm'};
 const mfCustom=()=>{const c=ls.get('ng_mfcustom','#3b4a8f');return /^#[0-9a-f]{6}$/i.test(c)?c:'#3b4a8f'};
 function applyMfCustom(){const el=document.documentElement;if(el.dataset.mftheme==='custom'){const c=mfCustom();el.style.setProperty('--mf-ac',c);el.style.setProperty('--mf-btn','linear-gradient(180deg,'+c+','+c+')');el.style.setProperty('--mf-btnedge',c);el.style.setProperty('--mf-start','linear-gradient(180deg,'+c+','+c+')');el.style.setProperty('--mf-startedge',c);el.style.setProperty('--mf-center','linear-gradient(180deg,'+c+','+c+')');el.style.setProperty('--mf-centeredge',c);el.style.setProperty('--mf-navon','color-mix(in srgb,'+c+' 14%,#fff)')}else{['--mf-ac','--mf-btn','--mf-btnedge','--mf-start','--mf-startedge','--mf-center','--mf-centeredge','--mf-navon'].forEach(v=>el.style.removeProperty(v))}}
-function setMfTheme(k){if(!MFTHEMES.some(x=>x[0]===k))k='pastel';ls.set('ng_mftheme',k);document.documentElement.dataset.mftheme=k;applyMfCustom();document.querySelectorAll('[data-mfth]').forEach(b=>{const on=b.dataset.mfth===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+function setMfTheme(k){if(!MFTHEMES.some(x=>x[0]===k))k='calm';ls.set('ng_mftheme',k);document.documentElement.dataset.mftheme=k;applyMfCustom();document.querySelectorAll('[data-mfth]').forEach(b=>{const on=b.dataset.mfth===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
 document.documentElement.dataset.mftheme=mfTheme();applyMfCustom();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mfth]');if(b)setMfTheme(b.dataset.mfth)});
 const mfThemeBtns=()=>`<div class="mfth-grid">${MFTHEMES.map(([k,n,d,dots],i)=>`<button type="button" class="mfth-btn ${mfTheme()===k?'on':''}" data-mfth="${k}" aria-pressed="${mfTheme()===k}"><span class="mfth-check">✓</span><span class="mfth-dots">${dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="mfth-name">${i+1} · ${n}</span><span class="mfth-desc">${esc(d())}</span></button>`).join('')}</div>`;

@@ -4,7 +4,7 @@
 <script>try{var _t=JSON.parse(localStorage.getItem('ng_token')||'null'),_m=JSON.parse(localStorage.getItem('ng_me')||'null');if(!_t||!_m)location.replace('./');else if(_m.access==='expired')location.replace('./#plans');}catch(e){location.replace('./')}</script>
 
 <meta charset="utf-8">
-<script>try{var _mf=JSON.parse(localStorage.getItem('ng_mftheme')||'"pastel"');document.documentElement.dataset.mftheme=['pastel','candy','sakura','premium'].includes(_mf)?_mf:'pastel'}catch(e){document.documentElement.dataset.mftheme='pastel'}</script>
+<script>try{if(!localStorage.getItem('ng_calm_default_v241')){localStorage.setItem('ng_mftheme','"calm"');localStorage.setItem('ng_calm_default_v241','1')}var _mf=JSON.parse(localStorage.getItem('ng_mftheme')||'"calm"');document.documentElement.dataset.mftheme=['pastel','candy','sakura','premium','calm','custom'].includes(_mf)?_mf:'calm'}catch(e){document.documentElement.dataset.mftheme='calm'}</script>
 <script>/* ManabiFly moved: old GitHub Pages address -> manabifly.com (only on github.io) */
 (function(){if(!/\.github\.io$/.test(location.hostname))return;
 var p=location.pathname.replace(/^\/kanji-no-kagi\/?/,'/');
@@ -430,6 +430,8 @@ canvas.bd.good{border-color:#2ec98f!important}canvas.bd.bad{border-color:#ff5a6e
 html[data-mftheme=candy]{--bg:#e6f0ff;--card:#fff;--ink:#16233f;--mute:#52657c;--line:#f3e3ec;--teal:#c2185b;--amber:#ff9d0a}
 html[data-mftheme=sakura]{--bg:#fdf3ec;--card:#fffdf9;--ink:#3d2c33;--mute:#6e5563;--line:#f6e8e2;--teal:#9c3d5f;--amber:#e58aa5}
 html[data-mftheme=premium]{--bg:#e8ecf1;--card:#fbfcfe;--ink:#10233a;--mute:#52657c;--line:#e3e9f2;--teal:#0a5c58;--amber:#d99a16}
+html[data-mftheme=calm],html[data-mftheme=custom]{--bg:#f7f7f5;--card:#ffffff;--ink:#1f2430;--mute:#6a7180;--line:#e4e4df;--teal:#3b4a8f;--amber:#b7791f}
+html[data-mftheme=calm] .panel,html[data-mftheme=custom] .panel{box-shadow:0 1px 3px rgba(31,36,48,.08)!important}
 .panel{box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 6px 0 var(--line),0 16px 28px rgba(35,60,140,.10)!important;transition:transform .11s ease,box-shadow .11s ease}
 nav a{transition:transform .11s ease}
 nav a:active{transform:translateY(3px)}
@@ -439,6 +441,7 @@ nav a:active{transform:translateY(3px)}
 html[data-mftheme=candy] .logo,html[data-mftheme=candy] .stats b{color:#a84308!important}
 html[data-mftheme=sakura] .logo,html[data-mftheme=sakura] .stats b{color:#9c3d5f!important}
 html[data-mftheme=premium] .logo,html[data-mftheme=premium] .stats b{color:#75501c!important}
+html[data-mftheme=calm] .logo,html[data-mftheme=calm] .stats b,html[data-mftheme=custom] .logo,html[data-mftheme=custom] .stats b{color:#3b4a8f!important}
 </style>
 </head>
 <body>
