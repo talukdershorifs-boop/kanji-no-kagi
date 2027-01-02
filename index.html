@@ -5361,7 +5361,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 .dicard .cnt{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:800;color:#157A55;background:#E3F6EE;border-radius:99px;padding:3px 10px}
 .diitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
 .diitem{border-radius:20px;padding:16px 12px 12px;text-align:center;background:var(--sf);border:1px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 6px 0 var(--die,#d9e2f5),0 14px 22px rgba(35,60,140,.10)}
-.diitem .pic{font-size:52px;line-height:1.2;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.20))}
+.diitem .pic svg{width:86px;height:86px}.dione .pic svg{width:160px;height:160px}.diitem .pic{font-size:52px;line-height:1.2;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.20))}
 .diitem .jp{font-size:21px;font-weight:900;line-height:1.4;margin-top:4px}
 .diitem .kana{color:var(--ac,#2f6bff);font-weight:800;font-size:14.5px}
 .diitem .pron{color:#b25000;font-weight:800;font-size:14px}
@@ -5407,7 +5407,118 @@ async function diPrefetch(groups,titlesOnly){
     }
   }catch(e){}
 }
-const diItemHTML=(it,i,g)=>`<div class="diitem" style="--die:${DI_TINT[i%DI_TINT.length]}"><span class="pic" aria-hidden="true">${it[0]}</span><div class="jp">${esc(it[1])}</div><div class="kana">${esc(it[2])}</div>${LANG==='bn'?`<div class="pron">${esc(it[3])}</div>`:''}<div class="mean">${esc(diMean(it))}</div>${it[6]?`<div class="mean" style="font-weight:600;margin-top:8px;background:var(--sf2,#eef2fb);border-radius:12px;padding:8px" data-say="${esc(it[6])}">${g&&g.place==='aisatsu'?'↩️ '+esc(A('উত্তর','Reply','返事'))+': ':'📝 '}${esc(it[6])}<br><small>${esc(LANG==='bn'?it[7]:diTr(it[8]))}</small></div>`:''}<button type="button" class="say" data-say="${esc(it[2])}" aria-label="${esc(t('listen'))}">🔊</button></div>`;
+/* ng-v247 Japanese road signs & symbols drawn correctly (shape+colour+Japanese name):
+   一時停止 = red inverted triangle 止まれ (not an octagon), 徐行 = white inverted
+   triangle/red border/blue 徐行, 警戒 = yellow diamond, 指示 = blue, 地図記号 as-is.
+   Item icon 'sign:<code>' renders this SVG; other items keep their emoji. */
+const diPic=ic=>ic&&ic.startsWith('sign:')?diSignSVG(ic.slice(5)):ic;
+function diSignSVG(c){
+ const R='#d32f2f',B='#1565c0',Y='#f9d616',K='#222',W='#fff';
+ const svg=i=>`<svg viewBox="0 0 100 100" role="img" aria-hidden="true" style="vertical-align:middle">${i}</svg>`;
+ const txt=(t,x,y,s,f,w)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-weight="${w||900}" text-anchor="middle" font-family="sans-serif">${t}</text>`;
+ const circ=(fill,border,inner)=>svg(`<circle cx="50" cy="50" r="46" fill="${fill}" stroke="${border}" stroke-width="9"/>${inner||''}`);
+ const diag=`<line x1="22" y1="78" x2="78" y2="22" stroke="${R}" stroke-width="10"/>`;
+ const cross=`<line x1="24" y1="76" x2="76" y2="24" stroke="${R}" stroke-width="9"/><line x1="24" y1="24" x2="76" y2="76" stroke="${R}" stroke-width="9"/>`;
+ const tri=(fill,border,t,tc)=>svg(`<polygon points="50,92 6,14 94,14" fill="${fill}" stroke="${border}" stroke-width="5" stroke-linejoin="round"/>${txt(t,50,42,t.length>2?17:21,tc)}`);
+ const dia=inner=>svg(`<polygon points="50,3 97,50 50,97 3,50" fill="${Y}" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>${inner}`);
+ const sq=(fill,inner)=>svg(`<rect x="8" y="8" width="84" height="84" rx="8" fill="${fill}"/>${inner}`);
+ const pent=inner=>svg(`<polygon points="50,96 8,58 8,8 92,8 92,58" fill="${B}"/>${inner}`);
+ const person=(x,y,s,col)=>`<g stroke="${col}" stroke-width="${5*s}" stroke-linecap="round" fill="none"><circle cx="${x}" cy="${y-16*s}" r="${6*s}" fill="${col}" stroke="none"/><path d="M${x} ${y-9*s} L${x-2*s} ${y+6*s} M${x-2*s} ${y+6*s} L${x-9*s} ${y+20*s} M${x-2*s} ${y+6*s} L${x+7*s} ${y+13*s} L${x+6*s} ${y+20*s} M${x} ${y-5*s} L${x-10*s} ${y+3*s} M${x} ${y-5*s} L${x+10*s} ${y}"/></g>`;
+ const bike=(x,y,s,col)=>`<g stroke="${col}" stroke-width="${4*s}" fill="none" stroke-linecap="round"><circle cx="${x-14*s}" cy="${y+10*s}" r="${9*s}"/><circle cx="${x+15*s}" cy="${y+10*s}" r="${9*s}"/><path d="M${x-14*s} ${y+10*s} L${x-4*s} ${y-8*s} L${x+10*s} ${y-8*s} L${x+15*s} ${y+10*s} L${x-2*s} ${y+10*s} L${x-4*s} ${y-8*s} M${x+10*s} ${y-8*s} L${x+13*s} ${y-14*s} M${x-9*s} ${y-12*s} L${x-1*s} ${y-12*s}"/></g>`;
+ const car=(x,y,s,col)=>`<g fill="${col}"><path d="M${x-18*s} ${y+6*s} L${x-13*s} ${y-6*s} Q${x-11*s} ${y-10*s} ${x-5*s} ${y-10*s} L${x+6*s} ${y-10*s} Q${x+12*s} ${y-10*s} ${x+15*s} ${y-4*s} L${x+18*s} ${y+6*s} Z"/><rect x="${x-19*s}" y="${y+5*s}" width="${38*s}" height="${7*s}" rx="${3*s}"/><circle cx="${x-11*s}" cy="${y+13*s}" r="${4.5*s}"/><circle cx="${x+11*s}" cy="${y+13*s}" r="${4.5*s}"/></g>`;
+ const arrow=(x,y,dx,dy,col,w)=>`<g stroke="${col}" stroke-width="${w||9}" fill="none" stroke-linecap="round"><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy}"/><path d="M${x+dx} ${y+dy} l${dx?-Math.sign(dx)*13:0} ${dy?-Math.sign(dy)*13:-9} M${x+dx} ${y+dy} l${dx?-Math.sign(dx)*13:9} ${dy?-Math.sign(dy)*13:9}"/></g>`;
+ const road=inner=>svg(`<rect x="6" y="10" width="88" height="80" rx="6" fill="#555"/>${inner}`);
+ const glyph=(t,s,col)=>svg(txt(t,50,72,s||58,col||K));
+ switch(c){
+  case 'stop':return tri(R,W,'止まれ',W);
+  case 'slow':return tri(W,R,'徐行',B);
+  case 'noentry':return svg(`<circle cx="50" cy="50" r="46" fill="${R}"/><rect x="16" y="41" width="68" height="18" rx="3" fill="${W}"/>`);
+  case 'closed':return circ(W,R,cross+txt('通行止',50,58,15,B));
+  case 'vehclosed':return circ(W,R,diag);
+  case 'oneway':return svg(`<rect x="4" y="26" width="92" height="48" rx="6" fill="${B}"/>${arrow(22,50,52,0,W,13)}`);
+  case 'direction':return circ(B,B,arrow(50,76,0,-50,W,12));
+  case 'uturnban':return circ(W,R,`<path d="M38 74 L38 42 Q38 28 50 28 Q62 28 62 42 L62 58" stroke="${B}" stroke-width="9" fill="none"/><path d="M62 70 L52 54 L72 54 Z" fill="${B}"/>${diag}`);
+  case 'nopark':return circ(B,R,diag);
+  case 'nostoppark':return circ(B,R,cross);
+  case 'speedmax':return circ(W,R,txt('40',50,64,36,B));
+  case 'speedmin':return circ(B,B,txt('50',50,58,34,W)+`<line x1="28" y1="68" x2="72" y2="68" stroke="${W}" stroke-width="5"/>`);
+  case 'overtakeban':return circ(W,R,car(36,58,.85,K)+car(64,40,.85,R)+diag);
+  case 'horn':return circ(B,B,`<path d="M26 44 L58 28 L58 72 L26 56 Z" fill="${W}"/><rect x="20" y="42" width="9" height="16" fill="${W}"/><path d="M66 36 Q76 50 66 64 M74 30 Q88 50 74 70" stroke="${W}" stroke-width="5" fill="none"/>`);
+  case 'pedclosed':return circ(W,R,person(36,44,.9,K)+bike(64,48,.8,K)+diag);
+  case 'pedonly':return circ(B,B,person(50,46,1.25,W));
+  case 'bikeonly':return circ(B,B,bike(50,46,1.25,W));
+  case 'pedbike':return circ(B,B,person(32,42,1,W)+bike(66,50,.95,W));
+  case 'height':return circ(W,R,txt('3.8m',50,62,27,B));
+  case 'weight':return circ(W,R,txt('5.5t',50,62,27,B));
+  case 'chain':return circ(B,B,`<circle cx="50" cy="50" r="27" fill="none" stroke="${W}" stroke-width="11"/><circle cx="50" cy="50" r="10" fill="${W}"/>${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="${50+27*Math.cos(a*Math.PI/180)}" cy="${50+27*Math.sin(a*Math.PI/180)}" r="4" fill="${Y}"/>`).join('')}`);
+  case 'cross':return dia(`<path d="M42 24 h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 Z" fill="${K}"/>`);
+  case 'tcross':return dia(`<path d="M24 34 h52 v16 h-18 v28 h-16 v-28 h-18 Z" fill="${K}"/>`);
+  case 'ycross':return dia(`<path d="M28 24 l14 20 v34 h16 v-34 l14-20 h-16 l-6 10 l-6-10 Z" fill="${K}"/>`);
+  case 'signalwarn':return dia(`<rect x="40" y="24" width="20" height="52" rx="5" fill="${K}"/><circle cx="50" cy="35" r="6" fill="${R}"/><circle cx="50" cy="50" r="6" fill="${Y}"/><circle cx="50" cy="65" r="6" fill="#2e9e4f"/>`);
+  case 'curve':return dia(`<path d="M62 78 Q34 66 52 50 Q68 36 42 24" stroke="${K}" stroke-width="9" fill="none"/><path d="M42 14 L32 28 L52 30 Z" fill="${K}"/>`);
+  case 'sharpcurve':return dia(`<path d="M36 80 L36 52 Q36 36 54 36 L68 36" stroke="${K}" stroke-width="10" fill="none"/><path d="M82 36 L64 25 L64 47 Z" fill="${K}"/>`);
+  case 'merge':return dia(`<path d="M42 80 L42 24 M42 52 Q42 66 30 78" stroke="${K}" stroke-width="9" fill="none"/><path d="M42 14 L32 30 L52 30 Z" fill="${K}"/>`);
+  case 'laneend':return dia(`<path d="M34 80 L34 24 M66 80 L52 24" stroke="${K}" stroke-width="8" fill="none"/><path d="M34 14 L25 29 L43 29 Z M52 14 L43 29 L61 29 Z" fill="${K}"/>`);
+  case 'narrow':return dia(`<path d="M30 80 L42 24 M70 80 L58 24" stroke="${K}" stroke-width="8" fill="none"/>`);
+  case 'twoway':return dia(arrow(38,76,0,-48,K,8)+arrow(62,24,0,48,K,8));
+  case 'steepup':return dia(`<path d="M24 72 L76 38 L76 72 Z" fill="${K}"/>${txt('10%',50,84,15,K)}`);
+  case 'steepdown':return dia(`<path d="M24 38 L76 72 L24 72 Z" fill="${K}"/>${txt('10%',50,84,15,K)}`);
+  case 'schoolwarn':return dia(person(40,46,1.05,K)+person(62,52,.8,K));
+  case 'animal':return dia(txt('🦌',50,70,44,K));
+  case 'fallingrock':return dia(`<path d="M64 24 L82 78 L46 78 Z" fill="${K}"/><circle cx="36" cy="42" r="7" fill="${K}"/><circle cx="28" cy="60" r="5" fill="${K}"/><circle cx="40" cy="70" r="6" fill="${K}"/>`);
+  case 'slippery':return dia(car(50,40,.95,K)+`<path d="M28 66 Q40 58 50 66 Q60 74 72 66 M28 78 Q40 70 50 78 Q60 86 72 78" stroke="${K}" stroke-width="5" fill="none"/>`);
+  case 'railsteam':case 'railelectric':return dia(`<rect x="28" y="34" width="44" height="30" rx="5" fill="${K}"/><rect x="34" y="40" width="13" height="12" fill="${Y}"/><rect x="53" y="40" width="13" height="12" fill="${Y}"/><circle cx="39" cy="70" r="5" fill="${K}"/><circle cx="61" cy="70" r="5" fill="${K}"/>${c==='railsteam'?`<path d="M36 34 L36 24 L46 24 L46 34" fill="${K}"/>`:`<path d="M38 34 L50 22 L62 34" stroke="${K}" stroke-width="5" fill="none"/>`}`);
+  case 'roadworks':return dia(person(42,46,1.05,K)+`<path d="M60 78 L70 52 L80 78 Z" fill="${K}"/><rect x="63" y="66" width="14" height="5" fill="${Y}"/>`);
+  case 'danger':return dia(txt('!',50,74,56,K));
+  case 'crosswalk':return pent(person(50,42,1.15,W));
+  case 'bikecross':return pent(bike(50,42,1.15,W));
+  case 'parkingok':return sq(B,txt('P',50,72,58,W));
+  case 'safetyzone':return sq(B,txt('安全',50,48,26,W)+txt('地帯',50,78,26,W));
+  case 'centerline':return sq(B,`<rect x="45" y="14" width="10" height="72" fill="${W}"/>`);
+  case 'guide':return svg(`<rect x="3" y="18" width="94" height="64" rx="7" fill="${B}"/>${txt('大阪',36,58,24,W)}${arrow(62,50,24,0,W,9)}`);
+  case 'expressway':return svg(`<rect x="3" y="18" width="94" height="64" rx="7" fill="#0a7a42"/>${txt('高速',36,58,24,W)}${arrow(62,50,24,0,W,9)}`);
+  case 'nationalroute':return svg(`<path d="M14 14 h72 v34 Q86 76 50 92 Q14 76 14 48 Z" fill="${B}" stroke="${W}" stroke-width="3"/>${txt('1',50,62,42,W)}`);
+  case 'prefroute':return svg(`<polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="${B}"/>${txt('12',50,64,36,W)}`);
+  case 'auxiliary':return svg(`<rect x="14" y="10" width="72" height="34" rx="5" fill="${B}"/>${arrow(30,27,36,0,W,8)}<rect x="20" y="50" width="60" height="34" rx="4" fill="${W}" stroke="${K}" stroke-width="3"/>${txt('8-20',50,74,19,K)}`);
+  case 'stopline':return road(`<rect x="14" y="26" width="72" height="10" fill="${W}"/><rect x="47" y="44" width="6" height="38" fill="${W}"/>`);
+  case 'crossmark':return road([0,1,2,3,4].map(i=>`<rect x="${14+i*15}" y="24" width="9" height="52" fill="${W}"/>`).join(''));
+  case 'arrowmark':return road(arrow(34,76,0,-44,W,10)+`<path d="M66 76 L66 44 Q66 34 76 34" stroke="${W}" stroke-width="10" fill="none"/><path d="M88 34 L72 25 L72 43 Z" fill="${W}"/>`);
+  case 'noenterzone':return road(`<rect x="16" y="24" width="68" height="52" fill="none" stroke="${Y}" stroke-width="5"/>${[0,1,2,3].map(i=>`<line x1="${24+i*16}" y1="74" x2="${40+i*16}" y2="26" stroke="${W}" stroke-width="6"/>`).join('')}`);
+  case 'nostopzone':return road(`<rect x="16" y="24" width="68" height="52" fill="none" stroke="${W}" stroke-width="4"/>${[0,1,2].map(i=>`<line x1="${22+i*20}" y1="74" x2="${42+i*20}" y2="26" stroke="${W}" stroke-width="5"/><line x1="${22+i*20}" y1="26" x2="${42+i*20}" y2="74" stroke="${W}" stroke-width="5"/>`).join('')}`);
+  case 'yellowline':return road(`<rect x="12" y="18" width="8" height="64" fill="${Y}"/><rect x="34" y="18" width="7" height="64" fill="${W}"/>`);
+  case 'whiteline':return road(`<rect x="12" y="18" width="8" height="64" fill="${W}"/><rect x="34" y="18" width="7" height="64" fill="${W}"/>`);
+  case 'map-post':return glyph('〶',62);
+  case 'map-koban':return glyph('☓',66);
+  case 'map-police':return glyph('⭙',62);
+  case 'map-school':return glyph('文',58);
+  case 'map-high':return glyph('㉆',58);
+  case 'map-hospital':return glyph('⛨',62);
+  case 'map-shrine':return glyph('⛩',58);
+  case 'map-temple':return glyph('卍',58);
+  case 'map-onsen':return glyph('♨',62);
+  case 'map-cityhall':return glyph('⭗',62);
+  case 'map-townhall':return glyph('⭘',62);
+  case 'map-fire':return svg(`<path d="M50 88 L50 46 M50 46 L26 16 M50 46 L74 16" stroke="${K}" stroke-width="8" fill="none" stroke-linecap="round"/>`);
+  case 'map-library':return svg(`<path d="M50 26 Q34 14 14 20 L14 78 Q34 72 50 84 Q66 72 86 78 L86 20 Q66 14 50 26 Z" fill="none" stroke="${K}" stroke-width="6"/><line x1="50" y1="26" x2="50" y2="84" stroke="${K}" stroke-width="5"/>`);
+  case 'map-field':return glyph('田',58);
+  case 'map-orchard':return svg(`<circle cx="50" cy="50" r="34" fill="none" stroke="${K}" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="${K}"/>`);
+  case 'map-cemetery':return svg(`<path d="M50 16 v34 M34 32 h32 M28 84 h44 M36 84 v-18 h28 v18" stroke="${K}" stroke-width="7" fill="none" stroke-linecap="round"/>`);
+  case 'map-lighthouse':return svg(`<path d="M42 88 L47 34 h6 L58 88 Z" fill="${K}"/><circle cx="50" cy="24" r="8" fill="${Y}" stroke="${K}" stroke-width="4"/><path d="M34 18 L20 10 M66 18 L80 10" stroke="${K}" stroke-width="5"/>`);
+  case 'map-castle':return glyph('⛫',62);
+  case 'sym-postmark':return glyph('〒',66,R);
+  case 'sym-exit':return svg(`<rect x="6" y="14" width="88" height="72" rx="8" fill="#009444"/>${person(38,48,1.15,W)}${arrow(58,50,24,0,W,9)}`);
+  case 'sym-aed':return svg(`<path d="M50 84 Q16 58 20 34 Q23 16 40 18 Q48 19 50 28 Q52 19 60 18 Q77 16 80 34 Q84 58 50 84Z" fill="${R}"/><path d="M54 30 L40 54 L50 54 L44 72 L62 46 L52 46 Z" fill="${W}"/>`);
+  case 'sym-wheelchair':return sq(B,txt('♿',50,74,58,W));
+  case 'sym-nosmoke':return circ(W,R,`<rect x="24" y="46" width="42" height="10" fill="${K}"/><rect x="66" y="46" width="9" height="10" fill="#e08a00"/><path d="M72 40 q6-8 0-14" stroke="#999" stroke-width="4" fill="none"/>${diag}`);
+  case 'sym-nophone':return circ(W,R,`<rect x="38" y="22" width="24" height="56" rx="5" fill="${K}"/><rect x="43" y="30" width="14" height="34" fill="${W}"/>${diag}`);
+  case 'sym-nophoto':return circ(W,R,`<rect x="20" y="36" width="60" height="40" rx="6" fill="${K}"/><circle cx="50" cy="56" r="13" fill="${W}"/><rect x="38" y="26" width="24" height="12" fill="${K}"/>${diag}`);
+  case 'sym-noeat':return circ(W,R,txt('🍔',50,66,40,K)+diag);
+  case 'sym-priority':return sq('#7b5ea7',person(36,44,.95,W)+txt('優先席',50,88,15,W));
+  case 'sym-toilet':return svg(`<rect x="8" y="10" width="84" height="80" rx="8" fill="${W}" stroke="#ccc"/>${person(32,46,1.1,B)}${person(68,46,1.1,R)}`);
+  default:return glyph('🚦',54);
+ }
+}
+const diItemHTML=(it,i,g)=>`<div class="diitem" style="--die:${DI_TINT[i%DI_TINT.length]}"><span class="pic" aria-hidden="true">${diPic(it[0])}</span><div class="jp">${esc(it[1])}</div><div class="kana">${esc(it[2])}</div>${LANG==='bn'?`<div class="pron">${esc(it[3])}</div>`:''}<div class="mean">${esc(diMean(it))}</div>${it[6]?`<div class="mean" style="font-weight:600;margin-top:8px;background:var(--sf2,#eef2fb);border-radius:12px;padding:8px" data-say="${esc(it[6])}">${g&&g.place==='aisatsu'?'↩️ '+esc(A('উত্তর','Reply','返事'))+': ':'📝 '}${esc(it[6])}<br><small>${esc(LANG==='bn'?it[7]:diTr(it[8]))}</small></div>`:''}<button type="button" class="say" data-say="${esc(it[2])}" aria-label="${esc(t('listen'))}">🔊</button></div>`;
 async function diData(){return load('dailyitems')}
 function diGroupPage(g,backHref,backLbl){
   let mode='all',ix=0;
@@ -5439,7 +5550,7 @@ function diGroupPage(g,backHref,backLbl){
       /* fetch this group's meanings into the translation cache first, so quiz
          options/feedback are in the chosen language, never leftover English */
       diPrefetch(g).then(()=>{const box=document.getElementById('diquiz');if(!box||mode!=='quiz')return;
-        quiz(box,g.items.map(it=>[it[0]+' '+it[1],it[2],diMean(it)]),{n:Math.min(10,g.items.length),title:g.ic+' '+diTitle(g),onEnd:p=>{if(p>=60){S.diDone=S.diDone||{};if(!S.diDone[g.id]){S.diDone[g.id]=1;addXP(20);saveS();toast('🎉 +20 XP')}}}})});
+        quiz(box,g.items.map(it=>[(it[0].startsWith('sign:')?'🚦':it[0])+' '+it[1],it[2],diMean(it)]),{n:Math.min(10,g.items.length),title:g.ic+' '+diTitle(g),onEnd:p=>{if(p>=60){S.diDone=S.diDone||{};if(!S.diDone[g.id]){S.diDone[g.id]=1;addXP(20);saveS();toast('🎉 +20 XP')}}}})});
     }
     window.scrollTo(0,0);
   };
